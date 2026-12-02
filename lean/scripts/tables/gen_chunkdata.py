@@ -8,7 +8,7 @@ the maximality flags, the acceptance tables and the profiles. Outputs, for each 
 * `pmask{host}{p}`: for each chunk, the bitmask of the profiles (indices into `prof{host}{p}` of
   its class) satisfied by its maximal residues; 16 bits per chunk. `mlist{host}{p}` lists the
   distinct masks of each class of `a`, and `pidx{host}{p}` gives the index of each chunk's mask in
-  that list (4 bits per chunk), which the bounds `hiTab` use.
+  that list (4 bits per chunk), which the bounds `highTable` use.
 * `wst2_{host}`: for each chunk at 2 and (x, y) mod 4, the worst step of k (k mod 4, x and y fixed
   mod 4) over the maximal residues of the chunk: 1, 2, 4, or 15 (none); 4 bits each, 64 per chunk.
 * `wst3_{host}`: for each chunk at 3 and (x, y) mod 3, the worst step of k (directions mod 3 with

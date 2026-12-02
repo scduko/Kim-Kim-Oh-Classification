@@ -20,22 +20,24 @@ namespace KimKimOh
 open Local Local.OddPrime
 
 /-- **`lem:functional` at `p ≥ 5`, rank criterion, for `K₃`.** -/
-theorem rank_K3 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (g : Tern) (hg : g.RankGeTwoMod p) :
+theorem rank_K3 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (g : Form3) (hg : g.RankGeTwoMod p) :
     LocallyRepresents K3.gram g.toMatrix p :=
   rank_of_hostForm K3_embed (by norm_num) p hp h5 g hg
 
 /-- **`lem:functional` at `p ≥ 5`, rank criterion, for `K₉`.** -/
-theorem rank_K9 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (g : Tern) (hg : g.RankGeTwoMod p) :
+theorem rank_K9 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (g : Form3) (hg : g.RankGeTwoMod p) :
     LocallyRepresents K9.gram g.toMatrix p :=
   rank_of_hostForm K9_embed (by norm_num) p hp h5 g hg
 
 /-- **`lem:functional` at `p ≥ 5`, square-class criterion, for `K₃`.** -/
-theorem square_K3 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (g : Tern) (hg : g.HasDiagSquareClass 3 p) :
+theorem square_K3 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (g : Form3)
+    (hg : g.HasDiagonalSquareClass 3 p) :
     LocallyRepresents K3.gram g.toMatrix p :=
   square_of_hostForm K3_embed (by norm_num) (by norm_num) p hp h5 g hg
 
 /-- **`lem:functional` at `p ≥ 5`, square-class criterion, for `K₉`.** -/
-theorem square_K9 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (g : Tern) (hg : g.HasDiagSquareClass 9 p) :
+theorem square_K9 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (g : Form3)
+    (hg : g.HasDiagonalSquareClass 9 p) :
     LocallyRepresents K9.gram g.toMatrix p :=
   square_of_hostForm K9_embed (by norm_num) (by norm_num) p hp h5 g hg
 

@@ -10,7 +10,7 @@ loop with the recursors directly. The specifications are in `KimKimOh/Loops.lean
 
 * `natAllR n f`: `f i` for every `i < n`; `natFoldOr n f`: `⋁_{i < n} f i`; `natFlat n F`: the
   concatenation of `F 0, …, F (n - 1)`.
-* `anyR`, `allR`, `idxAll`, `zipOK`: some entry, every entry, every entry with its index, and
+* `anyR`, `allR`, `indexAll`, `zipOK`: some entry, every entry, every entry with its index, and
   pairwise checks of two lists of equal length.
 * `memN`, `memR`: membership of a number and of a pair `(b, c)`.
 -/
@@ -40,7 +40,7 @@ def allR {α : Type} (l : List α) (f : α → Bool) : Bool := List.rec true (fu
 def natFlat {α : Type} (n : ℕ) (F : ℕ → List α) : List α := Nat.rec [] (fun i r => r ++ F i) n
 
 /-- `F i xᵢ` for every entry `xᵢ` of `l`. -/
-def idxAll {α : Type} (l : List α) (F : ℕ → α → Bool) : Bool :=
+def indexAll {α : Type} (l : List α) (F : ℕ → α → Bool) : Bool :=
   List.rec (motive := fun _ => ℕ → Bool) (fun _ => true) (fun x _ r i => F i x && r (i + 1)) l 0
 
 /-- Pairwise checks of two lists of equal length. -/

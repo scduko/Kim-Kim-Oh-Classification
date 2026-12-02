@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build or replay one part of the modules that depend on a generated kernel check of §4.
+"""Build or replay one part of the modules that depend on a generated kernel check.
 
 The full verification workflow splits these modules, in dependency order,
 into PARTS contiguous parts of about equal estimated cost, so that each part fits one job of a
@@ -10,7 +10,7 @@ counts 60 seconds). Part 0 is the light modules (`scripts/ci_modules.py`).
   python3 scripts/full_build.py check       check that the parts cover all first-party release files
   python3 scripts/full_build.py list K      print the modules of part K
   python3 scripts/full_build.py build K     build them one at a time (at most one Lean process,
-                                            so that a module of 9 GB fits a 16 GB runner)
+                                            so that a module of 12 GB fits a 16 GB runner)
   python3 scripts/full_build.py replay K    replay each named module from its imports
 """
 import json
@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PARTS = 4
+PARTS = 6
 
 
 def imports(mod):

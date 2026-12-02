@@ -1,5 +1,5 @@
 import KimKimOh.Bridge.LocalGlobal
-import KimKimOh.Local.Binary
+import KimKimOh.Local.Rank2
 import KimKimOh.Hosts
 
 /-!
@@ -8,7 +8,7 @@ import KimKimOh.Hosts
 `kko113 = ⟨1, 1, 3⟩ ⊥ A₂` is `K₉ = I₂ ⊥ A₂ ⊥ ⟨3⟩` in another order of its basis. `K₉` has class
 number 1, so it represents every positive lattice that it represents over every `ℤ_p`
 (`localGlobal_K9`), and it represents every binary form of positive determinant over every
-`ℤ_p` (`LocalBinary.locallyRepresents_K9_binary`). Hence `K₉`, and `kko113`, are 2-universal.
+`ℤ_p` (`LocalRank2.locallyRepresents_K9_rank2`). Hence `K₉`, and `kko113`, are 2-universal.
 -/
 
 namespace KimKimOh
@@ -16,9 +16,9 @@ namespace KimKimOh
 open Matrix GramLattice Local
 
 /-- **`K₉` is 2-universal.** -/
-theorem K9_isUniversal_two : K9.IsUniversal 2 :=
+theorem K9_isUniversal_2 : K9.IsUniversal 2 :=
   isUniversal_of_rank K9 2 fun T => localGlobal_K9 T fun p hp =>
-    LocalBinary.locallyRepresents_K9_binary T.gram T.gram_isSymm.eq T.gram_det_pos p hp
+    LocalRank2.locallyRepresents_K9_rank2 T.gram T.gram_isSymm.eq T.gram_det_pos p hp
 
 /-- The basis of `K₉` in the coordinates of `kko113`. -/
 def k9In113 : (Fin 2 ⊕ Fin 2) ⊕ Fin 1 → Fin 3 ⊕ Fin 2
@@ -32,6 +32,6 @@ theorem kko113_represents_K9 : kko113.Represents K9 :=
 
 /-- **Kim–Kim–Oh, Theorem 1: `⟨1, 1, 3⟩ ⊥ A₂` is 2-universal.** -/
 theorem kko113_universal : kko113.IsUniversal 2 :=
-  fun _ hm T => kko113_represents_K9.trans (K9_isUniversal_two hm T)
+  fun _ hm T => kko113_represents_K9.trans (K9_isUniversal_2 hm T)
 
 end KimKimOh

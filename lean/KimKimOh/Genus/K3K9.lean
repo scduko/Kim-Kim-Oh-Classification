@@ -22,24 +22,28 @@ open QuadFormsKB QuadFormsKB.Siegel QuadFormsKB.LocalDensity QuadFormsKB.ConwayS
   QuadFormsKB.ConwaySloane.Mass QuadFormsKB.Siegel.Kneser
 
 theorem primeFactors_six : (2 * (3 : ℤ)).natAbs.primeFactors = {2, 3} := by
-  rw [show (2 * (3 : ℤ)).natAbs = 2 * 3 by norm_num, Nat.primeFactors_mul (by norm_num) (by norm_num),
+  rw [show (2 * (3 : ℤ)).natAbs = 2 * 3 by norm_num,
+    Nat.primeFactors_mul (by norm_num) (by norm_num),
     Nat.Prime.primeFactors Nat.prime_two, Nat.Prime.primeFactors Nat.prime_three]
   rfl
 
 theorem primeFactors_eighteen : (2 * (9 : ℤ)).natAbs.primeFactors = {2, 3} := by
-  rw [show (2 * (9 : ℤ)).natAbs = 2 * 3 ^ 2 by norm_num, Nat.primeFactors_mul (by norm_num) (by norm_num),
+  rw [show (2 * (9 : ℤ)).natAbs = 2 * 3 ^ 2 by norm_num,
+    Nat.primeFactors_mul (by norm_num) (by norm_num),
     Nat.Prime.primeFactors Nat.prime_two, Nat.primeFactors_prime_pow (by norm_num) Nat.prime_three]
   rfl
 
 /-- **The mass of the genus of `K₃` is `1/576`** (Conway–Sloane mass formula). -/
 theorem mass_g3 : Siegel.mass (ofMatrixZ g3) = 1 / 576 := by
   have hsupp2 : tau3.SupportedBelow 1 := fun k hk => by simp [tau3, show k ≠ 0 by omega]
-  have hsupp3 : ∀ k, 2 ≤ k → sig3 k = OddFactor.trivial := fun k hk => by
-    simp [sig3, show k ≠ 0 by omega, show k ≠ 1 by omega]
+  have hsupp3 : ∀ k, 2 ≤ k → symbol3 k = OddFactor.trivial := fun k hk => by
+    simp [symbol3, show k ≠ 0 by omega, show k ≠ 1 by omega]
   rw [mass_eq_stdMass_mul_symbols_unconditional (by norm_num) g3_symm posDef_g3 tau3 1
-    isTwoSymbolOf_g3 hsupp2 (fun _ => sig3) (fun _ => 2) ?_]
-  · rw [g3_det, primeFactors_six, Finset.prod_insert (by decide), Finset.prod_singleton, ite_eq_left rfl,
-      ite_eq_right (by norm_num), pMassTwo_tau3, pMassOdd_sig3, stdP_two_five, stdP_three_five, stdMass_table_5]
+    isTwoSymbolOf_g3 hsupp2 (fun _ => symbol3) (fun _ => 2) ?_]
+  · rw [g3_det, primeFactors_six, Finset.prod_insert (by decide), Finset.prod_singleton,
+      ite_eq_left rfl,
+      ite_eq_right (by norm_num), pMassTwo_tau3, pMassOdd_symbol3, standardP_two_five,
+          standardP_three_five, stdMass_table_5]
     norm_num
   · intro p hp _ hdvd
     rw [g3_det] at hdvd
@@ -50,12 +54,14 @@ theorem mass_g3 : Siegel.mass (ofMatrixZ g3) = 1 / 576 := by
 /-- **The mass of the genus of `K₉` is `1/192`** (Conway–Sloane mass formula). -/
 theorem mass_g9 : Siegel.mass (ofMatrixZ g9) = 1 / 192 := by
   have hsupp2 : tau9.SupportedBelow 1 := fun k hk => by simp [tau9, show k ≠ 0 by omega]
-  have hsupp3 : ∀ k, 2 ≤ k → sig9 k = OddFactor.trivial := fun k hk => by
-    simp [sig9, show k ≠ 0 by omega, show k ≠ 1 by omega]
+  have hsupp3 : ∀ k, 2 ≤ k → symbol9 k = OddFactor.trivial := fun k hk => by
+    simp [symbol9, show k ≠ 0 by omega, show k ≠ 1 by omega]
   rw [mass_eq_stdMass_mul_symbols_unconditional (by norm_num) g9_symm posDef_g9 tau9 1
-    isTwoSymbolOf_g9 hsupp2 (fun _ => sig9) (fun _ => 2) ?_]
-  · rw [g9_det, primeFactors_eighteen, Finset.prod_insert (by decide), Finset.prod_singleton, ite_eq_left rfl,
-      ite_eq_right (by norm_num), pMassTwo_tau9, pMassOdd_sig9, stdP_two_five, stdP_three_five, stdMass_table_5]
+    isTwoSymbolOf_g9 hsupp2 (fun _ => symbol9) (fun _ => 2) ?_]
+  · rw [g9_det, primeFactors_eighteen, Finset.prod_insert (by decide), Finset.prod_singleton,
+      ite_eq_left rfl,
+      ite_eq_right (by norm_num), pMassTwo_tau9, pMassOdd_symbol9, standardP_two_five,
+          standardP_three_five, stdMass_table_5]
     norm_num
   · intro p hp _ hdvd
     rw [g9_det] at hdvd
@@ -81,14 +87,14 @@ theorem encard_genusClasses_g9 : (genusClasses (ofMatrixZ g9)).encard ≤ 1 := b
 
 /-- **Local–global principle for `K₃`**: a positive definite form represented by `K₃` over every
 `ℤ_p` is represented by `K₃`. -/
-theorem rep_g3 {v : ℕ} {φ : QuadForm ℤ v} (hφ : IntQF.PosDef φ)
+theorem represents_g3 {v : ℕ} {φ : QuadForm ℤ v} (hφ : IntQF.PosDef φ)
     (hloc : ∀ (p : ℕ) [Fact p.Prime], Watson1963.RepOver ℤ_[p] (ofMatrixZ g3) φ) :
     Watson1963.Rep (ofMatrixZ g3) φ :=
   Watson1963.rep_of_encard_le_one posDef_g3 hφ hloc encard_genusClasses_g3
 
 /-- **Local–global principle for `K₉`**: a positive definite form represented by `K₉` over every
 `ℤ_p` is represented by `K₉`. -/
-theorem rep_g9 {v : ℕ} {φ : QuadForm ℤ v} (hφ : IntQF.PosDef φ)
+theorem represents_g9 {v : ℕ} {φ : QuadForm ℤ v} (hφ : IntQF.PosDef φ)
     (hloc : ∀ (p : ℕ) [Fact p.Prime], Watson1963.RepOver ℤ_[p] (ofMatrixZ g9) φ) :
     Watson1963.Rep (ofMatrixZ g9) φ :=
   Watson1963.rep_of_encard_le_one posDef_g9 hφ hloc encard_genusClasses_g9

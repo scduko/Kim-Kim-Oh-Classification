@@ -6,7 +6,7 @@ import KimKimOh.Terminal.Blocks3
 
 /-! # Certificates and checks of the last-column test for K3, batches 14–22 (generated)
 
-Each certificate is a `TermCert`: the bound `U = U(B)`, the options packed by `decOpt`, and the
+Each certificate is a `TermCertificate`: the bound `U = U(B)`, the options packed by `decOption`, and the
 witnesses packed by `decW` (64 bits each). The comment above each line names its block.
 -/
 
@@ -17,7 +17,7 @@ open Tables
 set_option maxRecDepth 100000
 
 /-- The certificates of batch 14, one for each block in order. -/
-noncomputable def batchData3_14 : List TermCert := [
+noncomputable def batchData3_14 : List TermCertificate := [
   -- (14, 1, 16): U = 0, 1 options, 0 witnesses
   ⟨0, [7147293378048], 0x0⟩,
   -- (14, 1, 17): U = 0, 1 options, 0 witnesses
@@ -77,7 +77,7 @@ theorem termBatch3_14 :
   decide +kernel
 
 /-- The certificates of batch 16, one for each block in order. -/
-noncomputable def batchData3_16 : List TermCert := [
+noncomputable def batchData3_16 : List TermCertificate := [
   -- (14, 4, 19): U = 0, 1 options, 0 witnesses
   ⟨0, [549766432256], 0x0⟩,
   -- (14, 4, 20): U = 0, 1 options, 0 witnesses
@@ -101,7 +101,7 @@ theorem termBatch3_16 :
   decide +kernel
 
 /-- The certificates of batch 18, one for each block in order. -/
-noncomputable def batchData3_18 : List TermCert := [
+noncomputable def batchData3_18 : List TermCertificate := [
   -- (14, 5, 19): U = 0, 1 options, 0 witnesses
   ⟨0, [7697086940672], 0x0⟩,
   -- (14, 5, 20): U = 0, 1 options, 0 witnesses
@@ -131,7 +131,7 @@ theorem termBatch3_18 :
   decide +kernel
 
 /-- The certificates of batch 20, one for each block in order. -/
-noncomputable def batchData3_20 : List TermCert := [
+noncomputable def batchData3_20 : List TermCertificate := [
   -- (14, 6, 23): U = 0, 1 options, 0 witnesses
   ⟨0, [1964534432833579405017600], 0x0⟩,
   -- (14, 6, 26): U = 0, 1 options, 0 witnesses
@@ -167,7 +167,7 @@ theorem termBatch3_20 :
   decide +kernel
 
 /-- The certificates of batch 22, one for each block in order. -/
-noncomputable def batchData3_22 : List TermCert := [
+noncomputable def batchData3_22 : List TermCertificate := [
   -- (14, 0, 30): U = 18900, 2 options, 22 witnesses
   ⟨18900, [1237124776721, 1374404346416], 0x92000000000000009200000000000000920000000000000092000000000000009200000000000000920000000000000092000000000000009200000000000000920000000000000092000000000000008900000000000000920000000000000092000000000000009200000000000000920000000000000092000000000000009200000000000000920000000000000092000000000000009200000000000000920000000000000092⟩,
   -- (14, 0, 32): U = 0, 1 options, 0 witnesses

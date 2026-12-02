@@ -20,7 +20,7 @@ import QuadFormsKB.Siegel.NeighborGenus
   `I₂`, whose sum has norm `3`, not a sum of two squares (`not_intEquiv_g22_k6`).
 * `1/192 + 1/768 = 5/768`, so the genus is `{K₂₂, K₆}` (`genusClasses_eq_of_sum_eq_mass`), and a
   form represented by `K₂₂` over every `ℤ_p` is represented by `K₂₂` or by `K₆`
-  (`rep_g22_or_k6`).
+  (`represents_g22_or_k6`).
 -/
 
 open Matrix
@@ -44,10 +44,12 @@ def g22 : Matrix (Fin 5) (Fin 5) ℤ := sumI a22 2
 /-- `K₆ = ⟨6⟩ ⊥ I₄`. -/
 def k6 : Matrix (Fin 5) (Fin 5) ℤ := sumI a6 4
 
-theorem g22_eq : g22 = !![2, -1, 0, 0, 0; -1, 2, 0, 0, 0; 0, 0, 2, 0, 0; 0, 0, 0, 1, 0; 0, 0, 0, 0, 1] := by
+theorem g22_eq : g22 = !![2, -1, 0, 0, 0; -1, 2, 0, 0, 0; 0, 0, 2, 0, 0; 0, 0, 0, 1, 0;
+    0, 0, 0, 0, 1] := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
 
-theorem k6_eq : k6 = !![6, 0, 0, 0, 0; 0, 1, 0, 0, 0; 0, 0, 1, 0, 0; 0, 0, 0, 1, 0; 0, 0, 0, 0, 1] := by
+theorem k6_eq : k6 = !![6, 0, 0, 0, 0; 0, 1, 0, 0, 0; 0, 0, 1, 0, 0; 0, 0, 0, 1, 0;
+    0, 0, 0, 0, 1] := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
 
 theorem g22_symm : g22.IsSymm := by
@@ -82,8 +84,10 @@ theorem posDef_g22 : IntQF.PosDef (ofMatrixZ g22) := by
     rw [e]; exact not_lt.mp h
   have p0 := sq_nonneg (x 0); have p1 := sq_nonneg (x 1); have p01 := sq_nonneg (x 0 - x 1)
   have p2 := sq_nonneg (x 2); have p3 := sq_nonneg (x 3); have p4 := sq_nonneg (x 4)
-  have z : ∀ t : ℤ, t ^ 2 ≤ 0 → t = 0 := fun t ht => pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm ht (sq_nonneg t))
-  have h0 := z (x 0) (by linarith); have h1 := z (x 1) (by linarith); have h2 := z (x 2) (by linarith)
+  have z : ∀ t : ℤ, t ^ 2 ≤ 0 → t = 0 :=
+      fun t ht => pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm ht (sq_nonneg t))
+  have h0 := z (x 0) (by linarith); have h1 := z (x 1) (by linarith); have h2 :=
+      z (x 2) (by linarith)
   have h3 := z (x 3) (by linarith); have h4 := z (x 4) (by linarith)
   funext i; fin_cases i <;> simp [h0, h1, h2, h3, h4]
 
@@ -102,26 +106,31 @@ def gb22 : Matrix (Fin 5) (Fin 5) ℤ :=
 
 theorem flip_g22 : flipᵀ * g22 * flip = gb22 := by rw [g22_eq]; decide
 
-theorem mat_sq1 (u : ℤ) : (Cassels.DyBlock.sq 1 u).mat = (!![2 * u] : Matrix (Fin 1) (Fin 1) ℤ).map Int.cast := by
+theorem matrix_sq1 (u : ℤ) : (Cassels.DyBlock.sq 1 u).mat =
+    (!![2 * u] : Matrix (Fin 1) (Fin 1) ℤ).map Int.cast := by
   show (!![(2 : ℚ_[2]) ^ (1 : ℤ) * (u : ℚ_[2])] : Matrix (Fin 1) (Fin 1) ℚ_[2]) =
     (!![2 * u] : Matrix (Fin 1) (Fin 1) ℤ).map Int.cast
   ext i j; fin_cases i; fin_cases j; simp
 
 /-- `blocks22` as an integral block matrix. -/
 def ib22 : Matrix (Fin 5) (Fin 5) ℤ := Cassels.orthSumMat !![2, 1; 1, 2]
-  (Cassels.orthSumMat !![2 * 1] (Cassels.orthSumMat !![1] (Cassels.orthSumMat !![1] (0 : Matrix (Fin 0) (Fin 0) ℤ))))
+  (Cassels.orthSumMat !![2 * 1] (Cassels.orthSumMat !![1]
+  (Cassels.orthSumMat !![1] (0 : Matrix (Fin 0) (Fin 0) ℤ))))
 
 theorem ib22_eq : ib22 = gb22 := by decide
 
-theorem dyMat_blocks22_eq : Cassels.dyMat blocks22 = ib22.map Int.cast := by
-  show Cassels.orthSumMat _ (Cassels.orthSumMat _ (Cassels.orthSumMat _ (Cassels.orthSumMat _ 0))) = _
-  rw [ib22, map_orthSumMat, map_orthSumMat, map_orthSumMat, map_orthSumMat, map_zero_fin0, mat_ell0, mat_sq1,
-    mat_sq0]
+theorem dyadicMatrix_blocks22_eq : Cassels.dyMat blocks22 = ib22.map Int.cast := by
+  show Cassels.orthSumMat _ (Cassels.orthSumMat _
+      (Cassels.orthSumMat _ (Cassels.orthSumMat _ 0))) = _
+  rw [ib22, map_orthogonalSumMatrix, map_orthogonalSumMatrix, map_orthogonalSumMatrix,
+    map_orthogonalSumMatrix, map_zero_fin0, matrix_ell0, matrix_sq1,
+    matrix_sq0]
   rfl
 
-theorem dyMat_blocks22 :
-    (Cassels.dyMat blocks22).submatrix (Fin.cast rfl) (Fin.cast rfl) = gb22.map (Int.cast : ℤ → ℚ_[2]) := by
-  rw [dyMat_blocks22_eq, ib22_eq]; rfl
+theorem dyadicMatrix_blocks22 :
+    (Cassels.dyMat blocks22).submatrix (Fin.cast rfl) (Fin.cast rfl) =
+    gb22.map (Int.cast : ℤ → ℚ_[2]) := by
+  rw [dyadicMatrix_blocks22_eq, ib22_eq]; rfl
 
 theorem isTwoSymbolOf_g22 : IsTwoSymbolOf (g22.map (Int.cast : ℤ → ℚ_[2])) tau22 := by
   refine ⟨blocks22, ?_, ?_, rfl, ?_, ?_⟩
@@ -132,7 +141,7 @@ theorem isTwoSymbolOf_g22 : IsTwoSymbolOf (g22.map (Int.cast : ℤ → ℚ_[2]))
     simp only [blocks22, List.mem_cons, List.not_mem_nil, or_false] at hb
     rcases hb with rfl | rfl | rfl | rfl <;> simp [blockExp]
   · have h := zpEquiv_of_int 2 flip flip_det flip_g22
-    rw [← dyMat_blocks22] at h
+    rw [← dyadicMatrix_blocks22] at h
     exact h
   · funext k
     rcases k with _ | _ | k
@@ -140,9 +149,11 @@ theorem isTwoSymbolOf_g22 : IsTwoSymbolOf (g22.map (Int.cast : ℤ → ℚ_[2]))
       decide
     · simp only [tau22, blockSymbol, blocks22]
       decide
-    · have hf : List.filter (fun b => decide (blockExp b = ((k + 1 + 1 : ℕ) : ℤ))) blocks22 = [] := by
+    · have hf : List.filter (fun b => decide (blockExp b = ((k + 1 + 1 : ℕ) : ℤ)))
+        blocks22 = [] := by
         simp [blocks22, blockExp]; omega
-      show (if k + 1 + 1 = 0 then _ else if k + 1 + 1 = 1 then _ else TwoFactor.trivial) = blockSymbol blocks22 _
+      show (if k + 1 + 1 = 0 then _ else if k + 1 + 1 = 1 then _ else TwoFactor.trivial) =
+          blockSymbol blocks22 _
       rw [ite_eq_right (by omega : k + 1 + 1 ≠ 0), ite_eq_right (by omega : k + 1 + 1 ≠ 1)]
       unfold blockSymbol
       simp only [hf]
@@ -151,7 +162,8 @@ theorem isTwoSymbolOf_g22 : IsTwoSymbolOf (g22.map (Int.cast : ℤ → ℚ_[2]))
 /-! ### The 3-adic symbol -/
 
 /-- `1^{+4}3^{-1}`, the 3-adic symbol of `A₂ ⊥ ⟨2⟩ ⊥ I₂`. -/
-def sig22 : OddSymbol := fun k => if k = 0 then ⟨4, .plus⟩ else if k = 1 then ⟨1, .minus⟩ else OddFactor.trivial
+def symbol22 : OddSymbol :=
+  fun k => if k = 0 then ⟨4, .plus⟩ else if k = 1 then ⟨1, .minus⟩ else OddFactor.trivial
 
 theorem T3_g22 : T3ᵀ * g22 * T3 = Matrix.diagonal ![2, 6, 2, 1, 1] := by rw [g22_eq]; decide
 
@@ -163,10 +175,12 @@ theorem norm_u22 (i : Fin 5) : ‖u22 i‖ = 1 := by
 
 theorem isSquare_four_padic_three : IsSquare (4 : ℚ_[3]) := ⟨2, by norm_num⟩
 
-theorem isOddSymbolOf_g22 : IsOddSymbolOf 3 (g22.map (Int.cast : ℤ → ℚ_[3])) sig22 := by
+theorem isOddSymbolOf_g22 : IsOddSymbolOf 3 (g22.map (Int.cast : ℤ → ℚ_[3])) symbol22 := by
   refine ⟨![0, 1, 0, 0, 0], u22, norm_u22, ?_, ?_⟩
-  · have e : (Matrix.diagonal fun i => ((3 : ℕ) : ℚ_[3]) ^ ((![0, 1, 0, 0, 0] : Fin 5 → ℕ) i) * u22 i) =
-        (Matrix.diagonal ![2, 6, 2, 1, 1] : Matrix (Fin 5) (Fin 5) ℤ).map (Int.cast : ℤ → ℚ_[3]) := by
+  · have e : (Matrix.diagonal fun i => ((3 : ℕ) :
+        ℚ_[3]) ^ ((![0, 1, 0, 0, 0] : Fin 5 → ℕ) i) * u22 i) =
+        (Matrix.diagonal ![2, 6, 2, 1, 1] : Matrix (Fin 5) (Fin 5) ℤ).map
+            (Int.cast : ℤ → ℚ_[3]) := by
       ext i j; fin_cases i <;> fin_cases j <;> norm_num [u22, Matrix.diagonal]
     rw [e]
     exact zpEquiv_of_int 3 T3 T3_det T3_g22
@@ -175,20 +189,24 @@ theorem isOddSymbolOf_g22 : IsOddSymbolOf 3 (g22.map (Int.cast : ℤ → ℚ_[3]
     · have hp : (∏ i : {i : Fin 5 // (![0, 1, 0, 0, 0] : Fin 5 → ℕ) i = 0}, u22 i) = 4 := by
         rw [← Finset.prod_subtype ({0, 2, 3, 4} : Finset (Fin 5)) (by decide) u22]
         simp [u22, Finset.prod_insert]; norm_num
-      simp only [sig22, oddSymbolOfDiag, ite_true, hp, isSquare_four_padic_three, OddFactor.mk.injEq, and_true]
+      simp only [symbol22, oddSymbolOfDiag, ite_true, hp, isSquare_four_padic_three,
+          OddFactor.mk.injEq, and_true]
       rw [Fintype.card_subtype]; decide
     · have hp : (∏ i : {i : Fin 5 // (![0, 1, 0, 0, 0] : Fin 5 → ℕ) i = 0 + 1}, u22 i) = 2 := by
         rw [← Finset.prod_subtype ({1} : Finset (Fin 5)) (by decide) u22]
         simp [u22]
-      simp only [sig22, oddSymbolOfDiag, show (0 + 1 : ℕ) ≠ 0 by omega, ite_false, ite_true, hp,
+      simp only [symbol22, oddSymbolOfDiag, show (0 + 1 : ℕ) ≠ 0 by omega, ite_false, ite_true, hp,
         not_isSquare_two_padic_three, OddFactor.mk.injEq, and_true]
       rw [Fintype.card_subtype]; decide
     · have he : ∀ i : Fin 5, (![0, 1, 0, 0, 0] : Fin 5 → ℕ) i ≠ k + 1 + 1 := by
         intro i; fin_cases i <;> simp
-      have : IsEmpty {i : Fin 5 // (![0, 1, 0, 0, 0] : Fin 5 → ℕ) i = k + 1 + 1} := ⟨fun ⟨i, hi⟩ => he i hi⟩
-      have hsq : IsSquare (∏ i : {i : Fin 5 // (![0, 1, 0, 0, 0] : Fin 5 → ℕ) i = k + 1 + 1}, u22 i) := by
+      have : IsEmpty {i : Fin 5 // (![0, 1, 0, 0, 0] : Fin 5 → ℕ) i = k + 1 + 1} :=
+          ⟨fun ⟨i, hi⟩ => he i hi⟩
+      have hsq : IsSquare (∏ i : {i : Fin 5 // (![0, 1, 0, 0, 0] : Fin 5 → ℕ) i =
+          k + 1 + 1}, u22 i) := by
         rw [Finset.univ_eq_empty, Finset.prod_empty]; exact ⟨1, (mul_one 1).symm⟩
-      simp only [sig22, oddSymbolOfDiag, show k + 1 + 1 ≠ 0 by omega, show k + 1 + 1 ≠ 1 by omega, ite_false,
+      simp only [symbol22, oddSymbolOfDiag, show k + 1 + 1 ≠ 0 by omega,
+        show k + 1 + 1 ≠ 1 by omega, ite_false,
         OddFactor.trivial, hsq, ite_true, OddFactor.mk.injEq, and_true]
       symm
       rw [Fintype.card_eq_zero_iff]
@@ -198,7 +216,8 @@ theorem isOddSymbolOf_g22 : IsOddSymbolOf 3 (g22.map (Int.cast : ℤ → ℚ_[3]
 
 theorem pMassTwo_tau22 : pMassTwo tau22 2 = 2 / 3 := by
   have hd : diagProdTwo tau22 2 = 1 / 12 := by
-    simp (config := { decide := true }) [diagProdTwo, halfFactor, tau22, Finset.prod_range_succ, twoSpecies,
+    simp (config :=
+      { decide := true }) [diagProdTwo, halfFactor, tau22, Finset.prod_range_succ, twoSpecies,
       IsBound, octane, TwoFactor.trivial, Species.diagFactor, lowerProd, Sign.toInt]
     norm_num
   have hc : crossExp (fun k => (tau22 k).dim) 2 = 4 := by decide
@@ -208,17 +227,19 @@ theorem pMassTwo_tau22 : pMassTwo tau22 2 = 2 / 3 := by
     rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, Real.sq_sqrt (by norm_num)]; norm_num
   rw [pMassTwo, hd, hc, hII, hII', h2]; norm_num
 
-theorem pMassOdd_sig22 : pMassOdd 3 sig22 2 = 729 / 256 := by
-  have hd : (∏ k ∈ Finset.range 2, (oddSpecies 3 (sig22 k)).diagFactor 3) = 81 / 256 := by
-    simp [sig22, Finset.prod_range_succ, oddSpecies, Species.diagFactor, lowerProd, Sign.flip, Sign.toInt]
+theorem pMassOdd_symbol22 : pMassOdd 3 symbol22 2 = 729 / 256 := by
+  have hd : (∏ k ∈ Finset.range 2, (oddSpecies 3 (symbol22 k)).diagFactor 3) = 81 / 256 := by
+    simp [symbol22, Finset.prod_range_succ, oddSpecies, Species.diagFactor, lowerProd,
+        Sign.flip, Sign.toInt]
     norm_num
-  have hc : crossExp (fun k => (sig22 k).dim) 2 = 4 := by decide
+  have hc : crossExp (fun k => (symbol22 k).dim) 2 = 4 := by decide
   have h3 : Real.sqrt 3 ^ 4 = 9 := by
     rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, Real.sq_sqrt (by norm_num)]; norm_num
   rw [pMassOdd, hd, hc]; push_cast; rw [h3]; norm_num
 
 theorem primeFactors_twelve : (2 * (6 : ℤ)).natAbs.primeFactors = {2, 3} := by
-  rw [show (2 * (6 : ℤ)).natAbs = 2 ^ 2 * 3 by norm_num, Nat.primeFactors_mul (by norm_num) (by norm_num),
+  rw [show (2 * (6 : ℤ)).natAbs = 2 ^ 2 * 3 by norm_num,
+    Nat.primeFactors_mul (by norm_num) (by norm_num),
     Nat.primeFactors_prime_pow (by norm_num) Nat.prime_two, Nat.Prime.primeFactors Nat.prime_three]
   rfl
 
@@ -226,12 +247,14 @@ theorem primeFactors_twelve : (2 * (6 : ℤ)).natAbs.primeFactors = {2, 3} := by
 theorem mass_g22 : Siegel.mass (ofMatrixZ g22) = 5 / 768 := by
   have hsupp2 : tau22.SupportedBelow 2 := fun k hk => by
     simp [tau22, show k ≠ 0 by omega, show k ≠ 1 by omega]
-  have hsupp3 : ∀ k, 2 ≤ k → sig22 k = OddFactor.trivial := fun k hk => by
-    simp [sig22, show k ≠ 0 by omega, show k ≠ 1 by omega]
+  have hsupp3 : ∀ k, 2 ≤ k → symbol22 k = OddFactor.trivial := fun k hk => by
+    simp [symbol22, show k ≠ 0 by omega, show k ≠ 1 by omega]
   rw [mass_eq_stdMass_mul_symbols_unconditional (by norm_num) g22_symm posDef_g22 tau22 2
-    isTwoSymbolOf_g22 hsupp2 (fun _ => sig22) (fun _ => 2) ?_]
-  · rw [g22_det, primeFactors_twelve, Finset.prod_insert (by decide), Finset.prod_singleton, ite_eq_left rfl,
-      ite_eq_right (by norm_num), pMassTwo_tau22, pMassOdd_sig22, stdP_two_five, stdP_three_five, stdMass_table_5]
+    isTwoSymbolOf_g22 hsupp2 (fun _ => symbol22) (fun _ => 2) ?_]
+  · rw [g22_det, primeFactors_twelve, Finset.prod_insert (by decide), Finset.prod_singleton,
+      ite_eq_left rfl,
+      ite_eq_right (by norm_num), pMassTwo_tau22, pMassOdd_symbol22, standardP_two_five,
+          standardP_three_five, stdMass_table_5]
     norm_num
   · intro p hp _ hdvd
     rw [g22_det] at hdvd
@@ -259,12 +282,14 @@ theorem posDefGram_a6 : PosDefGram a6 := by
 set_option maxRecDepth 100000 in
 /-- `|Aut(A₂ ⊥ ⟨2⟩)| = 24` (certified enumeration). -/
 theorem card_aut_a22 : Nat.card (Aut (ofMatrixZ a22)) = 24 :=
-  card_aut_eq_of_cert (posDef_ofMatrixZ_of_posDefGram _ posDefGram_a22) (C := !![4, 2, 0; 2, 4, 0; 0, 0, 3]) (D := 12) (B := 1) (by decide)
+  card_aut_eq_of_cert (posDef_ofMatrixZ_of_posDefGram _ posDefGram_a22)
+    (C := !![4, 2, 0; 2, 4, 0; 0, 0, 3]) (D := 12) (B := 1) (by decide)
     (by norm_num) (by decide) autA2Line (by decide) (by decide) (by decide)
 
 /-- `|Aut⟨6⟩| = 2` (certified enumeration). -/
 theorem card_aut_a6 : Nat.card (Aut (ofMatrixZ a6)) = 2 :=
-  card_aut_eq_of_cert (posDef_ofMatrixZ_of_posDefGram _ posDefGram_a6) (C := !![1]) (D := 12) (B := 1) (by decide)
+  card_aut_eq_of_cert (posDef_ofMatrixZ_of_posDefGram _ posDefGram_a6) (C := !![1]) (D := 12)
+    (B := 1) (by decide)
     (by norm_num) (by decide) [!![-1], !![1]] (by decide) (by decide) (by decide)
 
 /-- `A₂ ⊥ ⟨2⟩` has no vector of norm `1` (its norms are even). -/
@@ -317,13 +342,16 @@ theorem tD2_tA2 : ∀ i j, (tD2 * tA2) i j = if i = j then (2 : ℤ) ^ 2 else 0 
 theorem tA3_tD3 : ∀ i j, (tA3 * tD3) i j = if i = j then (3 : ℤ) ^ 2 else 0 := by decide
 theorem tD3_tA3 : ∀ i j, (tD3 * tA3) i j = if i = j then (3 : ℤ) ^ 2 else 0 := by decide
 
-theorem eval_scaled {A : Matrix (Fin 5) (Fin 5) ℤ} {c : ℤ} (h : Aᵀ * g22 * A = (c ^ 2) • k6) (x : Fin 5 → ℤ) :
+theorem eval_scaled {A : Matrix (Fin 5) (Fin 5) ℤ} {c : ℤ} (h : Aᵀ * g22 * A = (c ^ 2) • k6)
+    (x : Fin 5 → ℤ) :
     (ofMatrixZ g22).eval (A *ᵥ x) = (c ^ 2 • ofMatrixZ k6).eval x := by
-  rw [eval_smul_form, eval_ofMatrixZ, eval_ofMatrixZ, quad_mulVec, h, Matrix.smul_mulVec, dotProduct_smul,
+  rw [eval_smul_form, eval_ofMatrixZ, eval_ofMatrixZ, quad_mulVec, h, Matrix.smul_mulVec,
+    dotProduct_smul,
     smul_eq_mul]
 
 /-- An integer prime to `p` is a unit of `ℤ_p`. -/
-theorem isUnit_int_padic (p : ℕ) [Fact p.Prime] (c : ℤ) (h : ¬ (p : ℤ) ∣ c) : IsUnit (c : ℤ_[p]) := by
+theorem isUnit_int_padic (p : ℕ) [Fact p.Prime] (c : ℤ) (h : ¬ (p : ℤ) ∣ c) :
+    IsUnit (c : ℤ_[p]) := by
   rw [PadicInt.isUnit_iff]
   refine le_antisymm (PadicInt.norm_le_one _) (not_lt.mp fun hlt => h ?_)
   exact (PadicInt.norm_int_lt_one_iff_dvd _).mp hlt
@@ -347,12 +375,14 @@ theorem sameGenus_g22_k6 : SameGenus (ofMatrixZ g22) (ofMatrixZ k6) := by
 /-! ### `K₂₂` and `K₆` are not equivalent -/
 
 /-- The vectors of norm `1` of `K₂₂` lie in its `I₂`. -/
-theorem g22_norm_one {x : Fin 5 → ℤ} (h : (ofMatrixZ g22).eval x = 1) : x 0 = 0 ∧ x 1 = 0 ∧ x 2 = 0 := by
+theorem g22_norm_one {x : Fin 5 → ℤ} (h : (ofMatrixZ g22).eval x = 1) : x 0 = 0 ∧ x 1 =
+    0 ∧ x 2 = 0 := by
   rw [eval_g22] at h
   have ht : 0 ≤ x 0 ^ 2 - x 0 * x 1 + x 1 ^ 2 := by
     nlinarith [sq_nonneg (x 0 - x 1), sq_nonneg (x 0), sq_nonneg (x 1)]
   have h3 := sq_nonneg (x 3); have h4 := sq_nonneg (x 4); have h2 := sq_nonneg (x 2)
-  have e : 2 * (x 0 ^ 2 - x 0 * x 1 + x 1 ^ 2) + 2 * x 2 ^ 2 + (x 3 ^ 2 + x 4 ^ 2) = 1 := by linarith
+  have e : 2 * (x 0 ^ 2 - x 0 * x 1 + x 1 ^ 2) + 2 * x 2 ^ 2 + (x 3 ^ 2 + x 4 ^ 2) = 1 := by
+    linarith
   have ht0 : x 0 ^ 2 - x 0 * x 1 + x 1 ^ 2 = 0 := by omega
   have hs0 : x 2 ^ 2 = 0 := by omega
   have h1 : x 1 = 0 := by nlinarith [sq_nonneg (2 * x 0 - x 1), sq_nonneg (x 1)]
@@ -369,7 +399,8 @@ theorem not_intEquiv_g22_k6 : ¬ IntEquiv (ofMatrixZ g22) (ofMatrixZ k6) := by
     rw [hg, eval_k6]
     fin_cases i <;> simp_all
   set y : Fin 5 → ℤ := Pi.single 1 1 + Pi.single 2 1 + Pi.single 3 1 with hy
-  have hgy : g.val *ᵥ y = g.val *ᵥ Pi.single 1 1 + g.val *ᵥ Pi.single 2 1 + g.val *ᵥ Pi.single 3 1 := by
+  have hgy : g.val *ᵥ y = g.val *ᵥ Pi.single 1 1 + g.val *ᵥ Pi.single 2 1 +
+      g.val *ᵥ Pi.single 3 1 := by
     rw [hy, Matrix.mulVec_add, Matrix.mulVec_add]
   have h1 := hu 1 (by decide); have h2 := hu 2 (by decide); have h3 := hu 3 (by decide)
   have hq := hg y
@@ -378,44 +409,46 @@ theorem not_intEquiv_g22_k6 : ¬ IntEquiv (ofMatrixZ g22) (ofMatrixZ k6) := by
   simp [hy] at hq
   have key : ∀ s t : ℤ, s ^ 2 + t ^ 2 ≠ 3 := by
     intro s t h
-    rcases Int.even_or_odd s with ⟨a, rfl⟩ | ⟨a, rfl⟩ <;> rcases Int.even_or_odd t with ⟨b, rfl⟩ | ⟨b, rfl⟩ <;>
+    rcases Int.even_or_odd s with ⟨a, rfl⟩ | ⟨a, rfl⟩ <;> rcases Int.even_or_odd t
+        with ⟨b, rfl⟩ | ⟨b, rfl⟩ <;>
       ring_nf at h <;> omega
   exact key _ _ hq
 
 /-! ### The genus has two classes -/
 
 /-- The two classes of the genus. -/
-def gen22 : Fin 2 → QuadForm ℤ 5 := ![ofMatrixZ g22, ofMatrixZ k6]
+def genus22 : Fin 2 → QuadForm ℤ 5 := ![ofMatrixZ g22, ofMatrixZ k6]
 
-theorem gen22_sameGenus (i : Fin 2) : SameGenus (ofMatrixZ g22) (gen22 i) := by
+theorem genus22_sameGenus (i : Fin 2) : SameGenus (ofMatrixZ g22) (genus22 i) := by
   fin_cases i
   · exact SameGenus.refl _
   · exact sameGenus_g22_k6
 
-theorem gen22_distinct (i j : Fin 2) (h : IntEquiv (gen22 i) (gen22 j)) : i = j := by
+theorem genus22_distinct (i j : Fin 2) (h : IntEquiv (genus22 i) (genus22 j)) : i = j := by
   fin_cases i <;> fin_cases j
   · rfl
   · exact absurd h not_intEquiv_g22_k6
   · exact absurd (IsometricGL.symm h) not_intEquiv_g22_k6
   · rfl
 
-theorem gen22_mass : ∑ i, ((Nat.card (Aut (gen22 i)) : ℝ))⁻¹ = Siegel.mass (ofMatrixZ g22) := by
+theorem genus22_mass : ∑ i, ((Nat.card (Aut (genus22 i)) : ℝ))⁻¹ = Siegel.mass (ofMatrixZ g22) := by
   rw [Fin.sum_univ_two, mass_g22]
-  simp only [gen22, Matrix.cons_val_zero, Matrix.cons_val_one, card_aut_g22, card_aut_k6]
+  simp only [genus22, Matrix.cons_val_zero, Matrix.cons_val_one, card_aut_g22, card_aut_k6]
   norm_num
 
 /-- **The genus of `K₂₂` is `{K₂₂, K₆}`.** -/
-theorem genusClasses_g22 : genusClasses (ofMatrixZ g22) = Set.range fun i => classOf (gen22 i) :=
-  genusClasses_eq_of_sum_eq_mass posDef_g22 gen22 gen22_sameGenus gen22_distinct gen22_mass
+theorem genusClasses_g22 : genusClasses (ofMatrixZ g22) = Set.range fun i => classOf (genus22 i) :=
+  genusClasses_eq_of_sum_eq_mass posDef_g22 genus22 genus22_sameGenus genus22_distinct genus22_mass
 
 /-- **Representation by the genus of `K₂₂`**: a positive definite form represented by `K₂₂` over
 every `ℤ_p` is represented by `K₂₂` or by `K₆`. -/
-theorem rep_g22_or_k6 {v : ℕ} {φ : QuadForm ℤ v} (hφ : IntQF.PosDef φ)
+theorem represents_g22_or_k6 {v : ℕ} {φ : QuadForm ℤ v} (hφ : IntQF.PosDef φ)
     (hloc : ∀ (p : ℕ) [Fact p.Prime], Watson1963.RepOver ℤ_[p] (ofMatrixZ g22) φ) :
     Watson1963.Rep (ofMatrixZ g22) φ ∨ Watson1963.Rep (ofMatrixZ k6) φ := by
   obtain ⟨f', hg, hr⟩ := Watson1963.exists_sameGenus_rep posDef_g22 hφ hloc
-  obtain ⟨i, hi⟩ := exists_intEquiv_of_sum_eq_mass posDef_g22 gen22 gen22_sameGenus gen22_distinct
-    gen22_mass hg
+  obtain ⟨i, hi⟩ :=
+    exists_intEquiv_of_sum_eq_mass posDef_g22 genus22 genus22_sameGenus genus22_distinct
+    genus22_mass hg
   fin_cases i
   · exact Or.inl (Watson1963.Rep.of_intEquiv_left (IsometricGL.symm hi) hr)
   · exact Or.inr (Watson1963.Rep.of_intEquiv_left (IsometricGL.symm hi) hr)

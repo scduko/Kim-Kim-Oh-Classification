@@ -92,7 +92,8 @@ theorem sum_le_sum_q {M : Type*} [AddCommMonoid M] [PartialOrder M] [IsOrderedAd
     intro hS
     have hmT : m ∉ T := fun h => lt_irrefl _ (hT m h)
     rw [sum_insert hmT, card_insert_of_notMem hmT, sum_range_succ, add_comm]
-    exact add_le_add (ih fun p hp => hS p (mem_insert_of_mem hp)) (hf _ _ (five_le_q _) (q_le_max hS hT))
+    exact add_le_add (ih fun p hp => hS p (mem_insert_of_mem hp))
+        (hf _ _ (five_le_q _) (q_le_max hS hT))
 
 /-- **Products over primes from 5.** `∏_{p ∈ S} p ≥ P |S|`. -/
 theorem prod_ge_P : ∀ S : Finset ℕ, (∀ p ∈ S, IsQ p) → P S.card ≤ ∏ p ∈ S, p := by

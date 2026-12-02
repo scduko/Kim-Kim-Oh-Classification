@@ -1,6 +1,6 @@
 import KimKimOh.Hosts
 import KimKimOh.Maximal
-import KimKimOh.Ternary
+import KimKimOh.Form3
 import Mathlib.Data.Matrix.ColumnRowPartitioned
 import Mathlib.Data.Nat.Prime.Int
 import Mathlib.LinearAlgebra.Matrix.Adjugate
@@ -13,8 +13,8 @@ import Mathlib.Tactic.LinearCombination
 
 The tools of §2 used at every prime.
 
-* **Ternary matrices.** `ternMat a b c d e f` is the symmetric matrix with the entries of `Tern`,
-  over any ring.
+* **Ternary matrices.** `rank3Matrix a b c d e f` is the symmetric matrix with the entries of
+  `Form3`, over any ring.
 * **Local representations.** `LocallyRepresents K S p`, congruences `Xᵀ K X ≡ S (mod pᵏ)` for
   every `k`, follows from an exact representation (`locallyRepresents_of_eq`) and is transitive
   (`LocallyRepresents.trans`). Hence a local representation by a sublattice `Qᵀ K Q` of `K` is one
@@ -45,16 +45,17 @@ section TernMat
 variable {R S : Type*}
 
 /-- The symmetric matrix `[[a, b, d], [b, c, e], [d, e, f]]`, with the entries in the order
-of `Tern`. -/
-def ternMat (a b c d e f : R) : Matrix (Fin 3) (Fin 3) R :=
+of `Form3`. -/
+def rank3Matrix (a b c d e f : R) : Matrix (Fin 3) (Fin 3) R :=
   !![a, b, d; b, c, e; d, e, f]
 
-theorem ternMat_transpose (a b c d e f : R) : (ternMat a b c d e f)ᵀ = ternMat a b c d e f := by
+theorem rank3Matrix_transpose (a b c d e f : R) : (rank3Matrix a b c d e f)ᵀ =
+    rank3Matrix a b c d e f := by
   ext i j
   fin_cases i <;> fin_cases j <;> rfl
 
-theorem map_ternMat (φ : R → S) (a b c d e f : R) :
-    (ternMat a b c d e f).map φ = ternMat (φ a) (φ b) (φ c) (φ d) (φ e) (φ f) := by
+theorem map_rank3Matrix (φ : R → S) (a b c d e f : R) :
+    (rank3Matrix a b c d e f).map φ = rank3Matrix (φ a) (φ b) (φ c) (φ d) (φ e) (φ f) := by
   ext i j
   fin_cases i <;> fin_cases j <;> rfl
 
@@ -68,11 +69,11 @@ open Matrix Local
 
 variable {ι κ μ : Type*}
 
-theorem Tern.toMatrix_eq_ternMat (g : Tern) : g.toMatrix = ternMat g.a g.b g.c g.d g.e g.f :=
+theorem Form3.toMatrix_eq_matrix3 (g : Form3) : g.toMatrix = rank3Matrix g.a g.b g.c g.d g.e g.f :=
   rfl
 
-theorem Tern.toMatrix_transpose (g : Tern) : g.toMatrixᵀ = g.toMatrix :=
-  ternMat_transpose _ _ _ _ _ _
+theorem Form3.toMatrix_transpose (g : Form3) : g.toMatrixᵀ = g.toMatrix :=
+  rank3Matrix_transpose _ _ _ _ _ _
 
 /-! ### Local representations -/
 
@@ -140,7 +141,7 @@ end HostForm
 
 /-- The integer matrix sending the `j`-th basis vector of `Fin 5` to the basis vector
 `e j`. -/
-def embedMat {ι : Type*} [DecidableEq ι] (e : Fin 5 → ι) : Matrix ι (Fin 5) ℤ :=
+def embedMatrix {ι : Type*} [DecidableEq ι] (e : Fin 5 → ι) : Matrix ι (Fin 5) ℤ :=
   Matrix.of fun x j => if x = e j then 1 else 0
 
 /-- The basis of `K₃` in its own order. -/
@@ -153,9 +154,11 @@ def hostBasisK9 : Fin 5 → (Fin 2 ⊕ Fin 2) ⊕ Fin 1 :=
     Sum.inl (Sum.inr 1)]
 
 theorem K3_embed :
-    (embedMat hostBasisK3)ᵀ * K3.gram * embedMat hostBasisK3 = hostForm 1 2 (-1) 2 := by decide
+    (embedMatrix hostBasisK3)ᵀ * K3.gram * embedMatrix hostBasisK3 = hostForm 1 2 (-1) 2 := by
+      decide
 
 theorem K9_embed :
-    (embedMat hostBasisK9)ᵀ * K9.gram * embedMat hostBasisK9 = hostForm 3 2 (-1) 2 := by decide
+    (embedMatrix hostBasisK9)ᵀ * K9.gram * embedMatrix hostBasisK9 = hostForm 3 2 (-1) 2 := by
+      decide
 
 end KimKimOh.Local

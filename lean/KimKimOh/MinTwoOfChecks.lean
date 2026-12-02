@@ -37,12 +37,13 @@ theorem minTwo_of_checks (H : HostSpec) (R : RegionData H)
     (hmx : ∀ blk < 729, mxRowOK (tget mx 729 blk) (tget mw 3645 blk) blk = true)
     (hterm : ∀ x ∈ flatBlocks lefts, ∃ cert,
       termOK H.j H.s H.acc2 H.acc3 r2 mx x.1 x.2.1 x.2.2 cert = true) :
-    ∀ S : GramLattice (Fin 3), IsMaximal S.gram → (ternOf S).IsReduced → 2 ≤ (ternOf S).a →
+    ∀ S : GramLattice (Fin 3), IsMaximal S.gram → (Form3.ofLattice S).IsReduced → 2 ≤
+      (Form3.ofLattice S).a →
       L.Represents S := by
   intro S hmax hred ha2
   rcases region_cover H R hK L hL S hmax hred ha2 with h | ⟨t, ht, hlo, hhi, hacap, hreg⟩
   · exact h
-  set g := ternOf S with hg
+  set g := Form3.ofLattice S with hg
   have hb0 := hred.b_nonneg
   have hac := hred.a_le_c
   have h2b := hred.two_b_le_a
@@ -60,16 +61,16 @@ theorem minTwo_of_checks (H : HostSpec) (R : RegionData H)
   have hb2 : 2 * b ≤ a := by omega
   have hac' : a ≤ c := by omega
   -- the class bound dominates the table bound
-  have hcls : hiOf (hiTab H.j H.s H.prof2 H.prof3 R.ml2 R.ml3 a t) R.pi2 R.pi3 a b c ≤
+  have hcls : highOf (highTable H.j H.s H.prof2 H.prof3 R.ml2 R.ml3 a t) R.pi2 R.pi3 a b c ≤
       high H.j H.s (H.prof2 (a % 4)) (H.prof3 (a % 3)) a a t := by
-    rw [hiOf_hiTab _ _ _ _ _ _ ht]
+    rw [highOf_highTable _ _ _ _ _ _ ht]
     exact (min_le_left _ _).trans
       (high_mono (fun P hP => mem_maskedProfs hP) (fun P hP => mem_maskedProfs hP))
   -- `a` is enumerated for `t`
   have hneed : needEnum H.j H.s H.prof2 H.prof3 a t = true := by
     unfold needEnum
-    have hhc : a * c - b * b ≤ hiClass H.j H.s H.prof2 H.prof3 a t := by
-      unfold hiClass; exact le_min (hreg.trans hcls) (by omega)
+    have hhc : a * c - b * b ≤ highClass H.j H.s H.prof2 H.prof3 a t := by
+      unfold highClass; exact le_min (hreg.trans hcls) (by omega)
     have h3a : 3 * a * a ≤ 4 * (a * c - b * b) := by
       have : 4 * (b * b) ≤ a * a := by nlinarith
       have : a * a ≤ a * c := Nat.mul_le_mul_left a hac'

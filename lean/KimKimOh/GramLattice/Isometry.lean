@@ -8,8 +8,8 @@ General notions for lattices given by Gram matrices.
 * `GramLattice.Isometric L M`: some `X` with `Xᵀ G_L X = G_M` has an integral right inverse, so
   the columns of `X` form a basis of `L`. It is an equivalence relation and preserves
   representations both ways (`Isometric.represents_iff`, `Isometric.isUniversal_iff`).
-* `GramLattice.bf L u v = uᵀ G_L v` and its values; `qf_pos`: nonzero integer vectors have
-  positive norm.
+* `GramLattice.bilinearForm L u v = uᵀ G_L v` and its values; `quadraticForm_pos`: nonzero integer
+  vectors have positive norm.
 * `posDef_pullback_int`: `Bᵀ G B` is positive definite as soon as `B` is injective on integer
   vectors (no real injectivity is needed).
 * `GramLattice.ofPullback`: the lattice with Gram matrix `Bᵀ G_L B`; `GramLattice.conj`, a change
@@ -27,51 +27,56 @@ namespace GramLattice
 /-! ### The bilinear form -/
 
 /-- The pairing `uᵀ G v` of two integer vectors. -/
-def bf (L : GramLattice ι) (u v : ι → ℤ) : ℤ := u ⬝ᵥ (L.gram *ᵥ v)
+def bilinearForm (L : GramLattice ι) (u v : ι → ℤ) : ℤ := u ⬝ᵥ (L.gram *ᵥ v)
 
 /-- The norm `vᵀ G v`. -/
-def qf (L : GramLattice ι) (v : ι → ℤ) : ℤ := L.bf v v
+def quadraticForm (L : GramLattice ι) (v : ι → ℤ) : ℤ := L.bilinearForm v v
 
-theorem bf_comm (L : GramLattice ι) (u v : ι → ℤ) : L.bf u v = L.bf v u := by
-  unfold bf
+theorem bilinearForm_comm (L : GramLattice ι) (u v : ι → ℤ) : L.bilinearForm u v =
+    L.bilinearForm v u := by
+  unfold bilinearForm
   rw [dotProduct_mulVec, ← mulVec_transpose, L.gram_isSymm.eq, dotProduct_comm]
 
-theorem bf_add_left (L : GramLattice ι) (u u' v : ι → ℤ) :
-    L.bf (u + u') v = L.bf u v + L.bf u' v := by
-  simp [bf, add_dotProduct]
+theorem bilinearForm_add_left (L : GramLattice ι) (u u' v : ι → ℤ) :
+    L.bilinearForm (u + u') v = L.bilinearForm u v + L.bilinearForm u' v := by
+  simp [bilinearForm, add_dotProduct]
 
-theorem bf_add_right (L : GramLattice ι) (u v v' : ι → ℤ) :
-    L.bf u (v + v') = L.bf u v + L.bf u v' := by
-  simp [bf, mulVec_add, dotProduct_add]
+theorem bilinearForm_add_right (L : GramLattice ι) (u v v' : ι → ℤ) :
+    L.bilinearForm u (v + v') = L.bilinearForm u v + L.bilinearForm u v' := by
+  simp [bilinearForm, mulVec_add, dotProduct_add]
 
-theorem bf_smul_left (L : GramLattice ι) (c : ℤ) (u v : ι → ℤ) :
-    L.bf (c • u) v = c * L.bf u v := by
-  rw [bf, smul_dotProduct, smul_eq_mul, bf]
+theorem bilinearForm_smul_left (L : GramLattice ι) (c : ℤ) (u v : ι → ℤ) :
+    L.bilinearForm (c • u) v = c * L.bilinearForm u v := by
+  rw [bilinearForm, smul_dotProduct, smul_eq_mul, bilinearForm]
 
-theorem bf_smul_right (L : GramLattice ι) (c : ℤ) (u v : ι → ℤ) :
-    L.bf u (c • v) = c * L.bf u v := by
-  rw [bf, mulVec_smul, dotProduct_smul, smul_eq_mul, bf]
+theorem bilinearForm_smul_right (L : GramLattice ι) (c : ℤ) (u v : ι → ℤ) :
+    L.bilinearForm u (c • v) = c * L.bilinearForm u v := by
+  rw [bilinearForm, mulVec_smul, dotProduct_smul, smul_eq_mul, bilinearForm]
 
-theorem bf_neg_left (L : GramLattice ι) (u v : ι → ℤ) : L.bf (-u) v = -L.bf u v := by
-  simp [bf, neg_dotProduct]
+theorem bilinearForm_neg_left (L : GramLattice ι) (u v : ι → ℤ) : L.bilinearForm (-u) v =
+    -L.bilinearForm u v := by
+  simp [bilinearForm, neg_dotProduct]
 
-theorem bf_neg_right (L : GramLattice ι) (u v : ι → ℤ) : L.bf u (-v) = -L.bf u v := by
-  simp [bf, mulVec_neg, dotProduct_neg]
+theorem bilinearForm_neg_right (L : GramLattice ι) (u v : ι → ℤ) : L.bilinearForm u (-v) =
+    -L.bilinearForm u v := by
+  simp [bilinearForm, mulVec_neg, dotProduct_neg]
 
-theorem bf_sub_left (L : GramLattice ι) (u u' v : ι → ℤ) :
-    L.bf (u - u') v = L.bf u v - L.bf u' v := by
-  simp [bf, sub_dotProduct]
+theorem bilinearForm_sub_left (L : GramLattice ι) (u u' v : ι → ℤ) :
+    L.bilinearForm (u - u') v = L.bilinearForm u v - L.bilinearForm u' v := by
+  simp [bilinearForm, sub_dotProduct]
 
-theorem bf_sub_right (L : GramLattice ι) (u v v' : ι → ℤ) :
-    L.bf u (v - v') = L.bf u v - L.bf u v' := by
-  simp [bf, mulVec_sub, dotProduct_sub]
+theorem bilinearForm_sub_right (L : GramLattice ι) (u v v' : ι → ℤ) :
+    L.bilinearForm u (v - v') = L.bilinearForm u v - L.bilinearForm u v' := by
+  simp [bilinearForm, mulVec_sub, dotProduct_sub]
 
-theorem bf_zero_left (L : GramLattice ι) (v : ι → ℤ) : L.bf 0 v = 0 := by simp [bf]
+theorem bilinearForm_zero_left (L : GramLattice ι) (v : ι → ℤ) : L.bilinearForm 0 v = 0 := by
+  simp [bilinearForm]
 
-theorem bf_zero_right (L : GramLattice ι) (u : ι → ℤ) : L.bf u 0 = 0 := by simp [bf]
+theorem bilinearForm_zero_right (L : GramLattice ι) (u : ι → ℤ) : L.bilinearForm u 0 = 0 := by
+  simp [bilinearForm]
 
 /-- The norm of a nonzero vector is positive. -/
-theorem qf_pos (L : GramLattice ι) {v : ι → ℤ} (hv : v ≠ 0) : 0 < L.qf v := by
+theorem quadraticForm_pos (L : GramLattice ι) {v : ι → ℤ} (hv : v ≠ 0) : 0 < L.quadraticForm v := by
   have hv' : (fun i => (v i : ℝ)) ≠ 0 := by
     intro h
     apply hv
@@ -79,30 +84,32 @@ theorem qf_pos (L : GramLattice ι) {v : ι → ℤ} (hv : v ≠ 0) : 0 < L.qf v
     simpa using congrFun h i
   have h := L.posDef.dotProduct_mulVec_pos hv'
   have e : star (fun i => (v i : ℝ)) ⬝ᵥ (L.gram.map (Int.cast : ℤ → ℝ) *ᵥ fun i => (v i : ℝ)) =
-      ((L.qf v : ℤ) : ℝ) := by
-    simp only [qf, bf, star_trivial, dotProduct, mulVec, Matrix.map_apply]
+      ((L.quadraticForm v : ℤ) : ℝ) := by
+    simp only [quadraticForm, bilinearForm, star_trivial, dotProduct, mulVec, Matrix.map_apply]
     push_cast
     rfl
   rw [e] at h
   exact_mod_cast h
 
-theorem qf_nonneg (L : GramLattice ι) (v : ι → ℤ) : 0 ≤ L.qf v := by
+theorem quadraticForm_nonneg (L : GramLattice ι) (v : ι → ℤ) : 0 ≤ L.quadraticForm v := by
   by_cases hv : v = 0
-  · simp [hv, qf, bf]
-  · exact (L.qf_pos hv).le
+  · simp [hv, quadraticForm, bilinearForm]
+  · exact (L.quadraticForm_pos hv).le
 
-theorem qf_eq_zero_iff (L : GramLattice ι) {v : ι → ℤ} : L.qf v = 0 ↔ v = 0 := by
+theorem quadraticForm_eq_zero_iff (L : GramLattice ι) {v : ι → ℤ} : L.quadraticForm v =
+    0 ↔ v = 0 := by
   constructor
   · intro h
     by_contra hv
-    exact (L.qf_pos hv).ne' h
+    exact (L.quadraticForm_pos hv).ne' h
   · rintro rfl
-    simp [qf, bf]
+    simp [quadraticForm, bilinearForm]
 
 /-- The entries of `Xᵀ G Y` are the pairings of the columns. -/
-theorem transpose_mul_mul_apply {κ μ : Type*} (L : GramLattice ι) (X : Matrix ι κ ℤ) (Y : Matrix ι μ ℤ)
-    (i : κ) (j : μ) : (Xᵀ * L.gram * Y) i j = L.bf (fun a => X a i) (fun a => Y a j) := by
-  simp only [bf, Matrix.mul_apply, transpose_apply, dotProduct, mulVec, Finset.sum_mul]
+theorem transpose_mul_mul_apply {κ μ : Type*} (L : GramLattice ι) (X : Matrix ι κ ℤ)
+    (Y : Matrix ι μ ℤ)
+    (i : κ) (j : μ) : (Xᵀ * L.gram * Y) i j = L.bilinearForm (fun a => X a i) (fun a => Y a j) := by
+  simp only [bilinearForm, Matrix.mul_apply, transpose_apply, dotProduct, mulVec, Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [Finset.mul_sum]
@@ -111,7 +118,7 @@ theorem transpose_mul_mul_apply {κ μ : Type*} (L : GramLattice ι) (X : Matrix
 
 /-- A representation is a family of vectors with the prescribed pairings. -/
 theorem represents_iff_vectors [Fintype κ] (L : GramLattice ι) (S : GramLattice κ) :
-    L.Represents S ↔ ∃ x : κ → ι → ℤ, ∀ i j, L.bf (x i) (x j) = S.gram i j := by
+    L.Represents S ↔ ∃ x : κ → ι → ℤ, ∀ i j, L.bilinearForm (x i) (x j) = S.gram i j := by
   constructor
   · rintro ⟨X, hX⟩
     refine ⟨fun i a => X a i, fun i j => ?_⟩
@@ -132,11 +139,12 @@ theorem posDef_pullback_int [Fintype κ] [DecidableEq κ] (L : GramLattice ι) {
   -- no integer kernel
   have hker : ∀ y : κ → ℤ, M *ᵥ y = 0 → y = 0 := by
     intro y hy
-    have h0 : L.qf (B *ᵥ y) = 0 := by
-      have : y ⬝ᵥ (M *ᵥ y) = L.qf (B *ᵥ y) := by
-        simp only [hM, qf, bf, ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
+    have h0 : L.quadraticForm (B *ᵥ y) = 0 := by
+      have : y ⬝ᵥ (M *ᵥ y) = L.quadraticForm (B *ᵥ y) := by
+        simp only [hM, quadraticForm, bilinearForm, ← mulVec_mulVec, dotProduct_mulVec,
+            vecMul_transpose]
       rw [← this, hy, dotProduct_zero]
-    exact hB y ((L.qf_eq_zero_iff).mp h0)
+    exact hB y ((L.quadraticForm_eq_zero_iff).mp h0)
   have hdet : M.det ≠ 0 := by
     intro h
     obtain ⟨y, hy0, hy⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h
@@ -182,10 +190,12 @@ theorem mulVec_eq_zero_of_det_ne_zero [DecidableEq ι] {W : Matrix ι ι ℤ} (h
 
 /-- **Change of basis.** The same lattice in the basis given by the columns of a unimodular `W`:
 the Gram matrix `Wᵀ G W`. -/
-def conj [DecidableEq ι] (S : GramLattice ι) (W : Matrix ι ι ℤ) (hW : IsUnit W.det) : GramLattice ι :=
+def conj [DecidableEq ι] (S : GramLattice ι) (W : Matrix ι ι ℤ) (hW : IsUnit W.det) :
+    GramLattice ι :=
   S.ofPullback W (mulVec_eq_zero_of_det_ne_zero hW.ne_zero)
 
-@[simp] theorem conj_gram [DecidableEq ι] (S : GramLattice ι) (W : Matrix ι ι ℤ) (hW : IsUnit W.det) :
+@[simp] theorem conj_gram [DecidableEq ι] (S : GramLattice ι) (W : Matrix ι ι ℤ)
+    (hW : IsUnit W.det) :
     (S.conj W hW).gram = Wᵀ * S.gram * W :=
   rfl
 
@@ -226,10 +236,11 @@ theorem mul_eq_one_comm_of_gram [DecidableEq ι] [Fintype κ] [DecidableEq κ] (
   -- `X` is injective on integer vectors (its Gram matrix is positive definite)
   have hinj : ∀ y : κ → ℤ, X *ᵥ y = 0 → y = 0 := by
     intro y hy
-    have : M.qf y = L.qf (X *ᵥ y) := by
-      simp only [qf, bf, ← hX, ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
+    have : M.quadraticForm y = L.quadraticForm (X *ᵥ y) := by
+      simp only [quadraticForm, bilinearForm, ← hX, ← mulVec_mulVec, dotProduct_mulVec,
+          vecMul_transpose]
     rw [hy] at this
-    exact (M.qf_eq_zero_iff).mp (by rw [this]; simp [qf, bf])
+    exact (M.quadraticForm_eq_zero_iff).mp (by rw [this]; simp [quadraticForm, bilinearForm])
   -- `X (Y X - 1) = 0`
   have h : X * (Y * X - 1) = 0 := by
     rw [Matrix.mul_sub, ← Matrix.mul_assoc, hXY, Matrix.one_mul, Matrix.mul_one, sub_self]
@@ -244,7 +255,8 @@ theorem mul_eq_one_comm_of_gram [DecidableEq ι] [Fintype κ] [DecidableEq κ] (
 theorem Isometric.refl [DecidableEq ι] (L : GramLattice ι) : L.Isometric L :=
   ⟨1, by simp, 1, by simp⟩
 
-theorem Isometric.symm [DecidableEq ι] [Fintype κ] [DecidableEq κ] {L : GramLattice ι} {M : GramLattice κ}
+theorem Isometric.symm [DecidableEq ι] [Fintype κ] [DecidableEq κ] {L : GramLattice ι}
+    {M : GramLattice κ}
     (h : L.Isometric M) : M.Isometric L := by
   obtain ⟨X, hX, Y, hXY⟩ := h
   have hYX := mul_eq_one_comm_of_gram L M hX hXY
@@ -264,7 +276,8 @@ theorem Isometric.trans [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype 
     simp only [transpose_mul, Matrix.mul_assoc]
   · rw [Matrix.mul_assoc, ← Matrix.mul_assoc X' Y', hXY', Matrix.one_mul, hXY]
 
-theorem Isometric.represents_iff [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype μ] {L : GramLattice ι}
+theorem Isometric.represents_iff [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype μ]
+    {L : GramLattice ι}
     {M : GramLattice κ} (h : L.Isometric M) {S : GramLattice μ} :
     L.Represents S ↔ M.Represents S :=
   ⟨fun hS => h.symm.represents.trans hS, fun hS => h.represents.trans hS⟩
@@ -274,7 +287,8 @@ theorem Isometric.isUniversal_iff [DecidableEq ι] [Fintype κ] [DecidableEq κ]
   ⟨fun hL _ hm S => h.represents_iff.mp (hL hm S), fun hM _ hm S => h.represents_iff.mpr (hM hm S)⟩
 
 /-- Reindexing gives an isometric lattice. -/
-theorem isometric_reindex [DecidableEq ι] [Fintype κ] [DecidableEq κ] (L : GramLattice ι) (e : ι ≃ κ) :
+theorem isometric_reindex [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+    (L : GramLattice ι) (e : ι ≃ κ) :
     L.Isometric (L.reindex e) := by
   refine ⟨Matrix.of fun a i => if a = e.symm i then 1 else 0, ?_,
     Matrix.of fun i a => if a = e.symm i then 1 else 0, ?_⟩
@@ -290,5 +304,43 @@ theorem isometric_reindex [DecidableEq ι] [Fintype κ] [DecidableEq κ] (L : Gr
     · simp
 
 end GramLattice
+
+/-! ### Isometry classes -/
+
+open GramLattice
+
+/-- Isometry of lattices of rank `n`, as a setoid. -/
+def isometrySetoid (n : ℕ) : Setoid (GramLattice (Fin n)) where
+  r L M := L.Isometric M
+  iseqv := ⟨Isometric.refl, Isometric.symm, Isometric.trans⟩
+
+/-- The isometry classes of positive-definite integral lattices of rank `n` (`Φₙ`). -/
+def IsometryClass (n : ℕ) : Type := Quotient (isometrySetoid n)
+
+namespace IsometryClass
+
+variable {n : ℕ}
+
+/-- The class of a lattice. -/
+def of (T : GramLattice (Fin n)) : IsometryClass n := Quotient.mk (isometrySetoid n) T
+
+theorem of_eq_of_iff {T T' : GramLattice (Fin n)} : of T = of T' ↔ T.Isometric T' :=
+  Quotient.eq (r := isometrySetoid n)
+
+/-- Every class is the class of a lattice. -/
+theorem exists_eq_of (c : IsometryClass n) : ∃ T, c = of T :=
+  Quotient.inductionOn c fun T => ⟨T, rfl⟩
+
+end IsometryClass
+
+/-- `L` represents the class `c`: it represents one, hence every, lattice of the class. -/
+def RepresentsClass {ι : Type*} [Fintype ι] {n : ℕ} (L : GramLattice ι) (c : IsometryClass n) :
+    Prop :=
+  Quotient.liftOn c (fun T => L.Represents T) fun T T' (h : T.Isometric T') =>
+    propext ⟨fun hT => hT.trans h.represents, fun hT => hT.trans h.symm.represents⟩
+
+@[simp] theorem representsClass_of {ι : Type*} [Fintype ι] {n : ℕ} (L : GramLattice ι)
+    (T : GramLattice (Fin n)) : RepresentsClass L (IsometryClass.of T) ↔ L.Represents T :=
+  Iff.rfl
 
 end KimKimOh

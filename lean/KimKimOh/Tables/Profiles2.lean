@@ -18,8 +18,8 @@ def sub8 (u w : ℕ) : ℕ := (u + 8 - w % 8) % 8
 def sub4 (u w : ℕ) : ℕ := (u + 4 - w % 4) % 4
 
 /-- The chunk of `T - s vvᵀ` at 2. -/
-def blkShift2 (s a b c v₀ v₁ : ℕ) : ℕ :=
-  blk2 (sub8 a (s * v₀ * v₀)) (sub4 b (s * v₀ * v₁)) (sub8 c (s * v₁ * v₁))
+def blockShift2 (s a b c v₀ v₁ : ℕ) : ℕ :=
+  block2 (sub8 a (s * v₀ * v₀)) (sub4 b (s * v₀ * v₁)) (sub8 c (s * v₁ * v₁))
 
 /-- The 8 lifts modulo 4 of `z ∈ 𝔽₂³`. -/
 def lifts2 (z₀ z₁ z₂ : ℕ) : List (ℕ × ℕ × ℕ) :=
@@ -31,7 +31,7 @@ def full128 : ℕ := 2 ^ 128 - 1
 
 /-- The residues of the chunk `(a, b, c)` at which `z` is permissible at 2. -/
 def perm2 (acc : BT ℕ) (s a b c z₀ z₁ z₂ : ℕ) : ℕ :=
-  (lifts2 z₀ z₁ z₂).foldl (fun m v => m &&& tr2 (acc.get 0 8 (blkShift2 s a b c v.1 v.2.1))
+  (lifts2 z₀ z₁ z₂).foldl (fun m v => m &&& tr2 (acc.get 0 8 (blockShift2 s a b c v.1 v.2.1))
     (s * v.1 * v.2.2) (s * v.2.1 * v.2.2) (s * v.2.2 * v.2.2)) full128
 
 /-- The 8 permissible sets of a chunk, at index `4 x + 2 y + k`. -/
@@ -47,7 +47,7 @@ def det4 (a b c d e f : ℕ) : ℕ :=
 /-- The residues of the chunk `(a, b, c)` accepted after the correction by `v = (x, y, k)`
 modulo 4 (no lifts). -/
 def fine2 (acc : BT ℕ) (s a b c x y k : ℕ) : ℕ :=
-  tr2 (acc.get 0 8 (blkShift2 s a b c x y)) (s * x * k) (s * y * k) (s * k * k)
+  tr2 (acc.get 0 8 (blockShift2 s a b c x y)) (s * x * k) (s * y * k) (s * k * k)
 
 /-- The residues at which the direction `(x, y)` modulo 4 has `k`-step `w` at 2: all `k` modulo 4
 for `w = 1`, a class modulo 2 for `w = 2`, some `k` for `w = 4` (no condition otherwise). -/
@@ -61,12 +61,12 @@ def stepSet2 (acc : BT ℕ) (s a b c x y w : ℕ) : ℕ :=
   else full128
 
 /-- **The kernel check of profiles and steps on one chunk at 2.** -/
-def profChunkOK2 (acc : BT ℕ) (s : ℕ) (profs : ℕ → List (List (List (ℕ × ℕ)))) (pm wt blk : ℕ) :
+def profileChunkOK2 (acc : BT ℕ) (s : ℕ) (profs : ℕ → List (List (List (ℕ × ℕ)))) (pm wt blk : ℕ) :
     Bool :=
   (List.range 128).all fun l =>
     ((List.range 16).foldl (fun m i => m &&&
         stepSet2 acc s (blk / 32) (blk / 8 % 4) (blk % 8) (i / 4) (i % 4) (wget wt blk i))
-      (profU 2 full128 (get2 (perms2 acc s (blk / 32) (blk / 8 % 4) (blk % 8)))
+      (profileU 2 full128 (get2 (perms2 acc s (blk / 32) (blk / 8 % 4) (blk % 8)))
         (maskedProfs (profs (blk / 32 % 4)) (mget pm blk)))).testBit l ||
     det4 (blk / 32) (blk / 8 % 4) (blk % 8) (l / 32) (l / 8 % 4) (l % 8) == 0
 
@@ -98,31 +98,31 @@ theorem r4_mul (s : ℕ) (x y : ℤ) : r4 (s * x * y) = (s * r4 x * r4 y) % 4 :=
   have h2 : ((r4 (s * x * y) : ℕ) : ℤ) = (s * x * y) % 4 := by unfold r4; omega
   exact_mod_cast h2.trans this.symm
 
-theorem accepted2_corr (acc : BT ℕ) (g : Tern) (s : ℕ) (x y k : ℤ) :
-    accepted2 acc (g.corr s x y k) =
-      (acc.get 0 8 (blkShift2 s (r8 g.a) (r4 g.b) (r8 g.c) (r4 x) (r4 y))).testBit
-        (loc2 (sub4 (r4 g.d) (s * r4 x * r4 k)) (sub4 (r4 g.e) (s * r4 y * r4 k))
+theorem accepted2_correction (acc : BT ℕ) (g : Form3) (s : ℕ) (x y k : ℤ) :
+    accepted2 acc (g.correction s x y k) =
+      (acc.get 0 8 (blockShift2 s (r8 g.a) (r4 g.b) (r8 g.c) (r4 x) (r4 y))).testBit
+        (local2 (sub4 (r4 g.d) (s * r4 x * r4 k)) (sub4 (r4 g.e) (s * r4 y * r4 k))
           (sub8 (r8 g.f) (s * r4 k * r4 k))) := by
-  unfold accepted2 blkShift2
-  simp only [Tern.corr, r8_sub, r4_sub, r8_sq, r4_mul, sub8, sub4, Nat.mod_mod]
+  unfold accepted2 blockShift2
+  simp only [Form3.correction, r8_sub, r4_sub, r8_sq, r4_mul, sub8, sub4, Nat.mod_mod]
 
 /-- **A permissible direction at 2.** -/
-theorem accepted_of_perm2 (acc : BT ℕ) (s : ℕ) (g : Tern) (x y k : ℤ)
-    (h : (perm2 acc s (r8 g.a) (r4 g.b) (r8 g.c) (rp 2 x) (rp 2 y) (rp 2 k)).testBit
-      (loc2 (r4 g.d) (r4 g.e) (r8 g.f)) = true) :
-    accepted2 acc (g.corr s x y k) = true := by
+theorem accepted_of_perm2 (acc : BT ℕ) (s : ℕ) (g : Form3) (x y k : ℤ)
+    (h : (perm2 acc s (r8 g.a) (r4 g.b) (r8 g.c) (residue 2 x) (residue 2 y) (residue 2 k)).testBit
+      (local2 (r4 g.d) (r4 g.e) (r8 g.f)) = true) :
+    accepted2 acc (g.correction s x y k) = true := by
   unfold perm2 at h
   obtain ⟨-, hall⟩ := testBit_foldl_and _ _ _ _ h
-  have e : ∀ z, r4 z = rp 2 z + 2 * (r4 z / 2) ∧ r4 z / 2 < 2 := by
-    intro z; unfold r4 rp; omega
-  have hmem : (r4 x, r4 y, r4 k) ∈ lifts2 (rp 2 x) (rp 2 y) (rp 2 k) := by
+  have e : ∀ z, r4 z = residue 2 z + 2 * (r4 z / 2) ∧ r4 z / 2 < 2 := by
+    intro z; unfold r4 residue; omega
+  have hmem : (r4 x, r4 y, r4 k) ∈ lifts2 (residue 2 x) (residue 2 y) (residue 2 k) := by
     obtain ⟨ex, ex'⟩ := e x; obtain ⟨ey, ey'⟩ := e y; obtain ⟨ek, ek'⟩ := e k
     simp only [lifts2, List.mem_flatMap, List.mem_range, List.mem_map, Prod.mk.injEq]
     exact ⟨r4 x / 2, ex', r4 y / 2, ey', r4 k / 2, ek', ex.symm, ey.symm, ek.symm⟩
   have := hall _ hmem
   simp only at this
   rw [testBit_tr2 _ _ _ _ (r4_lt _) (r4_lt _) (r8_lt _)] at this
-  rw [accepted2_corr]
+  rw [accepted2_correction]
   unfold sub4 sub8
   exact this
 
@@ -143,13 +143,13 @@ theorem cast_r4_four (z : ℤ) : ((r4 z : ℕ) : ZMod 4) = (z : ZMod 4) := by
   exact_mod_cast ZMod.intCast_mod z 4
 
 /-- **A maximal ternary has `det ≢ 0 (mod 4)`, residue by residue.** -/
-theorem det4_ne_zero (g : Tern) (hmax : IsMaximal g.toMatrix) :
+theorem det4_ne_zero (g : Form3) (hmax : IsMaximal g.toMatrix) :
     det4 (r8 g.a) (r4 g.b) (r8 g.c) (r4 g.d) (r4 g.e) (r8 g.f) ≠ 0 := by
   intro h0
   have hsym : ∀ i j, g.toMatrix i j = g.toMatrix j i := by
     intro i j; fin_cases i <;> fin_cases j <;> rfl
   have hnd := not_four_dvd_det_of_isMaximal hmax hsym
-  rw [Tern.ofMatrix_toMatrix] at hnd
+  rw [Form3.ofMatrix_toMatrix] at hnd
   apply hnd
   have hz : ((det4 (r8 g.a) (r4 g.b) (r8 g.c) (r4 g.d) (r4 g.e) (r8 g.f) : ℕ) : ZMod 4) = 0 := by
     rw [h0]; rfl
@@ -158,21 +158,21 @@ theorem det4_ne_zero (g : Tern) (hmax : IsMaximal g.toMatrix) :
   push_cast at hz
   simp only [cast_r8_four, cast_r4_four] at hz
   apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ 4).mp
-  unfold Tern.det Tern.delta
+  unfold Form3.det Form3.delta
   push_cast
   have h4 : (4 : ZMod 4) = 0 := rfl
   linear_combination hz - ((g.a : ZMod 4) * g.e * g.e + g.c * g.d * g.d + g.f * g.b * g.b) * h4
 
 /-- The chunk of a ternary at 2. -/
-def chunk2 (g : Tern) : ℕ := blk2 (r8 g.a) (r4 g.b) (r8 g.c)
+def chunk2 (g : Form3) : ℕ := block2 (r8 g.a) (r4 g.b) (r8 g.c)
 
-theorem accepted_of_fine2 (acc : BT ℕ) (s : ℕ) (g : Tern) (x y k : ℤ)
+theorem accepted_of_fine2 (acc : BT ℕ) (s : ℕ) (g : Form3) (x y k : ℤ)
     (h : (fine2 acc s (r8 g.a) (r4 g.b) (r8 g.c) (r4 x) (r4 y) (r4 k)).testBit
-      (loc2 (r4 g.d) (r4 g.e) (r8 g.f)) = true) :
-    accepted2 acc (g.corr s x y k) = true := by
+      (local2 (r4 g.d) (r4 g.e) (r8 g.f)) = true) :
+    accepted2 acc (g.correction s x y k) = true := by
   unfold fine2 at h
   rw [testBit_tr2 _ _ _ _ (r4_lt _) (r4_lt _) (r8_lt _)] at h
-  rw [accepted2_corr]
+  rw [accepted2_correction]
   unfold sub4 sub8
   exact h
 
@@ -207,30 +207,31 @@ theorem stepSet2_spec {acc : BT ℕ} {s a b c x y w l : ℕ}
 
 /-- **The profiles and the `k`-steps at 2.** -/
 theorem chunk2_spec (acc : BT ℕ) (s : ℕ) (profs : ℕ → List (List (List (ℕ × ℕ)))) (pm wt : ℕ)
-    (hOK : ∀ blk < 256, profChunkOK2 acc s profs pm wt blk = true) (g : Tern)
+    (hOK : ∀ blk < 256, profileChunkOK2 acc s profs pm wt blk = true) (g : Form3)
     (hmax : IsMaximal g.toMatrix) :
     (∃ P ∈ maskedProfs (profs (r8 g.a % 4)) (mget pm (chunk2 g)), ∀ x : ℤ,
-      ∀ o ∈ P.getD (rp 2 x) [],
-        OptHolds (fun y k => accepted2 acc (g.corr s x y k) = true) (normOpt 2 o).1
-          (normOpt 2 o).2) ∧
-    ∀ x y : ℤ, (wget wt (chunk2 g) (4 * r4 x + r4 y) = 1 ∨ wget wt (chunk2 g) (4 * r4 x + r4 y) = 2 ∨
+      ∀ o ∈ P.getD (residue 2 x) [],
+        OptionHolds (fun y k => accepted2 acc (g.correction s x y k) = true) (normOption 2 o).1
+          (normOption 2 o).2) ∧
+    ∀ x y : ℤ, (wget wt (chunk2 g) (4 * r4 x + r4 y) = 1 ∨
+        wget wt (chunk2 g) (4 * r4 x + r4 y) = 2 ∨
         wget wt (chunk2 g) (4 * r4 x + r4 y) = 4) →
       ∃ k₀ : ℤ, ∀ k : ℤ, (wget wt (chunk2 g) (4 * r4 x + r4 y) : ℤ) ∣ k - k₀ →
-        accepted2 acc (g.corr s x y k) = true := by
+        accepted2 acc (g.correction s x y k) = true := by
   have ha := r8_lt g.a; have hb := r4_lt g.b; have hc := r8_lt g.c
   have hd := r4_lt g.d; have he := r4_lt g.e; have hf := r8_lt g.f
   set blk := chunk2 g with hblk
-  set l := loc2 (r4 g.d) (r4 g.e) (r8 g.f) with hl
-  have hblk' : blk < 256 := by simp only [hblk, chunk2, blk2]; omega
-  have hl' : l < 128 := by simp only [hl, loc2]; omega
-  have e1 : blk / 32 = r8 g.a := by simp only [hblk, chunk2, blk2]; omega
-  have e2 : blk / 8 % 4 = r4 g.b := by simp only [hblk, chunk2, blk2]; omega
-  have e3 : blk % 8 = r8 g.c := by simp only [hblk, chunk2, blk2]; omega
-  have f1 : l / 32 = r4 g.d := by simp only [hl, loc2]; omega
-  have f2 : l / 8 % 4 = r4 g.e := by simp only [hl, loc2]; omega
-  have f3 : l % 8 = r8 g.f := by simp only [hl, loc2]; omega
+  set l := local2 (r4 g.d) (r4 g.e) (r8 g.f) with hl
+  have hblk' : blk < 256 := by simp only [hblk, chunk2, block2]; omega
+  have hl' : l < 128 := by simp only [hl, local2]; omega
+  have e1 : blk / 32 = r8 g.a := by simp only [hblk, chunk2, block2]; omega
+  have e2 : blk / 8 % 4 = r4 g.b := by simp only [hblk, chunk2, block2]; omega
+  have e3 : blk % 8 = r8 g.c := by simp only [hblk, chunk2, block2]; omega
+  have f1 : l / 32 = r4 g.d := by simp only [hl, local2]; omega
+  have f2 : l / 8 % 4 = r4 g.e := by simp only [hl, local2]; omega
+  have f3 : l % 8 = r8 g.f := by simp only [hl, local2]; omega
   have hc2 := hOK blk hblk'
-  unfold profChunkOK2 at hc2
+  unfold profileChunkOK2 at hc2
   rw [List.all_eq_true] at hc2
   have hbit := hc2 l (List.mem_range.mpr hl')
   have hd4 : (det4 (r8 g.a) (r4 g.b) (r8 g.c) (r4 g.d) (r4 g.e) (r8 g.f) == 0) = false := by
@@ -238,12 +239,12 @@ theorem chunk2_spec (acc : BT ℕ) (s : ℕ) (profs : ℕ → List (List (List (
   rw [e1, e2, e3, f1, f2, f3, hd4, Bool.or_false] at hbit
   obtain ⟨hU, hsteps⟩ := testBit_foldl_and _ _ _ _ hbit
   refine ⟨?_, fun x y hw => ?_⟩
-  · obtain ⟨P, hP, hPbit⟩ := profU_spec hU
+  · obtain ⟨P, hP, hPbit⟩ := profileU_spec hU
     refine ⟨P, hP, fun x o ho => ?_⟩
-    refine optHolds_of_optSet (by norm_num)
-      (profSet_spec hPbit (rp 2 x) (rp_lt (by norm_num) x) o ho) (fun y k hyk => ?_)
-    rw [get2_perms2 _ _ _ _ _ (rp_lt (by norm_num) x) (rp_lt (by norm_num) y)
-      (rp_lt (by norm_num) k)] at hyk
+    refine optionHolds_of_optionSet (by norm_num)
+      (profileSet_spec hPbit (residue 2 x) (residue_lt (by norm_num) x) o ho) (fun y k hyk => ?_)
+    rw [get2_perms2 _ _ _ _ _ (residue_lt (by norm_num) x) (residue_lt (by norm_num) y)
+      (residue_lt (by norm_num) k)] at hyk
     exact accepted_of_perm2 acc s g x y k hyk
   · have hx := r4_lt x
     have hy := r4_lt y
@@ -261,7 +262,8 @@ theorem chunk2_spec (acc : BT ℕ) (s : ℕ) (profs : ℕ → List (List (List (
     have hr : ((r4 k : ℕ) : ℤ) = k % 4 := by unfold r4; omega
     have : (w : ℤ) ∣ ((r4 k + 4 - k₀ : ℕ) : ℤ) := by
       have e : ((r4 k + 4 - k₀ : ℕ) : ℤ) = (k - k₀) + 4 * (1 - k / 4) := by
-        push_cast [show k₀ ≤ r4 k + 4 by omega]; rw [hr]; have := Int.emod_add_mul_ediv k 4; linarith
+        push_cast [show k₀ ≤ r4 k + 4 by omega]; rw [hr]; have :=
+            Int.emod_add_mul_ediv k 4; linarith
       rw [e]; exact dvd_add hk' (dvd_mul_of_dvd_left hw4 _)
     exact_mod_cast this
 

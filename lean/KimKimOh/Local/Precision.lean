@@ -17,7 +17,7 @@ polynomials of `Xᵀ J X` and `C` agree modulo 8 at 2 or modulo 9 at 3, then `J`
   `ZMod 3ᴷ` (`E = 3 J⁻¹`, integral because no entry of `J` is divisible by 9). The Newton step
   `X ↦ X + Δ` with `Δ = 3^(m-1) E Y W / 2` removes an error `3ᵐ W`, and leaves the error
   `-Δᵀ J Δ`, divisible by `3^(2m-1)` (`newton_step`). From `m = 2` the error vanishes in
-  `ZMod 3ᴷ` after `K` steps (`exists_rep_zmod`, `locallyRepresents_of_precision_three`).
+  `ZMod 3ᴷ` after `K` steps (`exists_represents_zmod`, `locallyRepresents_of_precision_three`).
 
 The paper argues by orthogonalization instead; the Newton step is the same estimate,
 `(E Y W)ᵀ J (E Y W) = 3 Wᵀ Yᵀ E Y W`.
@@ -98,7 +98,7 @@ theorem newton_step (J E : Matrix (Fin n) (Fin n) R) (hJ : Jᵀ = J) (hE : Eᵀ 
 
 /-- **Newton's method at 3.** If `3ᴷ = 0`, `J E = 3`, `Xᵀ Y = 1` and `C ≡ Xᵀ J X` modulo 9,
 then `J` represents `C` exactly. -/
-theorem exists_rep_zmod (K : ℕ) (h3 : (3 : R) ^ K = 0) (J E : Matrix (Fin n) (Fin n) R)
+theorem exists_represents_zmod (K : ℕ) (h3 : (3 : R) ^ K = 0) (J E : Matrix (Fin n) (Fin n) R)
     (hJ : Jᵀ = J) (hE : Eᵀ = E) (hJE : J * E = (3 : R) • 1) (i2 : R) (hi2 : 2 * i2 = 1)
     (C : Matrix (Fin m) (Fin m) R) (hC : Cᵀ = C) (X Y : Matrix (Fin n) (Fin m) R)
     (hXY : Xᵀ * Y = 1) (W : Matrix (Fin m) (Fin m) R) (hW : C - Xᵀ * J * X = (3 : R) ^ 2 • W) :
@@ -144,7 +144,8 @@ theorem locallyRepresents_of_precision_three (J : Matrix (Fin n) (Fin n) ℤ) (h
     (hE : ∀ K : ℕ, ∃ E : Matrix (Fin n) (Fin n) (ZMod (3 ^ K)), Eᵀ = E ∧
       J.map (Int.castRingHom (ZMod (3 ^ K))) * E = (3 : ZMod (3 ^ K)) • 1)
     (X Y : Matrix (Fin n) (Fin m) ℤ)
-    (hY : ∀ i j, (3 : ℤ) ∣ (Xᵀ * Y - (1 : Matrix (Fin m) (Fin m) ℤ)) i j) (C : Matrix (Fin m) (Fin m) ℤ) (hC : Cᵀ = C)
+    (hY : ∀ i j, (3 : ℤ) ∣ (Xᵀ * Y - (1 : Matrix (Fin m) (Fin m) ℤ)) i j)
+        (C : Matrix (Fin m) (Fin m) ℤ) (hC : Cᵀ = C)
     (h9 : ∀ i j, (9 : ℤ) ∣ (C - Xᵀ * J * X) i j) : LocallyRepresents J C 3 := by
   intro K
   set φ := Int.castRingHom (ZMod (3 ^ K))
@@ -164,7 +165,7 @@ theorem locallyRepresents_of_precision_three (J : Matrix (Fin n) (Fin n) ℤ) (h
     ext i j
     simp only [Matrix.map_apply, Matrix.smul_apply, smul_eq_mul, map_mul, map_ofNat]
     norm_num
-  obtain ⟨X', hX'⟩ := exists_rep_zmod K h3 (J.map φ) E (by rw [← transpose_map, hJ]) hEs hJE
+  obtain ⟨X', hX'⟩ := exists_represents_zmod K h3 (J.map φ) E (by rw [← transpose_map, hJ]) hEs hJE
     _ (two_mul_inv K) (C.map φ) (by rw [← transpose_map, hC]) (X.map φ) (Y.map φ * S)
     (by rw [← Matrix.mul_assoc, hXY, hS]) (W.map φ) hCW
   refine ⟨liftZMod X', ?_⟩
@@ -186,7 +187,8 @@ theorem locallyRepresents_of_precision_two (J : Matrix (Fin n) (Fin n) ℤ) (hJ 
     (h8 : ∀ i, (8 : ℤ) ∣ (Xᵀ * J * X) i i - C i i) : LocallyRepresents J C 2 := by
   refine hensel_two J hJ C hC X Y h4 h8 fun i j => ?_
   have hsplit : (Xᵀ * J * Y) i j - (1 : Matrix (Fin m) (Fin m) ℤ) i j =
-      (Xᵀ * (J - (1 : Matrix (Fin n) (Fin n) ℤ)) * Y) i j + ((Xᵀ * Y) i j - (1 : Matrix (Fin m) (Fin m) ℤ) i j) := by
+      (Xᵀ * (J - (1 : Matrix (Fin n) (Fin n) ℤ)) * Y) i j +
+      ((Xᵀ * Y) i j - (1 : Matrix (Fin m) (Fin m) ℤ) i j) := by
     rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, Matrix.sub_apply]
     ring
   rw [hsplit]

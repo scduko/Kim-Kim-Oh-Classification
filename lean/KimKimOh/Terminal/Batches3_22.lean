@@ -6,7 +6,7 @@ import KimKimOh.Terminal.Blocks3
 
 /-! # Certificates and checks of the last-column test for K3, batches 51–52 (generated)
 
-Each certificate is a `TermCert`: the bound `U = U(B)`, the options packed by `decOpt`, and the
+Each certificate is a `TermCertificate`: the bound `U = U(B)`, the options packed by `decOption`, and the
 witnesses packed by `decW` (64 bits each). The comment above each line names its block.
 -/
 
@@ -17,7 +17,7 @@ open Tables
 set_option maxRecDepth 100000
 
 /-- The certificates of batch 51, one for each block in order. -/
-noncomputable def batchData3_51 : List TermCert := [
+noncomputable def batchData3_51 : List TermCertificate := [
   -- (38, 19, 38): U = 0, 1 options, 0 witnesses
   ⟨0, [1813432540439806031954992], 0x0⟩,
   -- (39, 0, 50): U = 123398, 3 options, 83 witnesses
@@ -29,7 +29,7 @@ theorem termBatch3_51 :
   decide +kernel
 
 /-- The certificates of batch 52, one for each block in order. -/
-noncomputable def batchData3_52 : List TermCert := [
+noncomputable def batchData3_52 : List TermCertificate := [
   -- (39, 15, 41): U = 50568, 3 options, 24 witnesses
   ⟨50568, [3173474087506263874470401, 549770626096, 12232178139651], 0x9200000000000000920000000000000092000000000000009200000000000000920000000000000092000000000000009200000000000000920000000000000092000000000000009200000000000000920000000000000092000000000000009200000000000000920000000000000092000000000000009200000000000000920000000000000092000000000000009200000000000000920000000000000092000000000000009200000000000000920000000000000092⟩,
   -- (41, 1, 41): U = 52920, 2 options, 1 witnesses

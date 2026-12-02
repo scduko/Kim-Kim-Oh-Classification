@@ -6,21 +6,20 @@ import KimKimOh.Compute.HighBound
 /-!
 # The bounds `H_j(a, t)` (`sec:high`, `app:prescriptions`)
 
-The profiles at 2 and 3 (`Tables.Profiles3`, `Tables.Profiles2`) give, for a maximal ternary,
-a *local case*: a pair `(P₂, P₃)` of profiles for the classes of `a` modulo 4 and modulo 3
-(`exists_localCase`). Each `x ∈ {0, 1, 2, 3, 6}` and options at `x mod 2` and `x mod 3` give
-steps `h, d ∣ 6` carrying the local progressions (`optsOf`). An option is *valid* if `s x² < a` and,
-for `x = 0`, the signed divisors of 6 pass the extra condition at the primes from 5
-dividing `a` (`sdivOK`, a finite test on `a`, `h` and the residues of `c`).
+The profiles at 2 and 3 (`Tables.Profiles3`, `Tables.Profiles2`) give, for a maximal ternary, a
+*local case*: a pair `(P₂, P₃)` of profiles for the classes of `a` modulo 4 and modulo 3
+(`exists_localCase`). Each `x ∈ {0, 1, 2, 3, 6}` and options at `x mod 2` and `x mod 3` give steps
+`h, d ∣ 6` carrying the local progressions (`optionsOf`). An option is *valid* if `s x² < a` and,
+for `x = 0`, the signed divisors of 6 pass the extra condition at the primes from 5 dividing `a`
+(`sdivOK`, a finite test on `a`, `h` and the residues of `c`).
 
-`eq:scalar-cost` for an option reads `δ > thr`, with `thr = ⌊s a a₀ N / (12 (a₀ - s x²))⌋`,
-`N = 3W² + 4 d² g_t²`; here `a₀ = a` when `a < 73`, and for `a ≥ 73` the least
-representative `a₀ ∈ [73, 84]` of `a mod 12` (the factor `a / (a - s x²)` of the bound for `β` is
-nonincreasing in `a`; the threshold keeps its other factor `a`). `high a a₀ t` is
-the largest over the local cases of the least `thr` over the valid options, so `δ > high`
-gives a valid option satisfying `eq:scalar-cost` for the actual case
-(`represents_of_high_lt`).
-For `t ≥ 27` every valid option works (`represents_of_tail`).
+`eq:scalar-cost` for an option reads `δ > threshold`, with
+`threshold = ⌊s a a₀ N / (12 (a₀ - s x²))⌋`, `N = 3W² + 4 d² g_t²`; here `a₀ = a` when `a < 73`, and
+for `a ≥ 73` the least representative `a₀ ∈ [73, 84]` of `a mod 12` (the factor `a / (a - s x²)` of
+the bound for `β` is nonincreasing in `a`; the threshold keeps its other factor `a`). `high a a₀ t`
+is the largest over the local cases of the least `threshold` over the valid options, so `δ > high`
+gives a valid option satisfying `eq:scalar-cost` for the actual case (`represents_of_high_lt`). For
+`t ≥ 27` every valid option works (`represents_of_tail`).
 -/
 
 namespace KimKimOh
@@ -45,11 +44,11 @@ structure HostSpec where
   pm3 : ℕ
   wt2 : ℕ
   wt3 : ℕ
-  ok2 : ∀ blk < 256, profChunkOK2 acc2 s prof2 pm2 wt2 blk = true
-  ok3 : ∀ blk < 729, profChunkOK3 acc3 s prof3 pm3 wt3 blk = true
-  acc2_sound : ∀ g : Tern, accepted2 acc2 g = true → LocallyRepresents K.gram g.toMatrix 2
-  acc3_sound : ∀ g : Tern, accepted3 acc3 g = true → LocallyRepresents K.gram g.toMatrix 3
-  okAt_sound : ∀ p : ℕ, p.Prime → 5 ≤ p → ∀ C : Tern, C.OkAt j p →
+  ok2 : ∀ blk < 256, profileChunkOK2 acc2 s prof2 pm2 wt2 blk = true
+  ok3 : ∀ blk < 729, profileChunkOK3 acc3 s prof3 pm3 wt3 blk = true
+  acc2_sound : ∀ g : Form3, accepted2 acc2 g = true → LocallyRepresents K.gram g.toMatrix 2
+  acc3_sound : ∀ g : Form3, accepted3 acc3 g = true → LocallyRepresents K.gram g.toMatrix 3
+  okAt_sound : ∀ p : ℕ, p.Prime → 5 ≤ p → ∀ C : Form3, C.OkAt j p →
     LocallyRepresents K.gram C.toMatrix p
 
 attribute [instance] HostSpec.fκ
@@ -65,21 +64,21 @@ abbrev HostSpec.LocalGlobal (H : HostSpec) : Prop :=
 
 /-- The target `L` contains `K ⊥ ⟨s⟩`. -/
 abbrev HostSpec.Target (H : HostSpec) {ι : Type*} [Fintype ι] (L : GramLattice ι) : Prop :=
-  L.Represents (H.K.orthSum (line H.s H.s_pos))
+  L.Represents (H.K.orthogonalSum (line H.s H.s_pos))
 
 /-- **The local case of a maximal ternary**: profiles at 2 and 3 whose options carry the local
 progressions of `sec:high`. -/
-theorem exists_localCase (H : HostSpec) (g : Tern) (hmax : IsMaximal g.toMatrix) :
+theorem exists_localCase (H : HostSpec) (g : Form3) (hmax : IsMaximal g.toMatrix) :
     ∃ P₂ ∈ maskedProfs (H.prof2 (r8 g.a % 4)) (mget H.pm2 (chunk2 g)),
-      ∃ P₃ ∈ maskedProfs (H.prof3 (rp 3 g.a)) (mget H.pm3 (chunk3 g)), ∀ x : ℤ,
-      ∀ o₂ ∈ P₂.getD (rp 2 x) [], ∀ o₃ ∈ P₃.getD (rp 3 x) [], ∃ y₀ : ℤ,
-        LocalProgressions H.K g H.s x ((normOpt 2 o₂).1 * (normOpt 3 o₃).1)
-          ((normOpt 2 o₂).2 * (normOpt 3 o₃).2) y₀ := by
+      ∃ P₃ ∈ maskedProfs (H.prof3 (residue 3 g.a)) (mget H.pm3 (chunk3 g)), ∀ x : ℤ,
+      ∀ o₂ ∈ P₂.getD (residue 2 x) [], ∀ o₃ ∈ P₃.getD (residue 3 x) [], ∃ y₀ : ℤ,
+        LocalProgressions H.K g H.s x ((normOption 2 o₂).1 * (normOption 3 o₃).1)
+          ((normOption 2 o₂).2 * (normOption 3 o₃).2) y₀ := by
   obtain ⟨P₂, hP₂, h₂⟩ := (chunk2_spec H.acc2 H.s H.prof2 H.pm2 H.wt2 H.ok2 g hmax).1
   obtain ⟨P₃, hP₃, h₃⟩ := (chunk3_spec H.acc3 H.s H.prof3 H.pm3 H.wt3 H.ok3 g hmax).1
   refine ⟨P₂, hP₂, P₃, hP₃, fun x o₂ ho₂ o₃ ho₃ => ?_⟩
-  obtain ⟨y₀, hy⟩ := optHolds_crt (h₂ x o₂ ho₂) (h₃ x o₃ ho₃) (normOpt_two o₂).1
-    (normOpt_two o₂).2 (normOpt_three o₃).1 (normOpt_three o₃).2
+  obtain ⟨y₀, hy⟩ := optionHolds_crt (h₂ x o₂ ho₂) (h₃ x o₃ ho₃) (normOption_two o₂).1
+    (normOption_two o₂).2 (normOption_three o₃).1 (normOption_three o₃).2
   exact ⟨y₀, fun y hy' => by
     obtain ⟨k₀, hk⟩ := hy y hy'
     exact ⟨k₀, fun k hk' => ⟨H.acc2_sound _ (hk k hk').1, H.acc3_sound _ (hk k hk').2⟩⟩⟩
@@ -93,7 +92,8 @@ theorem sdivOK_spec {j s a h : ℕ} (hok : sdivOK j s a h = true) (ha : 0 < a) (
     (hh : 0 < h) (y₀ c : ℤ) :
     ∃ y : ℤ, (y = 1 ∨ y = 2 ∨ y = 3 ∨ y = 6 ∨ y = -1 ∨ y = -2 ∨ y = -3 ∨ y = -6) ∧
       (h : ℤ) ∣ y - y₀ ∧ ∀ p : ℕ, p.Prime → 5 ≤ p → (p : ℤ) ∣ a → ¬ (p : ℤ) ∣ c →
-        (p : ℤ) ∣ c - s * y * y ∨ ∃ u : ℤ, ¬ (p : ℤ) ∣ u ∧ (p : ℤ) ∣ (c - s * y * y) - j * u ^ 2 := by
+        (p : ℤ) ∣ c - s * y * y ∨ ∃ u : ℤ,
+        ¬ (p : ℤ) ∣ u ∧ (p : ℤ) ∣ (c - s * y * y) - j * u ^ 2 := by
   set Pr := (primesOf a).prod with hPr
   have hmemP : ∀ p ∈ primesOf a, 0 < p := by
     intro p hp
@@ -225,33 +225,35 @@ theorem foldl_max_lt {β : Type*} (f : β → ℕ) {δ : ℕ} (l : List β) (m :
   have := foldl_max_le f (B := δ - 1) l m (by omega) fun pr hpr => by have := hl pr hpr; omega
   omega
 
-theorem validOpts_ne_nil {j s : ℕ} {L₂ L₃ : List (List (List (ℕ × ℕ)))} {a₀ : ℕ}
+theorem validOptions_ne_nil {j s : ℕ} {L₂ L₃ : List (List (List (ℕ × ℕ)))} {a₀ : ℕ}
     (hok : pairsOK j s L₂ L₃ a₀ = true) {P₂ P₃ : List (List (ℕ × ℕ))}
-    (hP : (P₂, P₃) ∈ pairsOf L₂ L₃) : validOpts j s a₀ P₂ P₃ ≠ [] := by
+    (hP : (P₂, P₃) ∈ pairsOf L₂ L₃) : validOptions j s a₀ P₂ P₃ ≠ [] := by
   unfold pairsOK at hok
   rw [List.all_eq_true] at hok
   simpa [List.isEmpty_iff] using hok _ hP
 
 /-- From `δ > high`: every local case has a valid option with threshold below `δ`. -/
-theorem exists_opt_of_high {j s : ℕ} {L₂ L₃ : List (List (List (ℕ × ℕ)))}
+theorem exists_option_of_high {j s : ℕ} {L₂ L₃ : List (List (List (ℕ × ℕ)))}
     {a a₀ t δ : ℕ} (hok : pairsOK j s L₂ L₃ a₀ = true)
     (hδ : high j s L₂ L₃ a a₀ t < δ) {P₂ P₃ : List (List (ℕ × ℕ))}
     (hP : (P₂, P₃) ∈ pairsOf L₂ L₃) :
-    ∃ o ∈ validOpts j s a₀ P₂ P₃, thr s a a₀ (Windows.gWin t) o < δ := by
-  have hne := validOpts_ne_nil hok hP
+    ∃ o ∈ validOptions j s a₀ P₂ P₃, threshold s a a₀ (Windows.gWindow t) o < δ := by
+  have hne := validOptions_ne_nil hok hP
   have hle := (le_foldl_max (fun pr : List (List (ℕ × ℕ)) × List (List (ℕ × ℕ)) =>
-    minL ((validOpts j s a₀ pr.1 pr.2).map (thr s a a₀ (Windows.gWin t))))
+    minL ((validOptions j s a₀ pr.1 pr.2).map (threshold s a a₀ (Windows.gWindow t))))
     (pairsOf L₂ L₃) 0).2 _ hP
-  have hmem := minL_mem (l := (validOpts j s a₀ P₂ P₃).map (thr s a a₀ (Windows.gWin t)))
+  have hmem :=
+    minL_mem (l := (validOptions j s a₀ P₂ P₃).map (threshold s a a₀ (Windows.gWindow t)))
     (by simpa using hne)
   obtain ⟨o, ho, hoeq⟩ := List.mem_map.mp hmem
   exact ⟨o, ho, by unfold high at hδ; simp only at hle; omega⟩
 
-theorem mem_optsOf {a₀ : ℕ} {P₂ P₃ : List (List (ℕ × ℕ))} {o : ℕ × ℕ × ℕ}
-    (h : o ∈ optsOf a₀ P₂ P₃) :
+theorem mem_optionsOf {a₀ : ℕ} {P₂ P₃ : List (List (ℕ × ℕ))} {o : ℕ × ℕ × ℕ}
+    (h : o ∈ optionsOf a₀ P₂ P₃) :
     ∃ x ∈ xList, (x ≠ 0 ∨ a₀ < 73) ∧ ∃ o₂ ∈ P₂.getD (x % 2) [], ∃ o₃ ∈ P₃.getD (x % 3) [],
-      o = (x, (normOpt 2 o₂).1 * (normOpt 3 o₃).1, (normOpt 2 o₂).2 * (normOpt 3 o₃).2) := by
-  unfold optsOf at h
+      o = (x, (normOption 2 o₂).1 * (normOption 3 o₃).1,
+      (normOption 2 o₂).2 * (normOption 3 o₃).2) := by
+  unfold optionsOf at h
   rw [List.mem_flatMap] at h
   obtain ⟨x, hx, ho⟩ := h
   split_ifs at ho with hc
@@ -262,9 +264,9 @@ theorem mem_optsOf {a₀ : ℕ} {P₂ P₃ : List (List (ℕ × ℕ))} {o : ℕ 
     exact ⟨x, hx, hc, o₂, ho₂, o₃, ho₃, rfl⟩
   · simp at ho
 
-theorem steps_of_normOpt (o₂ o₃ : ℕ × ℕ) :
-    let h := (normOpt 2 o₂).1 * (normOpt 3 o₃).1
-    let d := (normOpt 2 o₂).2 * (normOpt 3 o₃).2
+theorem steps_of_normOption (o₂ o₃ : ℕ × ℕ) :
+    let h := (normOption 2 o₂).1 * (normOption 3 o₃).1
+    let d := (normOption 2 o₂).2 * (normOption 3 o₃).2
     (h = 1 ∨ h = 2 ∨ h = 3 ∨ h = 6) ∧ (d = 1 ∨ d = 2 ∨ d = 3 ∨ d = 6) := by
   have e2 : ∀ u, u ∣ 2 → u = 1 ∨ u = 2 := fun u hu => by
     have := Nat.le_of_dvd (by norm_num) hu
@@ -272,14 +274,14 @@ theorem steps_of_normOpt (o₂ o₃ : ℕ × ℕ) :
   have e3 : ∀ u, u ∣ 3 → u = 1 ∨ u = 3 := fun u hu => by
     have := Nat.le_of_dvd (by norm_num) hu
     interval_cases u <;> simp_all
-  obtain ⟨a1, a2⟩ := normOpt_two o₂
-  obtain ⟨b1, b2⟩ := normOpt_three o₃
+  obtain ⟨a1, a2⟩ := normOption_two o₂
+  obtain ⟨b1, b2⟩ := normOption_three o₃
   rcases e2 _ a1 with h1 | h1 <;> rcases e2 _ a2 with h2 | h2 <;> rcases e3 _ b1 with h3 | h3 <;>
     rcases e3 _ b2 with h4 | h4 <;> simp only [h1, h2, h3, h4] <;> norm_num
 
 /-! ### The cover theorems -/
 
-theorem rp_natCast (p x : ℕ) : rp p (x : ℤ) = x % p := by unfold rp; omega
+theorem residue_natCast (p x : ℕ) : residue p (x : ℤ) = x % p := by unfold residue; omega
 
 /-- **`sec:high` with the bounds `H_j`.** Let `S` be maximal in a reduced basis with `a ≥ 2`
 and `δ < P_{t+1}`, and let `L₂`, `L₃` contain the profiles selected for its chunks. Let `a₀ = a`
@@ -288,42 +290,48 @@ and `δ > high a a₀ t`, then `L` represents `S`. -/
 theorem represents_of_high_lt (H : HostSpec)
     (hK : H.LocalGlobal) {ι : Type*} [Fintype ι] (L : GramLattice ι)
     (hL : H.Target L)
-    (S : GramLattice (Fin 3)) (hmax : IsMaximal S.gram) (hred : (ternOf S).IsReduced)
-    (t : ℕ) (ht : (ternOf S).delta < Primes.P (t + 1)) (a₀ : ℕ)
-    (ha₀ : a₀ ≤ (ternOf S).a.toNat)
-    (hsmall : (ternOf S).a < 73 → a₀ = (ternOf S).a.toNat) (hbig : 73 ≤ (ternOf S).a → 73 ≤ a₀)
+    (S : GramLattice (Fin 3)) (hmax : IsMaximal S.gram) (hred : (Form3.ofLattice S).IsReduced)
+    (t : ℕ) (ht : (Form3.ofLattice S).delta < Primes.P (t + 1)) (a₀ : ℕ)
+    (ha₀ : a₀ ≤ (Form3.ofLattice S).a.toNat)
+    (hsmall : (Form3.ofLattice S).a < 73 → a₀ = (Form3.ofLattice S).a.toNat)
+        (hbig : 73 ≤ (Form3.ofLattice S).a → 73 ≤ a₀)
     (L₂ L₃ : List (List (List (ℕ × ℕ))))
-    (hL₂ : ∀ P ∈ maskedProfs (H.prof2 (r8 (ternOf S).a % 4)) (mget H.pm2 (chunk2 (ternOf S))), P ∈ L₂)
-    (hL₃ : ∀ P ∈ maskedProfs (H.prof3 (rp 3 (ternOf S).a)) (mget H.pm3 (chunk3 (ternOf S))), P ∈ L₃)
+    (hL₂ : ∀ P ∈ maskedProfs (H.prof2 (r8 (Form3.ofLattice S).a % 4))
+        (mget H.pm2 (chunk2 (Form3.ofLattice S))), P ∈ L₂)
+    (hL₃ : ∀ P ∈ maskedProfs (H.prof3 (residue 3 (Form3.ofLattice S).a))
+        (mget H.pm3 (chunk3 (Form3.ofLattice S))), P ∈ L₃)
     (hok : pairsOK H.j H.s L₂ L₃ a₀ = true)
-    (hδ : high H.j H.s L₂ L₃ (ternOf S).a.toNat a₀ t < (ternOf S).delta.toNat) :
+    (hδ : high H.j H.s L₂ L₃ (Form3.ofLattice S).a.toNat a₀ t < (Form3.ofLattice S).delta.toNat) :
     L.Represents S := by
-  set g := ternOf S with hg
+  set g := Form3.ofLattice S with hg
   have ha : 0 < g.a := a_pos S
   have hδpos : 0 < g.delta := delta_pos S
   set a := g.a.toNat with hadef
   have haeq : (a : ℤ) = g.a := by omega
-  have hmax' : IsMaximal g.toMatrix := by rw [hg, ternOf_toMatrix]; exact hmax
+  have hmax' : IsMaximal g.toMatrix := by rw [hg, Form3.ofLattice_toMatrix]; exact hmax
   obtain ⟨P₂, hP₂, P₃, hP₃, hopt⟩ := exists_localCase H g hmax'
   have hpair : (P₂, P₃) ∈ pairsOf L₂ L₃ := by
     unfold pairsOf
     exact List.mem_flatMap.mpr ⟨P₂, hL₂ P₂ hP₂, List.mem_map.mpr ⟨P₃, hL₃ P₃ hP₃, rfl⟩⟩
-  obtain ⟨o, ho, hthr⟩ := exists_opt_of_high hok hδ hpair
-  rw [validOpts, List.mem_filter] at ho
+  obtain ⟨o, ho, hthr⟩ := exists_option_of_high hok hδ hpair
+  rw [validOptions, List.mem_filter] at ho
   obtain ⟨ho, hval⟩ := ho
-  obtain ⟨x, hx, hx0, o₂, ho₂, o₃, ho₃, rfl⟩ := mem_optsOf ho
-  simp only [validOpt, Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true, bne_iff_ne,
+  obtain ⟨x, hx, hx0, o₂, ho₂, o₃, ho₃, rfl⟩ := mem_optionsOf ho
+  simp only [validOption, Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true, bne_iff_ne,
     ne_eq] at hval
   obtain ⟨hsx, hsd⟩ := hval
-  set h := (normOpt 2 o₂).1 * (normOpt 3 o₃).1 with hh
-  set d := (normOpt 2 o₂).2 * (normOpt 3 o₃).2 with hd
-  obtain ⟨hh6, hd6⟩ := steps_of_normOpt o₂ o₃
-  obtain ⟨y₀, hprog⟩ := hopt x o₂ (by rw [rp_natCast]; exact ho₂) o₃ (by rw [rp_natCast]; exact ho₃)
+  set h := (normOption 2 o₂).1 * (normOption 3 o₃).1 with hh
+  set d := (normOption 2 o₂).2 * (normOption 3 o₃).2 with hd
+  obtain ⟨hh6, hd6⟩ := steps_of_normOption o₂ o₃
+  obtain ⟨y₀, hprog⟩ :=
+      hopt x o₂ (by rw [residue_natCast]; exact ho₂) o₃ (by rw [residue_natCast]; exact ho₃)
   have hs0 : (0 : ℤ) < H.s := H.s_pos
   have hxl : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 6 := by simpa [xList] using hx
-  set gw := Windows.gWin t with hgw
-  refine represents_of_scalarCost H.K (H.j : ℤ) (s := (H.s : ℤ)) (by rcases H.hs with h' | h' <;> simp [h'])
-    hs0 hK H.okAt_sound L hL S hmax hred (x : ℤ) (by rcases hxl with h' | h' | h' | h' | h' <;> simp [h'])
+  set gw := Windows.gWindow t with hgw
+  refine represents_of_scalarCost H.K (H.j : ℤ) (s := (H.s : ℤ))
+    (by rcases H.hs with h' | h' <;> simp [h'])
+    hs0 hK H.okAt_sound L hL S hmax hred (x : ℤ)
+    (by rcases hxl with h' | h' | h' | h' | h' <;> simp [h'])
     h d hh6 hd6 y₀ hprog t ht (if x = 0 then 12 else (h : ℤ) * gw) (fun hx' => by
       rw [ite_eq_right_iff.mpr (fun h0 => absurd (by exact_mod_cast h0) hx')]) (fun hx' => ?_) ?_
   · -- `x = 0`: the signed divisors of 6
@@ -344,7 +352,7 @@ theorem represents_of_high_lt (H : HostSpec)
     exact hyc p hp h5 (by rw [ha₀a, haeq]; exact hpa) hpc
   · -- `eq:scalar-cost` from the threshold
     have hden : 0 < 12 * (a₀ - H.s * x * x) := by omega
-    unfold thr at hthr
+    unfold threshold at hthr
     have hlt := (Nat.div_lt_iff_lt_mul hden).mp hthr
     have hsx' : H.s * x * x ≤ a₀ := hsx.le
     have hWnat : ((widthW gw (x, h, d) : ℕ) : ℤ) = if x = 0 then 12 else (h : ℤ) * gw := by
@@ -386,8 +394,8 @@ theorem represents_of_high_lt (H : HostSpec)
 /-- `high < δ` once every local case has a valid option with threshold below `δ`. -/
 theorem high_lt_of_exists {j s : ℕ} {L₂ L₃ : List (List (List (ℕ × ℕ)))} {a a₀ t δ : ℕ}
     (hpos : 0 < δ)
-    (h : ∀ P₂ P₃, (P₂, P₃) ∈ pairsOf L₂ L₃ → ∃ o ∈ validOpts j s a₀ P₂ P₃,
-      thr s a a₀ (Windows.gWin t) o < δ) :
+    (h : ∀ P₂ P₃, (P₂, P₃) ∈ pairsOf L₂ L₃ → ∃ o ∈ validOptions j s a₀ P₂ P₃,
+      threshold s a a₀ (Windows.gWindow t) o < δ) :
     high j s L₂ L₃ a a₀ t < δ := by
   unfold high
   refine foldl_max_lt _ _ 0 hpos fun pr hpr => ?_
@@ -397,16 +405,16 @@ theorem high_lt_of_exists {j s : ℕ} {L₂ L₃ : List (List (List (ℕ × ℕ)
 /-- `high < δ` once every valid option has threshold below `δ`. -/
 theorem high_lt {j s : ℕ} {L₂ L₃ : List (List (List (ℕ × ℕ)))} {a a₀ t δ : ℕ}
     (hpos : 0 < δ) (hok : pairsOK j s L₂ L₃ a₀ = true)
-    (h : ∀ P₂ P₃, (P₂, P₃) ∈ pairsOf L₂ L₃ → ∀ o ∈ validOpts j s a₀ P₂ P₃,
-      thr s a a₀ (Windows.gWin t) o < δ) :
+    (h : ∀ P₂ P₃, (P₂, P₃) ∈ pairsOf L₂ L₃ → ∀ o ∈ validOptions j s a₀ P₂ P₃,
+      threshold s a a₀ (Windows.gWindow t) o < δ) :
     high j s L₂ L₃ a a₀ t < δ :=
   high_lt_of_exists hpos fun P₂ P₃ hP => by
-    obtain ⟨o, ho⟩ := List.exists_mem_of_ne_nil _ (validOpts_ne_nil hok hP)
+    obtain ⟨o, ho⟩ := List.exists_mem_of_ne_nil _ (validOptions_ne_nil hok hP)
     exact ⟨o, ho, h P₂ P₃ hP o ho⟩
 
-theorem three_a_sq_le {g : Tern} (hred : g.IsReduced) : 3 * g.a ^ 2 ≤ 4 * g.delta := by
+theorem three_a_sq_le {g : Form3} (hred : g.IsReduced) : 3 * g.a ^ 2 ≤ 4 * g.delta := by
   have := hred.b_nonneg; have := hred.two_b_le_a; have := hred.a_le_c
-  unfold Tern.delta
+  unfold Form3.delta
   nlinarith
 
 /-- **The tail `t ≥ 27`** (`app:prescriptions`): every valid option satisfies `eq:scalar-cost`,
@@ -414,23 +422,26 @@ since `h, d ≤ 6`, `W ≤ 6 g_t`, `s x² ≤ 72` and `3 P_t > 4 (3066 g_t²)²`
 theorem represents_of_tail (H : HostSpec)
     (hK : H.LocalGlobal) {ι : Type*} [Fintype ι] (L : GramLattice ι)
     (hL : H.Target L)
-    (S : GramLattice (Fin 3)) (hmax : IsMaximal S.gram) (hred : (ternOf S).IsReduced)
-    (t : ℕ) (ht27 : 27 ≤ t) (htP : Primes.P t ≤ (ternOf S).delta)
-    (ht : (ternOf S).delta < Primes.P (t + 1)) (a₀ : ℕ)
-    (ha₀ : a₀ ≤ (ternOf S).a.toNat)
-    (hsmall : (ternOf S).a < 73 → a₀ = (ternOf S).a.toNat) (hbig : 73 ≤ (ternOf S).a → 73 ≤ a₀)
+    (S : GramLattice (Fin 3)) (hmax : IsMaximal S.gram) (hred : (Form3.ofLattice S).IsReduced)
+    (t : ℕ) (ht27 : 27 ≤ t) (htP : Primes.P t ≤ (Form3.ofLattice S).delta)
+    (ht : (Form3.ofLattice S).delta < Primes.P (t + 1)) (a₀ : ℕ)
+    (ha₀ : a₀ ≤ (Form3.ofLattice S).a.toNat)
+    (hsmall : (Form3.ofLattice S).a < 73 → a₀ = (Form3.ofLattice S).a.toNat)
+        (hbig : 73 ≤ (Form3.ofLattice S).a → 73 ≤ a₀)
     (L₂ L₃ : List (List (List (ℕ × ℕ))))
-    (hL₂ : ∀ P ∈ maskedProfs (H.prof2 (r8 (ternOf S).a % 4)) (mget H.pm2 (chunk2 (ternOf S))), P ∈ L₂)
-    (hL₃ : ∀ P ∈ maskedProfs (H.prof3 (rp 3 (ternOf S).a)) (mget H.pm3 (chunk3 (ternOf S))), P ∈ L₃)
+    (hL₂ : ∀ P ∈ maskedProfs (H.prof2 (r8 (Form3.ofLattice S).a % 4))
+        (mget H.pm2 (chunk2 (Form3.ofLattice S))), P ∈ L₂)
+    (hL₃ : ∀ P ∈ maskedProfs (H.prof3 (residue 3 (Form3.ofLattice S).a))
+        (mget H.pm3 (chunk3 (Form3.ofLattice S))), P ∈ L₃)
     (hok : pairsOK H.j H.s L₂ L₃ a₀ = true) :
     L.Represents S := by
-  set g := ternOf S with hg
+  set g := Form3.ofLattice S with hg
   have ha : 0 < g.a := a_pos S
   have hδpos : 0 < g.delta := delta_pos S
   have h3a := three_a_sq_le hred
-  set gw := Windows.gWin t with hgw
+  set gw := Windows.gWindow t with hgw
   have hgw2 : 2 ≤ gw := by
-    rw [hgw, Windows.gWin_tail ht27]
+    rw [hgw, Windows.gWindow_tail ht27]
     have : 1 ≤ 2 ^ (t - 2) := Nat.one_le_two_pow
     nlinarith
   have htP' : ((Primes.P t : ℕ) : ℤ) ≤ g.delta := htP
@@ -451,15 +462,16 @@ theorem represents_of_tail (H : HostSpec)
       mul_le_mul hc hc hδpos.le (by positivity)
     nlinarith
   refine represents_of_high_lt H hK L hL S hmax hred t ht a₀ ha₀ hsmall hbig L₂ L₃ hL₂ hL₃ hok
-    (high_lt (by have : 0 < (ternOf S).delta := delta_pos S; omega) hok fun P₂ P₃ _ o ho => ?_)
-  rw [validOpts, List.mem_filter] at ho
+    (high_lt (by have : 0 < (Form3.ofLattice S).delta := delta_pos S; omega) hok fun P₂
+    P₃ _ o ho => ?_)
+  rw [validOptions, List.mem_filter] at ho
   obtain ⟨ho, hval⟩ := ho
-  obtain ⟨x, hx, -, o₂, -, o₃, -, rfl⟩ := mem_optsOf ho
-  simp only [validOpt, Bool.and_eq_true, decide_eq_true_eq] at hval
+  obtain ⟨x, hx, -, o₂, -, o₃, -, rfl⟩ := mem_optionsOf ho
+  simp only [validOption, Bool.and_eq_true, decide_eq_true_eq] at hval
   have hsx := hval.1
-  obtain ⟨hh6, hd6⟩ := steps_of_normOpt o₂ o₃
-  set h := (normOpt 2 o₂).1 * (normOpt 3 o₃).1
-  set d := (normOpt 2 o₂).2 * (normOpt 3 o₃).2
+  obtain ⟨hh6, hd6⟩ := steps_of_normOption o₂ o₃
+  set h := (normOption 2 o₂).1 * (normOption 3 o₃).1
+  set d := (normOption 2 o₂).2 * (normOption 3 o₃).2
   have hx6 : x ≤ 6 := by simp [xList] at hx; omega
   have hs2 : H.s ≤ 2 := by rcases H.hs with h' | h' <;> omega
   have hh6' : h ≤ 6 := by omega
@@ -473,7 +485,7 @@ theorem represents_of_tail (H : HostSpec)
     · omega
     · exact Nat.mul_le_mul_right _ hh6'
   have hden : 0 < 12 * (a₀ - H.s * x * x) := by omega
-  unfold thr
+  unfold threshold
   rw [Nat.div_lt_iff_lt_mul hden]
   -- the numerator bound, in `ℤ`
   set W := widthW gw (x, h, d)

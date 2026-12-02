@@ -9,10 +9,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Roots of `Iₙ` and the form of `A₂`
 
-Used by `prop:exception` (roots of `I₆`, `KimKimOh/Quinary/Core.lean`).
+Used by `prop:exception` (roots of `I₆`, `KimKimOh/Lambda117/Core.lean`).
 
 * `root_support`: a vector of norm 2 in `Iₙ` is `±eᵢ ± eⱼ` with `i ≠ j`.
-* `bilinA2`, the bilinear form of `A₂`: `Q(w) = 2(w₀² - w₀w₁ + w₁²)` (`bilinA2_self`), and
+* `bilinearA2`, the bilinear form of `A₂`: `Q(w) = 2(w₀² - w₀w₁ + w₁²)` (`bilinearA2_self`), and
   `w₀² - w₀w₁ + w₁²` is positive away from the origin (`a2_quad_nonneg`, `a2_quad_eq_zero`).
 -/
 
@@ -46,20 +46,20 @@ theorem root_support {n : ℕ} (u : Fin n → ℤ) (hu : ∑ l, u l * u l = 2) :
   · by_contra h; rcases (hmem l).mp h with rfl | rfl <;> contradiction
 
 /-- The bilinear form of `A₂`, with Gram matrix `[[2, -1], [-1, 2]]`. -/
-def bilinA2 (u v : Fin 2 → ℤ) : ℤ :=
+def bilinearA2 (u v : Fin 2 → ℤ) : ℤ :=
   2 * u 0 * v 0 - u 0 * v 1 - u 1 * v 0 + 2 * u 1 * v 1
 
-@[simp] theorem bilinA2_zero_left (v : Fin 2 → ℤ) : bilinA2 0 v = 0 := by simp [bilinA2]
-@[simp] theorem bilinA2_zero_right (v : Fin 2 → ℤ) : bilinA2 v 0 = 0 := by simp [bilinA2]
+@[simp] theorem bilinearA2_zero_left (v : Fin 2 → ℤ) : bilinearA2 0 v = 0 := by simp [bilinearA2]
+@[simp] theorem bilinearA2_zero_right (v : Fin 2 → ℤ) : bilinearA2 v 0 = 0 := by simp [bilinearA2]
 
-theorem bilinA2_self (w : Fin 2 → ℤ) : bilinA2 w w = 2 * (w 0 ^ 2 - w 0 * w 1 + w 1 ^ 2) := by
-  unfold bilinA2; ring
+theorem bilinearA2_self (w : Fin 2 → ℤ) : bilinearA2 w w = 2 * (w 0 ^ 2 - w 0 * w 1 + w 1 ^ 2) := by
+  unfold bilinearA2; ring
 
 theorem a2_quad_nonneg (x y : ℤ) : 0 ≤ x ^ 2 - x * y + y ^ 2 := by
   nlinarith [sq_nonneg (x - y), sq_nonneg x, sq_nonneg y]
 
-theorem bilinA2_self_ge (w : Fin 2 → ℤ) : w 0 ^ 2 + w 1 ^ 2 ≤ bilinA2 w w := by
-  rw [bilinA2_self]; nlinarith [sq_nonneg (w 0 - w 1)]
+theorem bilinearA2_self_ge (w : Fin 2 → ℤ) : w 0 ^ 2 + w 1 ^ 2 ≤ bilinearA2 w w := by
+  rw [bilinearA2_self]; nlinarith [sq_nonneg (w 0 - w 1)]
 
 theorem a2_quad_eq_zero {w : Fin 2 → ℤ} (h : w 0 ^ 2 - w 0 * w 1 + w 1 ^ 2 = 0) : w = 0 := by
   have h0 : w 0 = 0 := by nlinarith [sq_nonneg (w 0 - w 1), sq_nonneg (w 0), sq_nonneg (w 1)]

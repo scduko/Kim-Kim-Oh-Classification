@@ -6,8 +6,8 @@ import Mathlib.NumberTheory.Padics.ProperSpace
 /-!
 # Local representations modulo every `pᵏ` are `p`-adic representations
 
-`LocallyRepresents K S p` (`Maximal.lean`) asks for an integer solution of `Xᵀ K X ≡ S (mod pᵏ)`
-for every `k`. `exists_padic_rep` gives a solution over `ℤ_p`: the solutions modulo `pᵏ` form a
+`LocallyRepresents K S p` (`Maximal.lean`) asks for an integer solution of `Xᵀ K X ≡ S (mod pᵏ)` for
+every `k`. `exists_padic_represents` gives a solution over `ℤ_p`: the solutions modulo `pᵏ` form a
 decreasing sequence of nonempty closed subsets of the compact space of matrices over `ℤ_p`, and a
 point of their intersection solves `Hᵀ K H = S` exactly.
 -/
@@ -19,9 +19,10 @@ open Matrix
 variable {ι κ : Type*} [Fintype ι]
 
 /-- **A local representation is a `p`-adic representation.** -/
-theorem exists_padic_rep (p : ℕ) [Fact p.Prime] (K : Matrix ι ι ℤ) (S : Matrix κ κ ℤ)
+theorem exists_padic_represents (p : ℕ) [Fact p.Prime] (K : Matrix ι ι ℤ) (S : Matrix κ κ ℤ)
     (h : LocallyRepresents K S p) :
-    ∃ H : Matrix ι κ ℤ_[p], Hᵀ * K.map (Int.cast : ℤ → ℤ_[p]) * H = S.map (Int.cast : ℤ → ℤ_[p]) := by
+    ∃ H : Matrix ι κ ℤ_[p], Hᵀ * K.map (Int.cast : ℤ → ℤ_[p]) * H =
+        S.map (Int.cast : ℤ → ℤ_[p]) := by
   set Kp := K.map (Int.cast : ℤ → ℤ_[p])
   set Sp := S.map (Int.cast : ℤ → ℤ_[p])
   -- the solutions modulo `pᵏ`

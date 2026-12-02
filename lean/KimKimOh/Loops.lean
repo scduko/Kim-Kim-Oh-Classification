@@ -41,7 +41,8 @@ theorem memN_spec {l : List ℕ} {a : ℕ} (h : memN l a = true) : a ∈ l := by
     · rw [← h]; exact List.mem_cons_self
     · exact List.mem_cons_of_mem _ (ih h)
 
-theorem natAllR_of_forall {n : ℕ} {f : ℕ → Bool} (h : ∀ i < n, f i = true) : natAllR n f = true := by
+theorem natAllR_of_forall {n : ℕ} {f : ℕ → Bool} (h : ∀ i < n, f i = true) :
+    natAllR n f = true := by
   induction n with
   | zero => rfl
   | succ n ih =>
@@ -104,7 +105,7 @@ theorem mem_natFlat {α : Type} {n : ℕ} {F : ℕ → List α} {x : α} :
       · exact Or.inl ⟨i, hi, h⟩
       · exact Or.inr h
 
-theorem idxAll_spec {α : Type} {F : ℕ → α → Bool} :
+theorem indexAll_spec {α : Type} {F : ℕ → α → Bool} :
     ∀ (l : List α) (i : ℕ), (List.rec (motive := fun _ => ℕ → Bool) (fun _ => true)
       (fun x _ r i => F i x && r (i + 1)) l i) = true → ∀ x ∈ l, ∃ k, F k x = true
   | [], _, _, x, hx => by simp at hx
@@ -112,7 +113,7 @@ theorem idxAll_spec {α : Type} {F : ℕ → α → Bool} :
     simp only [Bool.and_eq_true] at h
     rcases List.mem_cons.mp hx with rfl | hx
     · exact ⟨i, h.1⟩
-    · exact idxAll_spec l (i + 1) h.2 x hx
+    · exact indexAll_spec l (i + 1) h.2 x hx
 
 theorem zipOK_spec {α β : Type} {F : α → β → Bool} :
     ∀ (l : List α) (W : List β), zipOK F l W = true → ∀ x ∈ l, ∃ y, F x y = true

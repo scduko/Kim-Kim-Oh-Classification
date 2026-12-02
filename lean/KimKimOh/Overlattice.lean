@@ -136,7 +136,8 @@ theorem exists_maximal (S : GramLattice (Fin 3)) :
 
 /-- Every ternary lattice lies in a maximal ternary lattice, which has a reduced basis. -/
 theorem exists_maximal_reduced (S : GramLattice (Fin 3)) :
-    ∃ S' : GramLattice (Fin 3), IsMaximal S'.gram ∧ (ternOf S').IsReduced ∧ S'.Represents S := by
+    ∃ S' : GramLattice (Fin 3), IsMaximal S'.gram ∧ (Form3.ofLattice S').IsReduced ∧
+    S'.Represents S := by
   obtain ⟨S₁, hmax, hS₁⟩ := exists_maximal S
   obtain ⟨W, hW, hred⟩ := exists_reduced S₁
   exact ⟨S₁.conj W hW, isMaximal_conj hmax W hW, hred, (conj_represents S₁ W hW).trans hS₁⟩

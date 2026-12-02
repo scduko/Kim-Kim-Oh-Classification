@@ -1,6 +1,6 @@
 import KimKimOh.GramLattice.Isometry
 import KimKimOh.Maximal
-import KimKimOh.Ternary
+import KimKimOh.Form3
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Data.Int.GCD
 import Mathlib.Tactic.LinearCombination
@@ -9,12 +9,12 @@ import Mathlib.Tactic.LinearCombination
 # Reduced bases of ternary lattices (§3)
 
 Every positive-definite ternary lattice has a basis whose Gram matrix satisfies
-`Tern.IsReduced` (`exists_reduced`): the inequalities of §3 (`eq:lengths`) of a size-reduced
+`Form3.IsReduced` (`exists_reduced`): the inequalities of §3 (`eq:lengths`) of a size-reduced
 Korkine–Zolotarev basis. The basis is found as follows.
 
 * Among all bases, take one minimizing `(a, δ)` lexicographically, where `a = Q(v₁)` and
   `δ = Q(v₁)Q(v₂) - (v₁, v₂)²` (`exists_isMinimal`). Then `a` is the minimum of the
-  lattice, because a primitive vector extends to a basis (`exists_unimodular_col`), and
+  lattice, because a primitive vector extends to a basis (`exists_unimodular_column`), and
   `δ ≤ af - d²`, because `v₂` and `v₃` can be exchanged.
 * The size-reducing change of basis (`sizeMatrix`) changes neither `a` nor `δ`, so the result
   is again minimal, and it gives `0 ≤ 2b ≤ a`, `2|d| ≤ a` and `2|ae - bd| ≤ δ`
@@ -22,9 +22,9 @@ Korkine–Zolotarev basis. The basis is found as follows.
 * The identity `δ(af - d²) = aD + (ae - bd)²` then gives `3δ² ≤ 4aD`, that is
   `γ ≥ 3β/4`.
 
-A change of basis is `GramLattice.conj S W` (`GramLattice/Isometry.lean`), with Gram matrix
-`Wᵀ G W` for a unimodular `W`; it preserves maximality (`isMaximal_conj`). `ternOf S` is the ternary `Tern` of entries of a Gram matrix, with
-`a, δ, D > 0` (`a_pos`, `delta_pos`, `det_pos`).
+A change of basis is `GramLattice.conj S W` (`GramLattice/Isometry.lean`), with Gram matrix `Wᵀ G W`
+for a unimodular `W`; it preserves maximality (`isMaximal_conj`). `Form3.ofLattice S` is the ternary
+`Form3` of entries of a Gram matrix, with `a, δ, D > 0` (`a_pos`, `delta_pos`, `det_pos`).
 -/
 
 namespace KimKimOh
@@ -80,13 +80,13 @@ open GramLattice
 /-! ### The entries of a ternary lattice -/
 
 /-- The entries `(a, b, c, d, e, f)` of a ternary lattice. -/
-abbrev ternOf (S : GramLattice (Fin 3)) : Tern := Tern.ofMatrix S.gram
+abbrev Form3.ofLattice (S : GramLattice (Fin 3)) : Form3 := Form3.ofMatrix S.gram
 
-theorem a_pos (S : GramLattice (Fin 3)) : 0 < (ternOf S).a := by
+theorem a_pos (S : GramLattice (Fin 3)) : 0 < (Form3.ofLattice S).a := by
   have h0 : (0 : ℝ) < (S.gram 0 0 : ℝ) := by simpa using S.posDef.diag_pos (i := 0)
   exact_mod_cast h0
 
-theorem delta_pos (S : GramLattice (Fin 3)) : 0 < (ternOf S).delta := by
+theorem delta_pos (S : GramLattice (Fin 3)) : 0 < (Form3.ofLattice S).delta := by
   have h := (S.posDef.submatrix (e := (Fin.castSucc : Fin 2 → Fin 3))
     (Fin.castSucc_injective 2)).det_pos
   rw [det_fin_two] at h
@@ -97,22 +97,23 @@ theorem delta_pos (S : GramLattice (Fin 3)) : 0 < (ternOf S).delta := by
     push_cast; rw [hs] at h; exact h
   exact_mod_cast this
 
-theorem ternOf_toMatrix (S : GramLattice (Fin 3)) : (ternOf S).toMatrix = S.gram :=
-  Tern.toMatrix_ofMatrix S.gram_isSymm
+theorem Form3.ofLattice_toMatrix (S : GramLattice (Fin 3)) :
+    (Form3.ofLattice S).toMatrix = S.gram :=
+  Form3.toMatrix_ofMatrix S.gram_isSymm
 
-theorem ternOf_det (S : GramLattice (Fin 3)) : (ternOf S).det = S.gram.det := by
-  rw [← Tern.det_toMatrix, ternOf_toMatrix]
+theorem Form3.ofLattice_det (S : GramLattice (Fin 3)) : (Form3.ofLattice S).det = S.gram.det := by
+  rw [← Form3.det_toMatrix, Form3.ofLattice_toMatrix]
 
-theorem det_pos (S : GramLattice (Fin 3)) : 0 < (ternOf S).det := by
-  rw [ternOf_det]; exact S.gram_det_pos
+theorem det_pos (S : GramLattice (Fin 3)) : 0 < (Form3.ofLattice S).det := by
+  rw [Form3.ofLattice_det]; exact S.gram_det_pos
 
-/-- The value `vᵀ G v` agrees with `Tern.eval`. -/
-theorem eval_ternOf (S : GramLattice (Fin 3)) (x y z : ℤ) :
-    (ternOf S).eval x y z = ![x, y, z] ⬝ᵥ S.gram *ᵥ ![x, y, z] := by
+/-- The value `vᵀ G v` agrees with `Form3.eval`. -/
+theorem eval_ofLattice (S : GramLattice (Fin 3)) (x y z : ℤ) :
+    (Form3.ofLattice S).eval x y z = ![x, y, z] ⬝ᵥ S.gram *ᵥ ![x, y, z] := by
   have h10 := S.gram_comm 1 0
   have h20 := S.gram_comm 2 0
   have h21 := S.gram_comm 2 1
-  simp [Tern.eval, Tern.ofMatrix, dotProduct, mulVec, Fin.sum_univ_three, h10, h20, h21]
+  simp [Form3.eval, Form3.ofMatrix, dotProduct, mulVec, Fin.sum_univ_three, h10, h20, h21]
   ring
 
 /-! ### Minimal bases -/
@@ -120,9 +121,9 @@ theorem eval_ternOf (S : GramLattice (Fin 3)) (x y z : ℤ) :
 /-- `S` minimizes `(a, δ)` lexicographically among all bases of its lattice. -/
 def IsMinimal (S : GramLattice (Fin 3)) : Prop :=
   ∀ (V : Matrix (Fin 3) (Fin 3) ℤ) (hV : IsUnit V.det),
-    (ternOf S).a ≤ (ternOf (S.conj V hV)).a ∧
-      ((ternOf S).a = (ternOf (S.conj V hV)).a →
-        (ternOf S).delta ≤ (ternOf (S.conj V hV)).delta)
+    (Form3.ofLattice S).a ≤ (Form3.ofLattice (S.conj V hV)).a ∧
+      ((Form3.ofLattice S).a = (Form3.ofLattice (S.conj V hV)).a →
+        (Form3.ofLattice S).delta ≤ (Form3.ofLattice (S.conj V hV)).delta)
 
 theorem isUnit_det_one : IsUnit (1 : Matrix (Fin 3) (Fin 3) ℤ).det := by simp
 
@@ -133,26 +134,26 @@ theorem exists_isMinimal (S : GramLattice (Fin 3)) :
     ∃ (W : Matrix (Fin 3) (Fin 3) ℤ) (hW : IsUnit W.det), IsMinimal (S.conj W hW) := by
   classical
   have hA : ∃ n : ℕ, ∃ (W : Matrix (Fin 3) (Fin 3) ℤ) (hW : IsUnit W.det),
-      (ternOf (S.conj W hW)).a = n :=
-    ⟨(ternOf S).a.toNat, 1, isUnit_det_one, by
+      (Form3.ofLattice (S.conj W hW)).a = n :=
+    ⟨(Form3.ofLattice S).a.toNat, 1, isUnit_det_one, by
       rw [conj_one]; exact (Int.toNat_of_nonneg (a_pos S).le).symm⟩
   obtain ⟨W₀, hW₀, ha₀⟩ := Nat.find_spec hA
   have hB : ∃ m : ℕ, ∃ (W : Matrix (Fin 3) (Fin 3) ℤ) (hW : IsUnit W.det),
-      (ternOf (S.conj W hW)).a = Nat.find hA ∧ (ternOf (S.conj W hW)).delta = m :=
-    ⟨(ternOf (S.conj W₀ hW₀)).delta.toNat, W₀, hW₀, ha₀,
+      (Form3.ofLattice (S.conj W hW)).a = Nat.find hA ∧ (Form3.ofLattice (S.conj W hW)).delta = m :=
+    ⟨(Form3.ofLattice (S.conj W₀ hW₀)).delta.toNat, W₀, hW₀, ha₀,
       (Int.toNat_of_nonneg (delta_pos _).le).symm⟩
   obtain ⟨W₁, hW₁, ha₁, hd₁⟩ := Nat.find_spec hB
   refine ⟨W₁, hW₁, fun V hV => ?_⟩
   rw [conj_conj]
   set T := S.conj (W₁ * V) (isUnit_det_mul hW₁ hV)
-  have hTa : (ternOf T).a = ((ternOf T).a.toNat : ℤ) :=
+  have hTa : (Form3.ofLattice T).a = ((Form3.ofLattice T).a.toNat : ℤ) :=
     (Int.toNat_of_nonneg (a_pos T).le).symm
-  have hmin : Nat.find hA ≤ (ternOf T).a.toNat :=
+  have hmin : Nat.find hA ≤ (Form3.ofLattice T).a.toNat :=
     Nat.find_min' hA ⟨W₁ * V, isUnit_det_mul hW₁ hV, hTa⟩
   refine ⟨by rw [ha₁, hTa]; exact_mod_cast hmin, fun heq => ?_⟩
-  have hTd : (ternOf T).delta = ((ternOf T).delta.toNat : ℤ) :=
+  have hTd : (Form3.ofLattice T).delta = ((Form3.ofLattice T).delta.toNat : ℤ) :=
     (Int.toNat_of_nonneg (delta_pos T).le).symm
-  have hmin' : Nat.find hB ≤ (ternOf T).delta.toNat :=
+  have hmin' : Nat.find hB ≤ (Form3.ofLattice T).delta.toNat :=
     Nat.find_min' hB ⟨W₁ * V, isUnit_det_mul hW₁ hV, heq ▸ ha₁, hTd⟩
   rw [hd₁, hTd]; exact_mod_cast hmin'
 
@@ -160,7 +161,7 @@ theorem exists_isMinimal (S : GramLattice (Fin 3)) :
 
 /-- Every nonzero `v ∈ ℤ³` is a nonzero multiple of the first column of a unimodular
 matrix. -/
-theorem exists_unimodular_col (v : Fin 3 → ℤ) (hv : v ≠ 0) :
+theorem exists_unimodular_column (v : Fin 3 → ℤ) (hv : v ≠ 0) :
     ∃ W : Matrix (Fin 3) (Fin 3) ℤ, IsUnit W.det ∧ ∃ g : ℤ, g ≠ 0 ∧ ∀ i, v i = g * W i 0 := by
   by_cases h01 : Int.gcd (v 0) (v 1) = 0
   · obtain ⟨h0, h1⟩ := Int.gcd_eq_zero_iff.mp h01
@@ -208,12 +209,12 @@ theorem exists_unimodular_col (v : Fin 3 → ℤ) (hv : v ≠ 0) :
 
 /-- In a minimal basis, `a` is the minimum of the lattice. -/
 theorem IsMinimal.a_le (S : GramLattice (Fin 3)) (hS : IsMinimal S) (v : Fin 3 → ℤ)
-    (hv : v ≠ 0) : (ternOf S).a ≤ v ⬝ᵥ S.gram *ᵥ v := by
-  obtain ⟨W, hW, g, hg, hvW⟩ := exists_unimodular_col v hv
+    (hv : v ≠ 0) : (Form3.ofLattice S).a ≤ v ⬝ᵥ S.gram *ᵥ v := by
+  obtain ⟨W, hW, g, hg, hvW⟩ := exists_unimodular_column v hv
   have h := (hS W hW).1
   set w : Fin 3 → ℤ := fun i => W i 0
-  have hQw : (ternOf (S.conj W hW)).a = w ⬝ᵥ S.gram *ᵥ w := by
-    simp [ternOf, Tern.ofMatrix, conj, Matrix.mul_apply, dotProduct, mulVec, w,
+  have hQw : (Form3.ofLattice (S.conj W hW)).a = w ⬝ᵥ S.gram *ᵥ w := by
+    simp [Form3.ofLattice, Form3.ofMatrix, conj, Matrix.mul_apply, dotProduct, mulVec, w,
       Finset.mul_sum, Finset.sum_mul]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
@@ -271,8 +272,8 @@ theorem det_sizeMatrix (σ m k l : ℤ) : (sizeMatrix σ m k l).det = σ := by
 
 theorem sizeMatrix_entries (S : GramLattice (Fin 3)) (σ m k l : ℤ)
     (hV : IsUnit (sizeMatrix σ m k l).det) (hσ : σ * σ = 1) :
-    let g := ternOf S
-    let T := ternOf (S.conj (sizeMatrix σ m k l) hV)
+    let g := Form3.ofLattice S
+    let T := Form3.ofLattice (S.conj (sizeMatrix σ m k l) hV)
     T.a = g.a ∧ T.b = σ * (g.b - m * g.a) ∧ T.c = g.c - 2 * m * g.b + m * m * g.a ∧
       T.d = g.d - k * g.b - l * g.a ∧
       T.e = σ * ((g.e - k * g.c - l * g.b) - m * (g.d - k * g.b - l * g.a)) ∧
@@ -283,31 +284,31 @@ theorem sizeMatrix_entries (S : GramLattice (Fin 3)) (σ m k l : ℤ)
   have h20 := S.gram_comm 2 0
   have h21 := S.gram_comm 2 1
   have ha : T.a = g.a := by
-    simp [T, g, Tern.ofMatrix, conj, sizeMatrix, Matrix.mul_apply, Fin.sum_univ_three]
+    simp [T, g, Form3.ofMatrix, conj, sizeMatrix, Matrix.mul_apply, Fin.sum_univ_three]
   have hb : T.b = σ * (g.b - m * g.a) := by
-    simp [T, g, Tern.ofMatrix, conj, sizeMatrix, Matrix.mul_apply, Fin.sum_univ_three,
+    simp [T, g, Form3.ofMatrix, conj, sizeMatrix, Matrix.mul_apply, Fin.sum_univ_three,
       h10]
     ring
   have hc : T.c = g.c - 2 * m * g.b + m * m * g.a := by
-    simp [T, g, Tern.ofMatrix, conj, sizeMatrix, Matrix.mul_apply, Fin.sum_univ_three,
+    simp [T, g, Form3.ofMatrix, conj, sizeMatrix, Matrix.mul_apply, Fin.sum_univ_three,
       h10]
     linear_combination (S.gram 1 1 - 2 * m * S.gram 0 1 + m * m * S.gram 0 0) * hσ
   have hd : T.d = g.d - k * g.b - l * g.a := by
-    simp [T, g, Tern.ofMatrix, conj, sizeMatrix, Matrix.mul_apply, Fin.sum_univ_three,
+    simp [T, g, Form3.ofMatrix, conj, sizeMatrix, Matrix.mul_apply, Fin.sum_univ_three,
       h10, h20]
     ring
   have he : T.e = σ * ((g.e - k * g.c - l * g.b) - m * (g.d - k * g.b - l * g.a)) := by
-    simp [T, g, Tern.ofMatrix, conj, sizeMatrix, Matrix.mul_apply, Fin.sum_univ_three,
+    simp [T, g, Form3.ofMatrix, conj, sizeMatrix, Matrix.mul_apply, Fin.sum_univ_three,
       h10, h20, h21]
     ring
   refine ⟨ha, hb, hc, hd, he, ?_, ?_⟩
-  · simp only [Tern.delta, ha, hb, hc]
+  · simp only [Form3.delta, ha, hb, hc]
     linear_combination -(g.b - m * g.a) ^ 2 * hσ
-  · rw [he, hb, hd]; simp only [Tern.delta]; ring
+  · rw [he, hb, hd]; simp only [Form3.delta]; ring
 
-theorem delta_mul_proj (g : Tern) :
+theorem delta_mul_proj (g : Form3) :
     g.delta * (g.a * g.f - g.d * g.d) = g.a * g.det + (g.a * g.e - g.b * g.d) ^ 2 := by
-  simp only [Tern.delta, Tern.det]; ring
+  simp only [Form3.delta, Form3.det]; ring
 
 /-- The exchange of the second and third basis vectors. -/
 def swap23 : Matrix (Fin 3) (Fin 3) ℤ := Matrix.of ![![1, 0, 0], ![0, 0, 1], ![0, 1, 0]]
@@ -318,10 +319,11 @@ theorem isUnit_det_swap23 : IsUnit swap23.det := by
 /-- **Reduced bases.** Every positive-definite ternary lattice has a basis whose Gram matrix
 satisfies the inequalities of §3 (`eq:lengths`) of a size-reduced Korkine–Zolotarev basis. -/
 theorem exists_reduced (S : GramLattice (Fin 3)) :
-    ∃ (W : Matrix (Fin 3) (Fin 3) ℤ) (hW : IsUnit W.det), (ternOf (S.conj W hW)).IsReduced := by
+    ∃ (W : Matrix (Fin 3) (Fin 3) ℤ) (hW : IsUnit W.det),
+    (Form3.ofLattice (S.conj W hW)).IsReduced := by
   obtain ⟨W₀, hW₀, hmin⟩ := exists_isMinimal S
   set T := S.conj W₀ hW₀
-  set g := ternOf T with hg
+  set g := Form3.ofLattice T with hg
   have ha := a_pos T
   have hδ := delta_pos T
   obtain ⟨k, hk⟩ := exists_round (g.a * g.e - g.b * g.d) g.delta hδ
@@ -338,11 +340,11 @@ theorem exists_reduced (S : GramLattice (Fin 3)) :
   rw [← conj_conj S W₀ (sizeMatrix σ m k l) hW₀ hV]
   set R := T.conj (sizeMatrix σ m k l) hV
   obtain ⟨hRa, hRb, -, hRd, -, hRδ, hRμ⟩ := sizeMatrix_entries T σ m k l hV hσ
-  change (ternOf R).a = g.a at hRa
-  change (ternOf R).b = σ * (g.b - m * g.a) at hRb
-  change (ternOf R).d = g.d - k * g.b - l * g.a at hRd
-  change (ternOf R).delta = g.delta at hRδ
-  change g.a * (ternOf R).e - (ternOf R).b * (ternOf R).d =
+  change (Form3.ofLattice R).a = g.a at hRa
+  change (Form3.ofLattice R).b = σ * (g.b - m * g.a) at hRb
+  change (Form3.ofLattice R).d = g.d - k * g.b - l * g.a at hRd
+  change (Form3.ofLattice R).delta = g.delta at hRδ
+  change g.a * (Form3.ofLattice R).e - (Form3.ofLattice R).b * (Form3.ofLattice R).d =
     σ * ((g.a * g.e - g.b * g.d) - k * g.delta) at hRμ
   have hRmin : IsMinimal R := by
     intro V hV'
@@ -350,9 +352,10 @@ theorem exists_reduced (S : GramLattice (Fin 3)) :
     have h := hmin (sizeMatrix σ m k l * V) (isUnit_det_mul hV hV')
     rw [hRa, hRδ]
     exact h
-  have hle : ∀ x y z : ℤ, (x, y, z) ≠ (0, 0, 0) → (ternOf R).a ≤ (ternOf R).eval x y z := by
+  have hle : ∀ x y z : ℤ, (x, y, z) ≠ (0, 0, 0) → (Form3.ofLattice R).a ≤
+      (Form3.ofLattice R).eval x y z := by
     intro x y z hxyz
-    rw [eval_ternOf]
+    rw [eval_ofLattice]
     refine IsMinimal.a_le R hRmin ![x, y, z] ?_
     intro h0
     apply hxyz
@@ -361,22 +364,26 @@ theorem exists_reduced (S : GramLattice (Fin 3)) :
     have h2' := congrFun h0 2
     simp at h0' h1' h2'
     simp [h0', h1', h2']
-  have hc : (ternOf R).a ≤ (ternOf R).c := by
-    have := hle 0 1 0 (by simp); simpa [Tern.eval] using this
-  have hf : (ternOf R).a ≤ (ternOf R).f := by
-    have := hle 0 0 1 (by simp); simpa [Tern.eval] using this
-  have hproj : (ternOf R).delta ≤ (ternOf R).a * (ternOf R).f - (ternOf R).d * (ternOf R).d := by
+  have hc : (Form3.ofLattice R).a ≤ (Form3.ofLattice R).c := by
+    have := hle 0 1 0 (by simp); simpa [Form3.eval] using this
+  have hf : (Form3.ofLattice R).a ≤ (Form3.ofLattice R).f := by
+    have := hle 0 0 1 (by simp); simpa [Form3.eval] using this
+  have hproj : (Form3.ofLattice R).delta ≤
+      (Form3.ofLattice R).a * (Form3.ofLattice R).f -
+      (Form3.ofLattice R).d * (Form3.ofLattice R).d := by
     have h := hRmin swap23 isUnit_det_swap23
-    have hsa : (ternOf (R.conj swap23 isUnit_det_swap23)).a = (ternOf R).a := by
-      simp [ternOf, Tern.ofMatrix, conj, swap23, Matrix.mul_apply, Fin.sum_univ_three]
-    have hsd : (ternOf (R.conj swap23 isUnit_det_swap23)).delta =
-        (ternOf R).a * (ternOf R).f - (ternOf R).d * (ternOf R).d := by
+    have hsa : (Form3.ofLattice (R.conj swap23 isUnit_det_swap23)).a = (Form3.ofLattice R).a := by
+      simp [Form3.ofLattice, Form3.ofMatrix, conj, swap23, Matrix.mul_apply, Fin.sum_univ_three]
+    have hsd : (Form3.ofLattice (R.conj swap23 isUnit_det_swap23)).delta =
+        (Form3.ofLattice R).a * (Form3.ofLattice R).f -
+        (Form3.ofLattice R).d * (Form3.ofLattice R).d := by
       have h20 := R.gram_comm 2 0
-      simp [ternOf, Tern.ofMatrix, Tern.delta, conj, swap23, Matrix.mul_apply,
+      simp [Form3.ofLattice, Form3.ofMatrix, Form3.delta, conj, swap23, Matrix.mul_apply,
         Fin.sum_univ_three, h20]
     rw [← hsd]
     exact h.2 hsa.symm
-  have hμ : 2 * |(ternOf R).a * (ternOf R).e - (ternOf R).b * (ternOf R).d| ≤ (ternOf R).delta := by
+  have hμ : 2 * |(Form3.ofLattice R).a * (Form3.ofLattice R).e -
+      (Form3.ofLattice R).b * (Form3.ofLattice R).d| ≤ (Form3.ofLattice R).delta := by
     rw [hRa, hRμ, habs, hRδ]; exact hk
   refine
     { b_nonneg := by rw [hRb]; exact hσb
@@ -391,12 +398,13 @@ theorem exists_reduced (S : GramLattice (Fin 3)) :
       a_le_f := hf
       delta_le_proj := hproj
       height := by
-        have hid := delta_mul_proj (ternOf R)
-        have hδR : 0 < (ternOf R).delta := by rw [hRδ]; exact hδ
-        set μ := (ternOf R).a * (ternOf R).e - (ternOf R).b * (ternOf R).d
-        have h4 : 4 * μ ^ 2 ≤ (ternOf R).delta ^ 2 := by
+        have hid := delta_mul_proj (Form3.ofLattice R)
+        have hδR : 0 < (Form3.ofLattice R).delta := by rw [hRδ]; exact hδ
+        set μ := (Form3.ofLattice R).a * (Form3.ofLattice R).e -
+            (Form3.ofLattice R).b * (Form3.ofLattice R).d
+        have h4 : 4 * μ ^ 2 ≤ (Form3.ofLattice R).delta ^ 2 := by
           have h0 : 0 ≤ 2 * |μ| := by positivity
-          have : (2 * |μ|) ^ 2 ≤ (ternOf R).delta ^ 2 := pow_le_pow_left₀ h0 hμ 2
+          have : (2 * |μ|) ^ 2 ≤ (Form3.ofLattice R).delta ^ 2 := pow_le_pow_left₀ h0 hμ 2
           rw [mul_pow, sq_abs] at this
           linarith
         nlinarith

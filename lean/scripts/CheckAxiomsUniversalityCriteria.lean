@@ -1,0 +1,36 @@
+import KimKimOh.AxiomAudit
+import KimKimOh.UniversalityCriteria.Criterion2
+
+/-!
+# Axiom check for the universality criteria
+
+`lake env lean scripts/CheckAxiomsUniversalityCriteria.lean` fails unless every listed theorem
+depends only on `propext`, `Classical.choice` and `Quot.sound`. These theorems do not need the
+kernel checks of Theorem 1.2; `criterion2`, `minimalCriteria3` and
+`exceptionalSets3` additionally use `Classification.isUniversal_list2` and
+`Classification.isUniversal_list3` (`scripts/CheckAxiomsUniversalityCriteriaMain.lean`).
+-/
+
+#assert_standard_axioms KimKimOh.UniversalityCriteria.exists_reduced3
+#assert_standard_axioms KimKimOh.UniversalityCriteria.family_cover
+#assert_standard_axioms KimKimOh.UniversalityCriteria.not_represents_of_exclusionL
+#assert_standard_axioms KimKimOh.UniversalityCriteria.common_exceptions_testRow3_3
+#assert_standard_axioms KimKimOh.UniversalityCriteria.common_exceptions_testRow3_4
+#assert_standard_axioms KimKimOh.UniversalityCriteria.common_exceptions_testRow3_5
+#assert_standard_axioms KimKimOh.UniversalityCriteria.common_exceptions_testRow3_6
+#assert_standard_axioms KimKimOh.UniversalityCriteria.exists_universal_compl
+#assert_standard_axioms KimKimOh.UniversalityCriteria.exists_testRow3_host
+#assert_standard_axioms KimKimOh.UniversalityCriteria.meets_of_isCriterion
+#assert_standard_axioms KimKimOh.UniversalityCriteria.testRow3_isExceptional
+#assert_standard_axioms KimKimOh.UniversalityCriteria.represents_list3_of_rows
+#assert_standard_axioms KimKimOh.UniversalityCriteria.universal_of_rows
+#assert_standard_axioms KimKimOh.UniversalityCriteria.tests_injective
+#assert_standard_axioms KimKimOh.UniversalityCriteria.minimalCriteria3_of
+#assert_standard_axioms KimKimOh.UniversalityCriteria.exceptionalSets3_of
+#assert_standard_axioms KimKimOh.UniversalityCriteria.isUniversal_3_iff
+#assert_standard_axioms KimKimOh.UniversalityCriteria.represents_list3_of_isUniversal
+#assert_standard_axioms KimKimOh.UniversalityCriteria.unitLifts_isCriterion
+#assert_standard_axioms KimKimOh.UniversalityCriteria.exists_rank2_host
+#assert_standard_axioms KimKimOh.UniversalityCriteria.represents_list2_of_tests
+#assert_standard_axioms KimKimOh.UniversalityCriteria.criterion2_of
+#assert_standard_axioms KimKimOh.UniversalityCriteria.isCompulsory_3_iff

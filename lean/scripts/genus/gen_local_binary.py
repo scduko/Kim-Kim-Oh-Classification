@@ -1,6 +1,6 @@
 """Generate the kernel-checked local witnesses for binary sources (local 2-universality).
 
-Usage: python3 -I gen_local_binary.py > KimKimOh/Local/BinaryData.lean
+Usage: python3 -I gen_local_binary.py > KimKimOh/Local/Rank2Data.lean
 
 For a diagonal sublattice `J` of a host at `p = 2` or `3` (`KimKimOh/Local/Diagonal.lean`) and
 each residue class of a binary Gram matrix `C = [[a, b], [b, c]]` (modulo `(8, 4, 8)` at 2,
@@ -114,16 +114,16 @@ def main():
     print('/-!')
     print('# Local witnesses for binary sources (generated)')
     print()
-    print('See `scripts/genus/gen_local_binary.py` and `KimKimOh/Local/Binary.lean`.')
+    print('See `scripts/genus/gen_local_binary.py` and `KimKimOh/Local/Rank2.lean`.')
     print('-/')
     print()
-    print('namespace KimKimOh.LocalBinary')
+    print('namespace KimKimOh.LocalRank2')
     print()
     emit('w92', 'Binary witnesses for `J92 = ⟨1, 3, 3, 3, 3⟩` (`K₉` at 2), indexed by `32 a + 8 b + c`.',
          table([1, 3, 3, 3, 3], 2), True)
     emit('w93', 'Binary witnesses for `J93 = ⟨1, 1, 2, 3, 6⟩` (`K₉` at 3), indexed by `81 a + 9 b + c`.',
          table([1, 1, 2, 3, 6], 3), False)
-    print('end KimKimOh.LocalBinary')
+    print('end KimKimOh.LocalRank2')
 
 
 if __name__ == '__main__':

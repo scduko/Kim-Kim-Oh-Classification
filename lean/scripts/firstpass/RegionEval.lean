@@ -6,7 +6,7 @@ import KimKimOh.Tables.Data.ProfileData
 
 Run from the Lake project root: `lake env lean --run scripts/firstpass/RegionEval.lean 3` (or
 `9`). Enumerates the region as `enumOK` does: for each `t < 27` and each `a` allowed by the class
-bounds, the blocks `0 ≤ 2b ≤ a`, `cLo ≤ c` with `δ ≤ hiOf …`, and tests each with `blockOKRaw`.
+bounds, the blocks `0 ≤ 2b ≤ a`, `cLow ≤ c` with `δ ≤ highOf …`, and tests each with `blockOKRaw`.
 Writes the blocks that fail to `scripts/firstpass/data/left{h}.txt` and prints the number of
 blocks in the region for each `t` (Table 4: 534,827 and 8,521,181 in total).
 -/
@@ -35,24 +35,24 @@ def aRange (h t : ℕ) : List ℕ :=
 
 partial def scan (h t : ℕ) : ℕ × List (ℕ × ℕ × ℕ) := Id.run do
   let (j, s, p2, p3, m2, m3, i2, i3, w2, w3) := hostArgs h
-  let mut cnt := 0
+  let mut count := 0
   let mut lefts : List (ℕ × ℕ × ℕ) := []
   for a in aRange h t do
     let a₀ := if a < 73 then a else a0Of a
     let hc := high j s (p2 (a % 4)) (p3 (a % 3)) a a₀ t
     if hc < Pc t || 4 * hc < 3 * a * a then continue
-    let tab := hiTab j s p2 p3 m2 m3 a t
+    let tab := highTable j s p2 p3 m2 m3 a t
     for b in List.range (a / 2 + 1) do
-      let clo := cLo a b t
+      let clo := cLow a b t
       let chi := (Pc (t + 1) - 1 + b * b) / a
       for c in List.range (chi + 1 - clo) do
         let c := c + clo
         let δ := a * c - b * b
-        if δ ≤ hiOf tab i2 i3 a b c then
-          cnt := cnt + 1
+        if δ ≤ highOf tab i2 i3 a b c then
+          count := count + 1
           if !blockOKRaw s w2 w3 a b c then
             lefts := (a, b, c) :: lefts
-  return (cnt, lefts)
+  return (count, lefts)
 
 def main (args : List String) : IO Unit := do
   let h := args.head!.toNat!
@@ -62,10 +62,10 @@ def main (args : List String) : IO Unit := do
   let mut allL : List (ℕ × ℕ × ℕ) := []
   for t in List.range 27 do
     let ar := aRange h t
-    let (cnt, l) := scan h t
-    IO.println s!"t={t} amax={ar.foldl max 0} blocks={cnt} left={l.length}"
+    let (count, l) := scan h t
+    IO.println s!"t={t} amax={ar.foldl max 0} blocks={count} left={l.length}"
     (← IO.getStdout).flush
-    tot := tot + cnt
+    tot := tot + count
     allL := allL ++ l
   IO.println s!"total {tot} leftovers {allL.length}"
   IO.FS.writeFile s!"scripts/firstpass/data/left{h}.txt" (toString allL)

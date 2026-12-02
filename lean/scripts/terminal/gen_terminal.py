@@ -19,11 +19,11 @@ first pass are read from `KimKimOh/FirstPassChecks/Data{3,9}.lean` (written by
 
 With --no-tables only the last three are written.
 
-The certificate of a block is a Lean `TermCert` with three fields.
+The certificate of a block is a Lean `TermCertificate` with three fields.
 
 * `U`: the bound `U(B)` of the record (0 if no class survives).
 * `opts`: the pairs `(x, y)` needed to reproduce the record's bounds, chosen greedily from all
-  pairs with `B' > 0` (`options`, `choose`). Each is packed as by `decOpt`:
+  pairs with `B' > 0` (`options`, `choose`). Each is packed as by `decOption`:
     bits 0–3 x, 4–7 |y|, 8 [y < 0], 9–16 the window g, 17–20 the number of factor entries,
     then 40 bits per entry from bit 21: q (16 bits), kind (2 bits), w (16 bits).
   An entry of kind 0 is a prime q ≥ 5 dividing Δ that is kept in the sieve; w = ⌊√q⌋ - 1 lets the
@@ -321,7 +321,7 @@ def pack_wit(w):
 
 
 def lean_cert(U, opts, W, abc):
-    """A `TermCert` literal, with the block it certifies in a comment."""
+    """A `TermCertificate` literal, with the block it certifies in a comment."""
     wits = 0
     for k, w in enumerate(W):
         wits |= pack_wit(w) << (64 * k)
@@ -461,7 +461,7 @@ end KimKimOh
         for ci in cis:
             body = ',\n  '.join(lean_cert(U, opts, W, abc) for (U, opts, W), abc in batches[ci])
             parts.append(f'''/-- The certificates of batch {ci}, one for each block in order. -/
-noncomputable def batchData{h}_{ci} : List TermCert := [
+noncomputable def batchData{h}_{ci} : List TermCertificate := [
   {body}
 ]
 
@@ -481,7 +481,7 @@ import KimKimOh.Terminal.Blocks{h}
 {chain}
 /-! # Certificates and checks of the last-column test for K{h}, batches {cis[0]}–{cis[-1]} (generated)
 
-Each certificate is a `TermCert`: the bound `U = U(B)`, the options packed by `decOpt`, and the
+Each certificate is a `TermCertificate`: the bound `U = U(B)`, the options packed by `decOption`, and the
 witnesses packed by `decW` (64 bits each). The comment above each line names its block.
 -/
 
@@ -505,7 +505,7 @@ namespace KimKimOh
 open Tables
 
 /-- The certificates of the batches. -/
-noncomputable def certs{h} (i : ℕ) : List TermCert := [{datas}].getD i []
+noncomputable def certs{h} (i : ℕ) : List TermCertificate := [{datas}].getD i []
 
 /-- **The last-column test for K{h}** (Certificate 4.3(b)–(c), `cert:finite`): every block left by
 the first pass has a certificate. -/

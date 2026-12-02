@@ -1,6 +1,6 @@
 import KimKimOh.MinTwoOfChecks
 import KimKimOh.HostDataChecks
-import KimKimOh.Tables.ProfChecks
+import KimKimOh.Tables.ProfileChecks
 import KimKimOh.Tables.Soundness
 import KimKimOh.Local.LargePrimes
 

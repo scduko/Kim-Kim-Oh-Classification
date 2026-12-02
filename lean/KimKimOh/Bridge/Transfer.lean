@@ -9,9 +9,9 @@ import QuadFormsKB.Literature.Watson1963.Perfect
 A host `K : GramLattice ι` and an integer matrix `g` on `Fin m` with `g = K.gram` after relabelling
 the basis by `e : Fin m ≃ ι`. Then:
 
-* `repOver_of_locallyRepresents`: if `K` represents `S` modulo every `pᵏ`, then `ofMatrixZ g`
-  represents `ofMatrixZ S.gram` over `ℤ_p` (`exists_padic_rep`);
-* `represents_of_rep`: if `ofMatrixZ g` represents `ofMatrixZ S.gram` over `ℤ`, then `K`
+* `representsOver_of_locallyRepresents`: if `K` represents `S` modulo every `pᵏ`, then `ofMatrixZ g`
+  represents `ofMatrixZ S.gram` over `ℤ_p` (`exists_padic_represents`);
+* `represents_of_represents`: if `ofMatrixZ g` represents `ofMatrixZ S.gram` over `ℤ`, then `K`
   represents `S` (polarization);
 * `posDef_ofMatrixZ`: the form of a `GramLattice` is positive definite.
 
@@ -52,7 +52,8 @@ theorem evalIn_ofMatrixZ (R : Type*) [CommRing R] (M : Matrix (Fin n) (Fin n) �
   rw [Finset.sum_comm]
 
 /-- `(H y)ᵀ K (H y) = yᵀ (Hᵀ K H) y`. -/
-theorem quad_mulVec {R : Type*} [CommRing R] (K : Matrix (Fin n) (Fin n) R) (H : Matrix (Fin n) (Fin v) R)
+theorem quad_mulVec {R : Type*} [CommRing R] (K : Matrix (Fin n) (Fin n) R)
+    (H : Matrix (Fin n) (Fin v) R)
     (y : Fin v → R) : (H *ᵥ y) ⬝ᵥ (K *ᵥ (H *ᵥ y)) = y ⬝ᵥ ((Hᵀ * K * H) *ᵥ y) := by
   have e : H *ᵥ y = y ᵥ* Hᵀ := (Matrix.vecMul_transpose H y).symm
   rw [Matrix.dotProduct_mulVec (H *ᵥ y) K (H *ᵥ y), e, Matrix.vecMul_vecMul, ← e,
@@ -74,16 +75,20 @@ theorem eq_of_quad_eq {A B : Matrix (Fin v) (Fin v) ℤ} (hA : Aᵀ = A) (hB : B
   linarith [hd i, hd j]
 
 /-- An integral matrix representation gives a `Rep`. -/
-theorem rep_of_matrix {n v : ℕ} {g : Matrix (Fin n) (Fin n) ℤ} {S : Matrix (Fin v) (Fin v) ℤ}
-    (H : Matrix (Fin n) (Fin v) ℤ) (hH : Hᵀ * g * H = S) : Watson1963.Rep (ofMatrixZ g) (ofMatrixZ S) :=
+theorem represents_of_matrix {n v : ℕ} {g : Matrix (Fin n) (Fin n) ℤ} {S : Matrix (Fin v) (Fin v) ℤ}
+    (H : Matrix (Fin n) (Fin v) ℤ) (hH : Hᵀ * g * H = S) :
+    Watson1963.Rep (ofMatrixZ g) (ofMatrixZ S) :=
   ⟨H, fun y => by rw [eval_ofMatrixZ, eval_ofMatrixZ, quad_mulVec, hH]⟩
 
 /-- A `Rep` gives an integral matrix representation (polarization). -/
-theorem matrix_of_rep {n v : ℕ} {g : Matrix (Fin n) (Fin n) ℤ} (hgs : gᵀ = g) (S : GramLattice (Fin v))
-    (h : Watson1963.Rep (ofMatrixZ g) (ofMatrixZ S.gram)) : ∃ H : Matrix (Fin n) (Fin v) ℤ, Hᵀ * g * H = S.gram := by
+theorem matrix_of_represents {n v : ℕ} {g : Matrix (Fin n) (Fin n) ℤ} (hgs : gᵀ = g)
+    (S : GramLattice (Fin v))
+    (h : Watson1963.Rep (ofMatrixZ g) (ofMatrixZ S.gram)) : ∃ H : Matrix (Fin n) (Fin v) ℤ,
+    Hᵀ * g * H = S.gram := by
   obtain ⟨H, hH⟩ := h
   refine ⟨H, eq_of_quad_eq ?_ S.gram_isSymm.eq fun y => ?_⟩
-  · rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose, hgs, Matrix.mul_assoc]
+  · rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose, hgs,
+      Matrix.mul_assoc]
   · have := hH y
     rw [eval_ofMatrixZ, eval_ofMatrixZ, quad_mulVec] at this
     exact this
@@ -106,11 +111,11 @@ theorem posDef_ofMatrixZ (S : GramLattice (Fin v)) : IntQF.PosDef (ofMatrixZ S.g
 
 omit [DecidableEq ι] in
 /-- **Local representations transfer** along a relabelling `g = K.gram ∘ (e × e)`. -/
-theorem repOver_of_locallyRepresents (K : GramLattice ι) {m : ℕ} (e : Fin m ≃ ι)
+theorem representsOver_of_locallyRepresents (K : GramLattice ι) {m : ℕ} (e : Fin m ≃ ι)
     (g : Matrix (Fin m) (Fin m) ℤ) (hg : g = K.gram.submatrix e e) (S : GramLattice (Fin v))
     (p : ℕ) [Fact p.Prime] (h : LocallyRepresents K.gram S.gram p) :
     Watson1963.RepOver ℤ_[p] (ofMatrixZ g) (ofMatrixZ S.gram) := by
-  obtain ⟨H, hH⟩ := exists_padic_rep p K.gram S.gram h
+  obtain ⟨H, hH⟩ := exists_padic_represents p K.gram S.gram h
   refine ⟨H.submatrix e id, fun y => ?_⟩
   have hc : (H.submatrix e id)ᵀ * g.map (Int.cast : ℤ → ℤ_[p]) * H.submatrix e id =
       S.gram.map (Int.cast : ℤ → ℤ_[p]) := by
@@ -121,11 +126,11 @@ theorem repOver_of_locallyRepresents (K : GramLattice ι) {m : ℕ} (e : Fin m �
 
 omit [DecidableEq ι] in
 /-- **Global representations transfer back** along the relabelling. -/
-theorem represents_of_rep (K : GramLattice ι) {m : ℕ} (e : Fin m ≃ ι)
+theorem represents_of_represents (K : GramLattice ι) {m : ℕ} (e : Fin m ≃ ι)
     (g : Matrix (Fin m) (Fin m) ℤ) (hg : g = K.gram.submatrix e e) (S : GramLattice (Fin v))
     (h : Watson1963.Rep (ofMatrixZ g) (ofMatrixZ S.gram)) : K.Represents S := by
   have hgs : gᵀ = g := by rw [hg, Matrix.transpose_submatrix, K.gram_isSymm.eq]
-  obtain ⟨H, hq⟩ := matrix_of_rep hgs S h
+  obtain ⟨H, hq⟩ := matrix_of_represents hgs S h
   refine ⟨H.submatrix e.symm id, ?_⟩
   have hK : K.gram = g.submatrix e.symm e.symm := by
     rw [hg]; ext i j; simp
@@ -140,13 +145,15 @@ end GramLattice
 def relabelK3Fun : Fin 5 → Fin 3 ⊕ Fin 2 := ![.inr 0, .inr 1, .inl 0, .inl 1, .inl 2]
 
 /-- `Fin 5 ≃ (Fin 2 ⊕ Fin 2) ⊕ Fin 1`: the `A₂` and `⟨3⟩` coordinates of `g9` first. -/
-def relabelK9Fun : Fin 5 → (Fin 2 ⊕ Fin 2) ⊕ Fin 1 := ![.inl (.inr 0), .inl (.inr 1), .inr 0, .inl (.inl 0), .inl (.inl 1)]
+def relabelK9Fun : Fin 5 → (Fin 2 ⊕ Fin 2) ⊕ Fin 1 :=
+  ![.inl (.inr 0), .inl (.inr 1), .inr 0, .inl (.inl 0), .inl (.inl 1)]
 
 /-- The relabelling of `K₃`. -/
 noncomputable def relabelK3 : Fin 5 ≃ Fin 3 ⊕ Fin 2 := Equiv.ofBijective relabelK3Fun (by decide)
 
 /-- The relabelling of `K₉`. -/
-noncomputable def relabelK9 : Fin 5 ≃ (Fin 2 ⊕ Fin 2) ⊕ Fin 1 := Equiv.ofBijective relabelK9Fun (by decide)
+noncomputable def relabelK9 : Fin 5 ≃ (Fin 2 ⊕ Fin 2) ⊕ Fin 1 :=
+  Equiv.ofBijective relabelK9Fun (by decide)
 
 theorem g3_eq_K3 : Genera.g3 = K3.gram.submatrix relabelK3 relabelK3 := by
   rw [Genera.g3_eq]; decide

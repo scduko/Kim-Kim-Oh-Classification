@@ -6,7 +6,7 @@ import KimKimOh.Terminal.Blocks9
 
 /-! # Certificates and checks of the last-column test for K9, batches 0–2 (generated)
 
-Each certificate is a `TermCert`: the bound `U = U(B)`, the options packed by `decOpt`, and the
+Each certificate is a `TermCertificate`: the bound `U = U(B)`, the options packed by `decOption`, and the
 witnesses packed by `decW` (64 bits each). The comment above each line names its block.
 -/
 
@@ -17,7 +17,7 @@ open Tables
 set_option maxRecDepth 100000
 
 /-- The certificates of batch 0, one for each block in order. -/
-noncomputable def batchData9_0 : List TermCert := [
+noncomputable def batchData9_0 : List TermCertificate := [
   -- (2, 0, 2): U = 9, 1 options, 0 witnesses
   ⟨9, [512], 0x0⟩,
   -- (2, 1, 2): U = 324, 2 options, 110 witnesses
@@ -71,7 +71,7 @@ theorem termBatch9_0 :
   decide +kernel
 
 /-- The certificates of batch 1, one for each block in order. -/
-noncomputable def batchData9_1 : List TermCert := [
+noncomputable def batchData9_1 : List TermCertificate := [
   -- (2, 1, 12): U = 828, 2 options, 27 witnesses
   ⟨828, [3436022202880, 687209579024], 0x1f004a000000000000009200000000000000920000000000000cc90000000000000092000000000000009200000000000000920000000000003e89000000000000004a0000000000000092000000000000009200000000000000920000000000000cd1000000000000009200000000000000890000000000005011000000000000009200000000000000920000000000001c5100000000000000920000000000000092000000000028008a00000000000000920000000000000092000000000000009200000001058000910000000000000092⟩,
   -- (2, 1, 14): U = 324, 1 options, 0 witnesses
@@ -203,7 +203,7 @@ theorem termBatch9_1 :
   decide +kernel
 
 /-- The certificates of batch 2, one for each block in order. -/
-noncomputable def batchData9_2 : List TermCert := [
+noncomputable def batchData9_2 : List TermCertificate := [
   -- (3, 1, 8): U = 340, 2 options, 9 witnesses
   ⟨340, [549766432017, 687209579025], 0x4a4a00000000000000920000000000000092000000000000009200000000000000920000000000004a4a000000000000009900000000000000920000000000000092⟩,
   -- (3, 1, 9): U = 234, 2 options, 2 witnesses

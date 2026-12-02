@@ -4,11 +4,11 @@ import KimKimOh.Overlattice
 /-!
 # The terminal enumeration and its witnesses (`sec:finite`, `app:bounded`)
 
-* `locOK_sound`: a local check at `p = 2, 3` gives `C` over `ℤ_p`, directly or through an
+* `localOK_sound`: a local check at `p = 2, 3` gives `C` over `ℤ_p`, directly or through an
   index-`p` overlattice (`enlarge_eq`), since `Xᵀ K X ≡ C'` gives `(XM)ᵀ K (XM) ≡ Mᵀ C' M`.
 * `okAt_of_sq`: at a prime `p ≥ 5` dividing every 2×2 minor of `C`, a square-class certificate
   gives a diagonal entry in the square class of `j`.
-* `rep_of_witOK`: a witness gives `L ⊇ S` (`represents_of_corr`).
+* `represents_of_witnessOK`: a witness gives `L ⊇ S` (`represents_of_correction`).
 * `mem_liftsOf`: a reduced maximal ternary with normalized signs, leading block `(a, b, c)`, a
   pending class and `D ≤ U` is enumerated.
 * `termOK_sound`: **the terminal check of a block** gives `L ⊇ S` for every reduced maximal `S`
@@ -21,7 +21,8 @@ open GramLattice Tables Matrix
 
 /-! ### Local representations through overlattices -/
 
-theorem locRep_conj {κ : Type*} [Fintype κ] {K : Matrix κ κ ℤ} {G : Matrix (Fin 3) (Fin 3) ℤ}
+theorem locallyRepresents_conj {κ : Type*} [Fintype κ] {K : Matrix κ κ ℤ}
+    {G : Matrix (Fin 3) (Fin 3) ℤ}
     (M : Matrix (Fin 3) (Fin 3) ℤ) {p : ℕ} (h : LocallyRepresents K G p) :
     LocallyRepresents K (Mᵀ * G * M) p := by
   intro k
@@ -37,16 +38,16 @@ theorem locRep_conj {κ : Type*} [Fintype κ] {K : Matrix κ κ ℤ} {G : Matrix
   rw [Matrix.sub_apply]
   exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (hX m l) _) _
 
-theorem enlT_toMatrix (C : Tern) (p : ℤ) (k : ℕ) (hk : k < 3) (x₀ x₁ x₂ : ℤ) :
-    (enlT C p k x₀ x₁ x₂).toMatrix = enlargeGram C.toMatrix p ⟨k, hk⟩ ![x₀, x₁, x₂] := by
+theorem enlargeT_toMatrix (C : Form3) (p : ℤ) (k : ℕ) (hk : k < 3) (x₀ x₁ x₂ : ℤ) :
+    (enlargeT C p k x₀ x₁ x₂).toMatrix = enlargeGram C.toMatrix p ⟨k, hk⟩ ![x₀, x₁, x₂] := by
   interval_cases k <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [enlT, enlargeGram, Tern.toMatrix, mulVec, dotProduct, Fin.sum_univ_three, sq]
+    simp [enlargeT, enlargeGram, Form3.toMatrix, mulVec, dotProduct, Fin.sum_univ_three, sq]
 
 /-- **The local check at `p`**, directly or through an overlattice. -/
-theorem locOK_sound {κ : Type*} [Fintype κ] {K : Matrix κ κ ℤ} {acc : Tern → Bool} {p : ℕ}
-    (hp : 0 < p) (hacc : ∀ g : Tern, acc g = true → LocallyRepresents K g.toMatrix p) {C : Tern}
-    {e : ℕ} (h : locOK acc p C e = true) : LocallyRepresents K C.toMatrix p := by
-  unfold locOK at h
+theorem localOK_sound {κ : Type*} [Fintype κ] {K : Matrix κ κ ℤ} {acc : Form3 → Bool} {p : ℕ}
+    (hp : 0 < p) (hacc : ∀ g : Form3, acc g = true → LocallyRepresents K g.toMatrix p) {C : Form3}
+    {e : ℕ} (h : localOK acc p C e = true) : LocallyRepresents K C.toMatrix p := by
+  unfold localOK at h
   cases he : Nat.beq e 0 with
   | true => rw [he, Bool.cond_true] at h; exact hacc C h
   | false =>
@@ -60,31 +61,31 @@ theorem locOK_sound {κ : Type*} [Fintype κ] {K : Matrix κ κ ℤ} {acc : Tern
     have hxk : x ⟨(e - 1) % 3, hk⟩ = 1 := by
       have h3 : (e - 1) % 3 = 0 ∨ (e - 1) % 3 = 1 ∨ (e - 1) % 3 = 2 := by omega
       rcases h3 with h3 | h3 | h3 <;> simp only [hx, h3] at hpiv' ⊢ <;> simp [hpiv']
-    unfold enlDiv at hdiv
+    unfold enlargeDiv at hdiv
     simp only [Bool.and_eq_true, beq_iff_eq] at hdiv
     obtain ⟨⟨⟨h0, h1⟩, h2⟩, hQ⟩ := hdiv
     have hGx : ∀ i, (p : ℤ) ∣ (C.toMatrix *ᵥ x) i := by
       intro i
       fin_cases i
-      · exact Int.dvd_of_emod_eq_zero (by simpa [hx, Tern.toMatrix, mulVec, dotProduct,
+      · exact Int.dvd_of_emod_eq_zero (by simpa [hx, Form3.toMatrix, mulVec, dotProduct,
           Fin.sum_univ_three] using h0)
-      · exact Int.dvd_of_emod_eq_zero (by simpa [hx, Tern.toMatrix, mulVec, dotProduct,
+      · exact Int.dvd_of_emod_eq_zero (by simpa [hx, Form3.toMatrix, mulVec, dotProduct,
           Fin.sum_univ_three] using h1)
-      · exact Int.dvd_of_emod_eq_zero (by simpa [hx, Tern.toMatrix, mulVec, dotProduct,
+      · exact Int.dvd_of_emod_eq_zero (by simpa [hx, Form3.toMatrix, mulVec, dotProduct,
           Fin.sum_univ_three] using h2)
     have hQ' : (p : ℤ) ^ 2 ∣ x ⬝ᵥ C.toMatrix *ᵥ x := by
       refine Int.dvd_of_emod_eq_zero ?_
       rw [sq]
       convert hQ using 2
-      simp [hx, Tern.toMatrix, mulVec, dotProduct, Fin.sum_univ_three]
+      simp [hx, Form3.toMatrix, mulVec, dotProduct, Fin.sum_univ_three]
     have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne'
     have hsym : ∀ i j, C.toMatrix i j = C.toMatrix j i := by
       intro i j; fin_cases i <;> fin_cases j <;> rfl
     have heq := enlarge_eq C.toMatrix hsym hp0 ⟨(e - 1) % 3, hk⟩ x hxk hGx hQ'
     have hloc := hacc _ hacc'
-    rw [enlT_toMatrix C p _ hk] at hloc
+    rw [enlargeT_toMatrix C p _ hk] at hloc
     rw [← heq]
-    exact locRep_conj _ hloc
+    exact locallyRepresents_conj _ hloc
 
 /-! ### The primes from 5 -/
 
@@ -95,8 +96,9 @@ theorem dvd_minorsGcd_aux {p : ℕ} : ∀ (l : List ℤ), (∀ m ∈ l, (p : ℤ
       (dvd_minorsGcd_aux l fun m hm => h m (List.mem_cons_of_mem _ hm))
 
 /-- **The test at a prime `p ≥ 5`** from the square-class certificates. -/
-theorem okAt_of_sq {j : ℕ} {C : Tern} {sq : List SquareCert}
-    (hstrip : stripL SquareCert.q sq (minorsGcd C) = 1) (hsq : allR sq (sqOK j C) = true) {p : ℕ}
+theorem okAt_of_sq {j : ℕ} {C : Form3} {sq : List SquareCertificate}
+    (hstrip : stripL SquareCertificate.q sq (minorsGcd C) = 1)
+    (hsq : allR sq (sqOK j C) = true) {p : ℕ}
     (hp : p.Prime) (h5 : 5 ≤ p) : C.OkAt j p := by
   by_cases hdiv : p ∣ minorsGcd C
   · right
@@ -106,7 +108,7 @@ theorem okAt_of_sq {j : ℕ} {C : Tern} {sq : List SquareCert}
     simp only [Bool.and_eq_true, beq_iff_eq] at hok
     obtain ⟨hgcd, hmod⟩ := hok
     have hgcd' := Nat.eq_of_beq_eq_true hgcd
-    have hq' : (q.q : ℤ) ∣ diagT C q.i - ((j * q.w * q.w : ℕ) : ℤ) :=
+    have hq' : (q.q : ℤ) ∣ diagonalT C q.i - ((j * q.w * q.w : ℕ) : ℤ) :=
       Int.dvd_of_emod_eq_zero hmod
     have hp' := (Int.natCast_dvd_natCast.mpr hpq).trans hq'
     refine ⟨q.w, fun hw => ?_, ?_⟩
@@ -115,7 +117,7 @@ theorem okAt_of_sq {j : ℕ} {C : Tern} {sq : List SquareCert}
       exact hp.one_lt.ne' (Nat.dvd_one.mp this)
     · have e : ((j * q.w * q.w : ℕ) : ℤ) = (j : ℤ) * (q.w : ℤ) ^ 2 := by push_cast; ring
       rw [e] at hp'
-      unfold diagT at hp'
+      unfold diagonalT at hp'
       by_cases h0 : q.i = 0
       · rw [show Nat.beq q.i 0 = true from Nat.beq_eq_true_eq _ _ ▸ h0, Bool.cond_true] at hp'
         exact Or.inl hp'
@@ -132,20 +134,23 @@ theorem okAt_of_sq {j : ℕ} {C : Tern} {sq : List SquareCert}
 /-! ### A witness -/
 
 /-- **A witness gives `L ⊇ S`.** -/
-theorem rep_of_witOK (H : HostSpec)
+theorem represents_of_witnessOK (H : HostSpec)
     (hK : H.LocalGlobal) {ι : Type*} [Fintype ι] (L : GramLattice ι)
     (hL : H.Target L)
-    (S : GramLattice (Fin 3)) {a b c d : ℕ} {e : ℤ} {f : ℕ} (hS : ternOf S = tern6 a b c d e f)
-    {w : Wit} (h : witOK H.j H.s H.acc2 H.acc3 a b c (d, e, f) w = true) : L.Represents S := by
-  unfold witOK at h
+    (S : GramLattice (Fin 3)) {a b c d : ℕ} {e : ℤ} {f : ℕ}
+        (hS : Form3.ofLattice S = rank36 a b c d e f)
+    {w : Witness} (h : witnessOK H.j H.s H.acc2 H.acc3 a b c (d, e, f) w = true) :
+        L.Represents S := by
+  unfold witnessOK at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨hCa, hCδ⟩, hCD⟩, h2⟩, h3⟩, hstrip⟩, hsq⟩ := h
-  simp only [witC] at hCa hCδ hCD h2 h3 hstrip hsq
+  simp only [witnessC] at hCa hCδ hCD h2 h3 hstrip hsq
   rw [← hS] at hCa hCδ hCD h2 h3 hstrip hsq
-  refine hL.trans (represents_of_corr H.K hK H.s_pos S w.l₀ w.l₁ w.l₂ hCa hCδ hCD fun p hp => ?_)
+  refine hL.trans (represents_of_correction H.K hK H.s_pos S w.l₀ w.l₁ w.l₂ hCa hCδ hCD
+      fun p hp => ?_)
   rcases prime_cases hp with rfl | rfl | h5
-  · exact locOK_sound (by norm_num) H.acc2_sound h2
-  · exact locOK_sound (by norm_num) H.acc3_sound h3
+  · exact localOK_sound (by norm_num) H.acc2_sound h2
+  · exact localOK_sound (by norm_num) H.acc3_sound h3
   · exact H.okAt_sound p hp h5 _ (okAt_of_sq (Nat.eq_of_beq_eq_true hstrip) hsq hp h5)
 
 /-! ### The enumeration -/
@@ -164,25 +169,25 @@ theorem cdivZ_le {n e : ℤ} {m : ℕ} (hm : 0 < m) : cdivZ n m ≤ e ↔ n ≤ 
 
 /-- **Membership in the enumeration.** -/
 theorem mem_liftsOf {a b c U pend maxm d : ℕ} {e : ℤ} {f : ℕ} (hd : 2 * d ≤ a)
-    (he₁ : eLo a b c d ≤ e) (he₂ : e ≤ eHi a b c d) (hf₁ : fLo a b c d e ≤ f)
-    (hf₂ : f ≤ fHi a b c d U e) (hpt : ptOK a b c d e f pend maxm = true) :
+    (he₁ : eLow a b c d ≤ e) (he₂ : e ≤ eHigh a b c d) (hf₁ : fLow a b c d e ≤ f)
+    (hf₂ : f ≤ fHigh a b c d U e) (hpt : pointOK a b c d e f pend maxm = true) :
     (d, e, f) ∈ liftsOf a b c U pend maxm := by
   unfold liftsOf
   rw [mem_natFlat]
   refine ⟨d, by omega, ?_⟩
   rw [mem_natFlat]
-  refine ⟨(e - eLo a b c d).toNat, by omega, ?_⟩
-  have hei : eLo a b c d + ((e - eLo a b c d).toNat : ℤ) = e := by omega
+  refine ⟨(e - eLow a b c d).toNat, by omega, ?_⟩
+  have hei : eLow a b c d + ((e - eLow a b c d).toNat : ℤ) = e := by omega
   rw [hei, mem_natFlat]
-  refine ⟨f - fLo a b c d e, by omega, ?_⟩
-  rw [show fLo a b c d e + (f - fLo a b c d e) = f by omega, hpt, Bool.cond_true]
+  refine ⟨f - fLow a b c d e, by omega, ?_⟩
+  rw [show fLow a b c d e + (f - fLow a b c d e) = f by omega, hpt, Bool.cond_true]
   exact List.mem_singleton_self _
 
 /-! ### A block -/
 
 /-- The normalization of the signs of `d` and `e` used by the enumeration: `d ≥ 0`, `e ≥ 0` if
 `d = 0`, and `a e ≥ b d` if `b = 0` or `2 b = a`. -/
-structure Tern.Normal (g : Tern) : Prop where
+structure Form3.Normal (g : Form3) : Prop where
   d_nonneg : 0 ≤ g.d
   e_nonneg : g.d = 0 → 0 ≤ g.e
   e_ge : g.b = 0 ∨ 2 * g.b = g.a → g.b * g.d ≤ g.a * g.e
@@ -196,10 +201,10 @@ theorem rDE_eq (a b c d : ℕ) (e : ℤ) (ha : 0 < a) (hδ : b * b < a * c) :
   rw [Int.toNat_of_nonneg hnn]
   push_cast; ring
 
-theorem eLo_le {a b c d : ℕ} {e : ℤ} (ha0 : 0 < a)
+theorem eLow_le {a b c d : ℕ} {e : ℤ} (ha0 : 0 < a)
     (hlo : -((a * c - b * b : ℕ) : ℤ) ≤ 2 * ((a : ℤ) * e - b * d))
     (hd0 : d = 0 → 0 ≤ e) (hbd : (b = 0 ∨ 2 * b = a) → (b : ℤ) * d ≤ a * e) :
-    eLo a b c d ≤ e := by
+    eLow a b c d ≤ e := by
   have h2a : 0 < 2 * a := by omega
   have hL0 : eSize a b c d ≤ e := by
     unfold eSize; rw [cdivZ_le h2a]; push_cast; linarith
@@ -208,7 +213,7 @@ theorem eLo_le {a b c d : ℕ} {e : ℤ} (ha0 : 0 < a)
     cases hd : Nat.beq d 0
     · exact hL0
     · exact max_le hL0 (hd0 (Nat.eq_of_beq_eq_true hd))
-  unfold eLo
+  unfold eLow
   cases hcnd : (Nat.beq b 0 || Nat.beq (2 * b) a)
   · exact hL1
   · refine max_le hL1 ?_
@@ -221,16 +226,16 @@ theorem eLo_le {a b c d : ℕ} {e : ℤ} (ha0 : 0 < a)
     have := hbd this
     push_cast; linarith
 
-theorem le_eHi {a b c d : ℕ} {e : ℤ} (ha0 : 0 < a)
-    (hhi : 2 * ((a : ℤ) * e - b * d) ≤ ((a * c - b * b : ℕ) : ℤ)) : e ≤ eHi a b c d := by
-  unfold eHi
+theorem le_eHigh {a b c d : ℕ} {e : ℤ} (ha0 : 0 < a)
+    (hhi : 2 * ((a : ℤ) * e - b * d) ≤ ((a * c - b * b : ℕ) : ℤ)) : e ≤ eHigh a b c d := by
+  unfold eHigh
   rw [Int.le_ediv_iff_mul_le (by exact_mod_cast (show 0 < 2 * a by omega))]
   push_cast; linarith
 
-theorem fLo_le {a b c d f : ℕ} {e : ℤ} (ha0 : 0 < a) (hδ : 0 < a * c - b * b) (haf : a ≤ f)
+theorem fLow_le {a b c d f : ℕ} {e : ℤ} (ha0 : 0 < a) (hδ : 0 < a * c - b * b) (haf : a ≤ f)
     (hproj : a * c - b * b + d * d ≤ a * f)
-    (hlow : dZero a b c + rDE a b c d e ≤ (a * c - b * b) * f) : fLo a b c d e ≤ f := by
-  unfold fLo
+    (hlow : dZero a b c + rDE a b c d e ≤ (a * c - b * b) * f) : fLow a b c d e ≤ f := by
+  unfold fLow
   refine max_le haf (max_le ?_ ?_)
   · refine Nat.lt_succ_iff.mp ((Nat.div_lt_iff_lt_mul ha0).mpr ?_)
     rw [show (f + 1) * a = a * f + a by ring]
@@ -239,14 +244,14 @@ theorem fLo_le {a b c d f : ℕ} {e : ℤ} (ha0 : 0 < a) (hδ : 0 < a * c - b * 
     rw [show (f + 1) * (a * c - b * b) = (a * c - b * b) * f + (a * c - b * b) by ring]
     omega
 
-theorem le_fHi {a b c d f U : ℕ} {e : ℤ} (hδ : 0 < a * c - b * b)
-    (hup : (a * c - b * b) * f ≤ U + rDE a b c d e) : f ≤ fHi a b c d U e := by
-  unfold fHi
+theorem le_fHigh {a b c d f U : ℕ} {e : ℤ} (hδ : 0 < a * c - b * b)
+    (hup : (a * c - b * b) * f ≤ U + rDE a b c d e) : f ≤ fHigh a b c d U e := by
+  unfold fHigh
   rw [Nat.le_div_iff_mul_le hδ, mul_comm]
   exact hup
 
 /-- A maximal ternary is primitive. -/
-theorem gcd_eq_one_of_max {g : Tern} (hmax : IsMaximal g.toMatrix) {a b c d f : ℕ}
+theorem gcd_eq_one_of_max {g : Form3} (hmax : IsMaximal g.toMatrix) {a b c d f : ℕ}
     (ha : g.a = a) (hb : g.b = b) (hc : g.c = c) (hd : g.d = d) (hf : g.f = f) :
     Nat.gcd a (Nat.gcd b (Nat.gcd c (Nat.gcd d (Nat.gcd g.e.natAbs f)))) = 1 := by
   by_contra hne
@@ -254,7 +259,7 @@ theorem gcd_eq_one_of_max {g : Tern} (hmax : IsMaximal g.toMatrix) {a b c d f : 
   have hsym : ∀ i j, g.toMatrix i j = g.toMatrix j i := by
     intro i j; fin_cases i <;> fin_cases j <;> rfl
   have hnz := nonzeroMod_of_isMaximal hmax hsym hp
-  rw [Tern.ofMatrix_toMatrix] at hnz
+  rw [Form3.ofMatrix_toMatrix] at hnz
   apply hnz
   simp only [Nat.dvd_gcd_iff] at hpd
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hpd
@@ -270,18 +275,19 @@ theorem termOK_sound (H : HostSpec)
     (hL : H.Target L)
     {r2 mx mw : ℕ} (hr2 : r2OK r2 = true)
     (hmx : ∀ blk < 729, mxRowOK (tget mx 729 blk) (tget mw 3645 blk) blk = true)
-    (S : GramLattice (Fin 3)) (hmax : IsMaximal S.gram) (hred : (ternOf S).IsReduced)
-    (hnorm : (ternOf S).Normal) {a b c : ℕ} (ha : (ternOf S).a = a) (hb : (ternOf S).b = b)
-    (hc : (ternOf S).c = c) {cert : TermCert}
+    (S : GramLattice (Fin 3)) (hmax : IsMaximal S.gram) (hred : (Form3.ofLattice S).IsReduced)
+    (hnorm : (Form3.ofLattice S).Normal) {a b c : ℕ} (ha : (Form3.ofLattice S).a = a)
+        (hb : (Form3.ofLattice S).b = b)
+    (hc : (Form3.ofLattice S).c = c) {cert : TermCertificate}
     (h : termOK H.j H.s H.acc2 H.acc3 r2 mx a b c cert = true) : L.Represents S := by
-  set g := ternOf S with hg
-  have hmax' : IsMaximal g.toMatrix := by rw [hg, ternOf_toMatrix]; exact hmax
+  set g := Form3.ofLattice S with hg
+  have hmax' : IsMaximal g.toMatrix := by rw [hg, Form3.ofLattice_toMatrix]; exact hmax
   set maxm := maxmOf mx a b c with hmaxm
-  have hm : maxm.testBit (loc3 (r9 g.d) (r9 g.e) (r9 g.f)) = true := by
+  have hm : maxm.testBit (local3 (r9 g.d) (r9 g.e) (r9 g.f)) = true := by
     rw [hmaxm, maxmOf, ← chunk3_eq ha hb hc]; exact mx_spec hmx g hmax'
-  set opts := decOpts cert.opts with hopts_def
+  set opts := decOptions cert.opts with hopts_def
   set dom := domainB r2 maxm a b c with hdom_def
-  have hdom : dom.testBit (classIdx g) = true := classIdx_mem_domain hr2 g hmax' ha hb hc hm
+  have hdom : dom.testBit (classIndex g) = true := classIndex_mem_domain hr2 g hmax' ha hb hc hm
   set pend := pendB H.acc2 H.acc3 H.s a b c dom maxm opts with hpend_def
   unfold termOK termCore at h
   rw [← hmaxm, ← hdom_def, ← hopts_def, ← hpend_def] at h
@@ -307,28 +313,28 @@ theorem termOK_sound (H : HostSpec)
         Nat.div_lt_iff_lt_mul h4a, show (D + 1) * (4 * a) = 4 * (a * D) + 4 * a by ring]
       omega
     exact_mod_cast Nat.lt_succ_iff.mp this
-  by_cases hcov0 : (coverAll H.acc2 H.acc3 H.s a b c maxm (dZero a b c) opts).testBit (classIdx g)
+  by_cases hcov0 : (coverAll H.acc2 H.acc3 H.s a b c maxm (dZero a b c) opts).testBit (classIndex g)
       = true
   · obtain ⟨o, ho, hco⟩ := coverAll_testBit hcov0
-    exact rep_of_optCover H hK L hL S hmax ha hb hc hm o (hoptOK o ho) hD0 hco
-  have hcov0' : (coverAll H.acc2 H.acc3 H.s a b c maxm (dZero a b c) opts).testBit (classIdx g)
+    exact represents_of_optionCover H hK L hL S hmax ha hb hc hm o (hoptOK o ho) hD0 hco
+  have hcov0' : (coverAll H.acc2 H.acc3 H.s a b c maxm (dZero a b c) opts).testBit (classIndex g)
       = false := by simpa using hcov0
-  have hpend : pend.testBit (classIdx g) = true := by
+  have hpend : pend.testBit (classIndex g) = true := by
     rw [hpend_def, pendB, Nat.testBit_xor, Nat.testBit_and, hdom, hcov0']; rfl
   have hpend0 : Nat.beq pend 0 = false :=
     beq_false_of_ne fun h0 => by rw [h0, Nat.zero_testBit] at hpend; exact Bool.false_ne_true hpend
   rw [hpend0, Bool.cond_false, Bool.and_eq_true] at hrest
   obtain ⟨hcapN, hwits⟩ := hrest
-  have hcovU : (coverAll H.acc2 H.acc3 H.s a b c maxm (cert.U + 1) opts).testBit (classIdx g)
+  have hcovU : (coverAll H.acc2 H.acc3 H.s a b c maxm (cert.U + 1) opts).testBit (classIndex g)
       = true := by
-    have := congrArg (fun n => n.testBit (classIdx g)) (Nat.eq_of_beq_eq_true hcapN)
+    have := congrArg (fun n => n.testBit (classIndex g)) (Nat.eq_of_beq_eq_true hcapN)
     simp only [Nat.testBit_and, Nat.testBit_xor, hpend, Nat.zero_testBit] at this
-    cases hcu : (coverAll H.acc2 H.acc3 H.s a b c maxm (cert.U + 1) opts).testBit (classIdx g)
+    cases hcu : (coverAll H.acc2 H.acc3 H.s a b c maxm (cert.U + 1) opts).testBit (classIndex g)
     · rw [hcu] at this; exact absurd this (by decide)
     · rfl
   by_cases hDU : ((cert.U + 1 : ℕ) : ℤ) ≤ g.det
   · obtain ⟨o, ho, hco⟩ := coverAll_testBit hcovU
-    exact rep_of_optCover H hK L hL S hmax ha hb hc hm o (hoptOK o ho) hDU hco
+    exact represents_of_optionCover H hK L hL S hmax ha hb hc hm o (hoptOK o ho) hDU hco
   push Not at hDU
   -- **the enumerated lift**
   have hd0 := hnorm.d_nonneg
@@ -337,11 +343,11 @@ theorem termOK_sound (H : HostSpec)
   set fN := g.f.toNat with hfN
   have hdZ : (dN : ℤ) = g.d := Int.toNat_of_nonneg hd0
   have hfZ : (fN : ℤ) = g.f := Int.toNat_of_nonneg hf0.le
-  have hS : g = tern6 a b c dN g.e fN := by
-    ext <;> simp [tern6, ha, hb, hc, hdZ, hfZ]
+  have hS : g = rank36 a b c dN g.e fN := by
+    ext <;> simp [rank36, ha, hb, hc, hdZ, hfZ]
   have hR := rDE_eq a b c dN g.e ha0 hbc
   have hdet : g.det = ((a * c - b * b : ℕ) : ℤ) * fN - rDE a b c dN g.e := by
-    rw [hR, ← hdelta, hdZ, hfZ]; unfold Tern.det; rw [ha, hb, hc]; ring
+    rw [hR, ← hdelta, hdZ, hfZ]; unfold Form3.det; rw [ha, hb, hc]; ring
   have hδpos : 0 < a * c - b * b := by omega
   have hmu := hred.two_mu_le
   have hdle := hred.two_d_le
@@ -363,8 +369,8 @@ theorem termOK_sound (H : HostSpec)
       · right; rw [hb, ha, ← h']; push_cast; ring
     have := hnorm.e_ge hbd
     rwa [ha, hb, ← hdZ] at this
-  have heLo := eLo_le ha0 hlo hd0' hbd'
-  have heHi := le_eHi (c := c) ha0 hhi
+  have heLo := eLow_le ha0 hlo hd0' hbd'
+  have heHi := le_eHigh (c := c) ha0 hhi
   -- the range of `f`
   have hR' : (rDE a b c dN g.e : ℤ) = g.f * δ - g.det := by
     rw [hdet, ← hfZ]; ring
@@ -382,23 +388,23 @@ theorem termOK_sound (H : HostSpec)
     have : ((δ * fN : ℕ) : ℤ) ≤ ((cert.U + rDE a b c dN g.e : ℕ) : ℤ) := by
       push_cast; rw [hR', hfZ]; push_cast at hDU; linarith
     exact_mod_cast this
-  have hfLo := fLo_le ha0 hδpos haf hproj hlowD
-  have hfHi := le_fHi hδpos hupD
-  -- the point passes `ptOK`
-  have hpt : ptOK a b c dN g.e fN pend maxm = true := by
-    unfold ptOK
+  have hfLo := fLow_le ha0 hδpos haf hproj hlowD
+  have hfHi := le_fHigh hδpos hupD
+  -- the point passes `pointOK`
+  have hpt : pointOK a b c dN g.e fN pend maxm = true := by
+    unfold pointOK
     simp only [Bool.and_eq_true]
     refine ⟨⟨?_, ?_⟩, ?_⟩
-    · have : 128 * (9 * (dN % 3) + 3 * rp 3 g.e + fN % 3) +
-          loc2 (dN % 4) (r4 g.e) (fN % 8) = classIdx g := by
-        unfold classIdx
-        rw [← hdZ, ← hfZ, rp_natCast, rp_natCast, r4_natCast, r8_natCast]
+    · have : 128 * (9 * (dN % 3) + 3 * residue 3 g.e + fN % 3) +
+          local2 (dN % 4) (r4 g.e) (fN % 8) = classIndex g := by
+        unfold classIndex
+        rw [← hdZ, ← hfZ, residue_natCast, residue_natCast, r4_natCast, r8_natCast]
       rw [this]; exact hpend
     · rw [← r9_natCast, ← r9_natCast, hdZ, hfZ]; exact hm
     · rw [gcd_eq_one_of_max hmax' ha hb hc hdZ.symm hfZ.symm]; rfl
   have hmem := mem_liftsOf hd2 heLo heHi hfLo hfHi hpt
-  unfold idxAll at hwits
-  obtain ⟨k, hk⟩ := idxAll_spec _ 0 hwits _ hmem
-  exact rep_of_witOK H hK L hL S hS hk
+  unfold indexAll at hwits
+  obtain ⟨k, hk⟩ := indexAll_spec _ 0 hwits _ hmem
+  exact represents_of_witnessOK H hK L hL S hS hk
 
 end KimKimOh

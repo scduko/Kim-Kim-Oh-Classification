@@ -1,6 +1,6 @@
 import KimKimOh.Tables.Bits
 import KimKimOh.Local.Diagonal
-import KimKimOh.Ternary
+import KimKimOh.Form3
 import Mathlib.Data.ZMod.Basic
 
 /-!
@@ -59,18 +59,18 @@ def spanOK3 (w : ℕ) : Bool :=
 def r9 (z : ℤ) : ℕ := (z % 9).toNat
 
 /-- The chunk index `81 a + 9 b + c`. -/
-def blk3 (a b c : ℕ) : ℕ := 81 * a + 9 * b + c
+def block3 (a b c : ℕ) : ℕ := 81 * a + 9 * b + c
 
 /-- `e₃ ↦ ε e₃ + α e₁ + β e₂` on the last column `(d, e, f)` of a residue, with `ε ∈ {1, 8}`
 standing for `±1` modulo 9. -/
-def actD (a b d α β ε : ℕ) : ℕ := (ε * d + α * a + β * b) % 9
-def actE (b c e α β ε : ℕ) : ℕ := (ε * e + α * b + β * c) % 9
-def actF (a b c d e f α β ε : ℕ) : ℕ :=
+def actionD (a b d α β ε : ℕ) : ℕ := (ε * d + α * a + β * b) % 9
+def actionE (b c e α β ε : ℕ) : ℕ := (ε * e + α * b + β * c) % 9
+def actionF (a b c d e f α β ε : ℕ) : ℕ :=
   (ε * ε * f + α * α * a + β * β * c + 2 * α * β * b + 2 * ε * α * d + 2 * ε * β * e) % 9
 
 /-- The bit of the image of `(d, e, f)` under `(α, β, ε)`. -/
 def orbitBit (a b c d e f α β ε : ℕ) : ℕ :=
-  1 <<< loc3 (actD a b d α β ε) (actE b c e α β ε) (actF a b c d e f α β ε)
+  1 <<< local3 (actionD a b d α β ε) (actionE b c e α β ε) (actionF a b c d e f α β ε)
 
 /-- The bits of the orbit of `(d, e, f)` in the chunk `(a, b, c)`. -/
 def orbit3 (a b c d e f : ℕ) : ℕ :=
@@ -78,21 +78,21 @@ def orbit3 (a b c d e f : ℕ) : ℕ :=
     [1, 8].foldl (fun acc ε => acc ||| orbitBit a b c d e f α β ε) 0) 0) 0
 
 /-- The orbit bits of the residue of a witness. -/
-def witOrbit3 (J : ℕ → ℕ) (w : ℕ) : ℕ :=
+def witnessOrbit3 (J : ℕ → ℕ) (w : ℕ) : ℕ :=
   orbit3 (gramN J w 0 0 % 9) (gramN J w 0 1 % 9) (gramN J w 1 1 % 9) (gramN J w 0 2 % 9)
     (gramN J w 1 2 % 9) (gramN J w 2 2 % 9)
 
 /-- **The kernel check of one chunk.** -/
 def accChunkOK3 (J : ℕ → ℕ) (A : BT ℕ) (W : BT (List ℕ)) (blk : ℕ) : Bool :=
   let reps := W.get [] 10 blk
-  let cov := reps.foldl (fun acc w => acc ||| witOrbit3 J w) 0
+  let cov := reps.foldl (fun acc w => acc ||| witnessOrbit3 J w) 0
   reps.all (fun w => spanOK3 w &&
-      blk3 (gramN J w 0 0 % 9) (gramN J w 0 1 % 9) (gramN J w 1 1 % 9) == blk) &&
+      block3 (gramN J w 0 0 % 9) (gramN J w 0 1 % 9) (gramN J w 1 1 % 9) == blk) &&
     (A.get 0 10 blk &&& cov == A.get 0 10 blk)
 
 /-- The test of a ternary against a table at 3. -/
-def accepted3 (A : BT ℕ) (g : Tern) : Bool :=
-  (A.get 0 10 (blk3 (r9 g.a) (r9 g.b) (r9 g.c))).testBit (loc3 (r9 g.d) (r9 g.e) (r9 g.f))
+def accepted3 (A : BT ℕ) (g : Form3) : Bool :=
+  (A.get 0 10 (block3 (r9 g.a) (r9 g.b) (r9 g.c))).testBit (local3 (r9 g.d) (r9 g.e) (r9 g.f))
 
 /-! ### Bits of the checks -/
 
@@ -121,7 +121,7 @@ theorem eq_of_testBit_one_shiftLeft {n i : ℕ} (h : (1 <<< n).testBit i = true)
 /-- A bit of an orbit comes from some `(α, β, ε)`. -/
 theorem mem_orbit3 {a b c d e f l : ℕ} (h : (orbit3 a b c d e f).testBit l = true) :
     ∃ α < 9, ∃ β < 9, ∃ ε ∈ [1, 8],
-      loc3 (actD a b d α β ε) (actE b c e α β ε) (actF a b c d e f α β ε) = l := by
+      local3 (actionD a b d α β ε) (actionE b c e α β ε) (actionF a b c d e f α β ε) = l := by
   unfold orbit3 at h
   rcases testBit_foldl_or _ l _ 0 h with h0 | ⟨α, hα, h1⟩
   · simp at h0
@@ -174,14 +174,14 @@ theorem shearPinv_mul {α β ε : ℤ} (hε : ε * ε = 1) : shearPinv α β ε 
 
 open KimKimOh.Local KimKimOh.Local.OddPrime in
 /-- The change of basis `e₃ ↦ ε e₃ + α e₁ + β e₂` on a ternary over `ZMod 9`. -/
-theorem shear_ternMat (α β ε : ℤ) (a b c d e f : ZMod 9) :
-    ((shearP α β ε).map (Int.castRingHom (ZMod 9)))ᵀ * ternMat a b c d e f *
+theorem shear_rank3Matrix (α β ε : ℤ) (a b c d e f : ZMod 9) :
+    ((shearP α β ε).map (Int.castRingHom (ZMod 9)))ᵀ * rank3Matrix a b c d e f *
         (shearP α β ε).map (Int.castRingHom (ZMod 9)) =
-      ternMat a b c (ε * d + α * a + β * b) (ε * e + α * b + β * c)
+      rank3Matrix a b c (ε * d + α * a + β * b) (ε * e + α * b + β * c)
         (ε * ε * f + α * α * a + β * β * c + 2 * α * β * b + 2 * ε * α * d + 2 * ε * β * e) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [ternMat, shearP, Matrix.mul_apply, Fin.sum_univ_three] <;> ring
+    simp [rank3Matrix, shearP, Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 theorem cast_mod9 (n : ℕ) : ((n % 9 : ℕ) : ZMod 9) = (n : ZMod 9) := ZMod.natCast_mod n 9
 
@@ -207,10 +207,10 @@ theorem sound3 {κ : Type*} [Fintype κ] (K : Matrix κ κ ℤ) (J : ℕ → ℕ
       (∀ i j, (9 : ℤ) ∣ (C - Xᵀ * diagonal (fun r : Fin 5 => (J r : ℤ)) * X) i j) →
       LocallyRepresents K C 3)
     (A : BT ℕ) (W : BT (List ℕ)) (hA : ∀ blk < 729, accChunkOK3 J A W blk = true)
-    (g : Tern) (hg : accepted3 A g = true) : LocallyRepresents K g.toMatrix 3 := by
+    (g : Form3) (hg : accepted3 A g = true) : LocallyRepresents K g.toMatrix 3 := by
   have ha9 := r9_lt g.a; have hb9 := r9_lt g.b; have hc9 := r9_lt g.c
   have hd9 := r9_lt g.d; have he9 := r9_lt g.e; have hf9 := r9_lt g.f
-  have hblk : blk3 (r9 g.a) (r9 g.b) (r9 g.c) < 729 := by unfold blk3; omega
+  have hblk : block3 (r9 g.a) (r9 g.b) (r9 g.c) < 729 := by unfold block3; omega
   have hck := hA _ hblk
   unfold accChunkOK3 at hck
   simp only [Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at hck
@@ -233,20 +233,20 @@ theorem sound3 {κ : Type*} [Fintype κ] (K : Matrix κ κ ℤ) (J : ℕ → ℕ
   have hrb9 : rb < 9 := Nat.mod_lt _ (by norm_num)
   have hrc9 : rc < 9 := Nat.mod_lt _ (by norm_num)
   obtain ⟨ea, eb, ec⟩ : r9 g.a = ra ∧ r9 g.b = rb ∧ r9 g.c = rc := by
-    unfold blk3 at hwblk; omega
-  have hD9 : actD ra rb rd α β ε < 9 := Nat.mod_lt _ (by norm_num)
-  have hE9 : actE rb rc re α β ε < 9 := Nat.mod_lt _ (by norm_num)
-  have hF9 : actF ra rb rc rd re rf α β ε < 9 := Nat.mod_lt _ (by norm_num)
-  obtain ⟨ed, ee, ef⟩ : actD ra rb rd α β ε = r9 g.d ∧ actE rb rc re α β ε = r9 g.e ∧
-      actF ra rb rc rd re rf α β ε = r9 g.f := by
-    unfold loc3 at hl; omega
+    unfold block3 at hwblk; omega
+  have hD9 : actionD ra rb rd α β ε < 9 := Nat.mod_lt _ (by norm_num)
+  have hE9 : actionE rb rc re α β ε < 9 := Nat.mod_lt _ (by norm_num)
+  have hF9 : actionF ra rb rc rd re rf α β ε < 9 := Nat.mod_lt _ (by norm_num)
+  obtain ⟨ed, ee, ef⟩ : actionD ra rb rd α β ε = r9 g.d ∧ actionE rb rc re α β ε = r9 g.e ∧
+      actionF ra rb rc rd re rf α β ε = r9 g.f := by
+    unfold local3 at hl; omega
   -- the witness `X P`, `Y (P⁻¹)ᵀ`
   set ε' := epsOf ε
   have hε' : ε' * ε' = 1 := epsOf_sq ε
   set P := shearP α β ε'
   set Q := shearPinv α β ε'
   have hQP : Q * P = 1 := shearPinv_mul hε'
-  refine hloc (Xw w * P) (Yw w * Qᵀ) ?_ g.toMatrix (Tern.toMatrix_transpose g) ?_
+  refine hloc (Xw w * P) (Yw w * Qᵀ) ?_ g.toMatrix (Form3.toMatrix_transpose g) ?_
   · have e : (Xw w * P)ᵀ * (Yw w * Qᵀ) - 1 = Pᵀ * ((Xw w)ᵀ * Yw w - 1) * Qᵀ := by
       have hPQ : Pᵀ * Qᵀ = 1 := by rw [← transpose_mul, hQP, transpose_one]
       rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hPQ, transpose_mul]
@@ -257,20 +257,21 @@ theorem sound3 {κ : Type*} [Fintype κ] (K : Matrix κ κ ℤ) (J : ℕ → ℕ
   · set B := (Xw w * P)ᵀ * diagonal (fun r : Fin 5 => (J r : ℤ)) * (Xw w * P)
     have key : g.toMatrix.map (Int.castRingHom (ZMod 9)) = B.map (Int.castRingHom (ZMod 9)) := by
       -- the left side: the residue of `g`
-      rw [Tern.toMatrix_eq_ternMat, map_ternMat]
+      rw [Form3.toMatrix_eq_matrix3, map_rank3Matrix]
       simp only [eq_intCast]
       rw [← cast_r9 g.a, ← cast_r9 g.b, ← cast_r9 g.c, ← cast_r9 g.d, ← cast_r9 g.e,
         ← cast_r9 g.f, ea, eb, ec, ← ed, ← ee, ← ef]
       -- the right side: `Pᵀ (Xᵀ J X) P`
       have hgram : ((Xw w)ᵀ * diagonal (fun r : Fin 5 => (J r : ℤ)) * Xw w).map
-          (Int.castRingHom (ZMod 9)) = ternMat (ra : ZMod 9) rb rc rd re rf := by
+          (Int.castRingHom (ZMod 9)) = rank3Matrix (ra : ZMod 9) rb rc rd re rf := by
         ext i k
         rw [map_apply, gram_Xw]
-        fin_cases i <;> fin_cases k <;> simp [ternMat, hra, hrb, hrc, hrd, hre, hrf, gramN] <;> ring
+        fin_cases i <;> fin_cases k <;> simp
+            [rank3Matrix, hra, hrb, hrc, hrd, hre, hrf, gramN] <;> ring
       have hT : B = Pᵀ * ((Xw w)ᵀ * diagonal (fun r : Fin 5 => (J r : ℤ)) * Xw w) * P := by
         simp only [B]; rw [transpose_mul]; simp only [Matrix.mul_assoc]
-      rw [hT, Matrix.map_mul, Matrix.map_mul, transpose_map, hgram, shear_ternMat]
-      simp only [actD, actE, actF, cast_mod9]
+      rw [hT, Matrix.map_mul, Matrix.map_mul, transpose_map, hgram, shear_rank3Matrix]
+      simp only [actionD, actionE, actionF, cast_mod9]
       push_cast
       rw [cast_eps hε]
     have h := (dvd_sub_iff_map_eq (n := 9) (A := g.toMatrix) (B := B)).mpr key

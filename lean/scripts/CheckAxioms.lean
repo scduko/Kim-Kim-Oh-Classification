@@ -2,11 +2,13 @@ import KimKimOh.AxiomAudit
 import KimKimOh.MinTwoOfChecks
 import KimKimOh.Assembly
 import KimKimOh.Local.LargePrimes
-import KimKimOh.Quinary
+import KimKimOh.Lambda117
 import KimKimOh.Tables.Soundness
 import KimKimOh.Bridge.LocalGlobal
 import KimKimOh.Genus.Kko112
 import KimKimOh.Genus.Kko113
+import KimKimOh.RootLattices
+import KimKimOh.OfGram
 
 /-!
 # Axiom check without the kernel checks of §4
@@ -16,12 +18,12 @@ depends only on `propext`, `Classical.choice` and `Quot.sound`. The full check, 
 the kernel checks of §4, is `scripts/CheckAxiomsMain.lean`.
 -/
 
-#assert_standard_axioms KimKimOh.mainTheorem_of_minTwo
+#assert_standard_axioms KimKimOh.starredCases_of_minTwo
 #assert_standard_axioms KimKimOh.minTwo_of_checks
 #assert_standard_axioms KimKimOh.region_cover
 #assert_standard_axioms KimKimOh.blockOK_sound
 #assert_standard_axioms KimKimOh.enumOK_sound
-#assert_standard_axioms KimKimOh.rep_of_optCover
+#assert_standard_axioms KimKimOh.represents_of_optionCover
 #assert_standard_axioms KimKimOh.termOK_sound
 #assert_standard_axioms KimKimOh.exists_normal
 #assert_standard_axioms KimKimOh.termAll_of_batches
@@ -58,3 +60,12 @@ the kernel checks of §4, is `scripts/CheckAxiomsMain.lean`.
 #assert_standard_axioms KimKimOh.localGlobal_K9
 #assert_standard_axioms KimKimOh.kko112_universal
 #assert_standard_axioms KimKimOh.kko113_universal
+#assert_standard_axioms KimKimOh.isUniversal_iff_rank
+#assert_standard_axioms KimKimOh.rootLatticeA_gram
+#assert_standard_axioms KimKimOh.rootLatticeA_eq_rootA1
+#assert_standard_axioms KimKimOh.rootLatticeA_eq_rootA2
+#assert_standard_axioms KimKimOh.bracket21212_isometric_rootLatticeA3
+#assert_standard_axioms KimKimOh.bracketLattice2_eq_bracket213
+#assert_standard_axioms KimKimOh.bracketLattice2_eq_bracket214
+#assert_standard_axioms KimKimOh.bracketLattice3_eq_bracket21212
+#assert_standard_axioms KimKimOh.bracketLattice3_eq_bracket21213

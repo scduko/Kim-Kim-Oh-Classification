@@ -1,4 +1,4 @@
-import KimKimOh.Ternary
+import KimKimOh.Form3
 import KimKimOh.Maximal
 import Mathlib.FieldTheory.ChevalleyWarning
 
@@ -49,13 +49,13 @@ theorem exists_isotropic_zmod (p : ℕ) [Fact p.Prime] (Q : Matrix (Fin 3) (Fin 
 
 /-- **A maximal ternary is nonzero modulo every prime.** -/
 theorem nonzeroMod_of_isMaximal {G : Matrix (Fin 3) (Fin 3) ℤ} (hG : IsMaximal G)
-    (hsym : ∀ i j, G i j = G j i) {p : ℕ} (hp : p.Prime) : (Tern.ofMatrix G).NonzeroMod p := by
+    (hsym : ∀ i j, G i j = G j i) {p : ℕ} (hp : p.Prime) : (Form3.ofMatrix G).NonzeroMod p := by
   have := Fact.mk hp
   intro hall
   obtain ⟨ha, hb, hc, hd, he, hf⟩ := hall
   -- every entry is divisible by `p`
   have hent (i j : Fin 3) : (p : ℤ) ∣ G i j := by
-    fin_cases i <;> fin_cases j <;> simp [Tern.ofMatrix] at * <;>
+    fin_cases i <;> fin_cases j <;> simp [Form3.ofMatrix] at * <;>
       first | assumption | rwa [hsym]
   choose G' hG' using hent
   obtain ⟨x, hx0, hxQ⟩ := exists_isotropic_zmod p (Matrix.of fun i j => (G' i j : ZMod p))
@@ -95,11 +95,11 @@ theorem four_dvd_det_check : ∀ a b c d e f : ZMod 4,
 /-- **A maximal ternary has `4 ∤ det` (§2).** Otherwise `four_dvd_det_check` gives `z` with
 `G z ≡ 0 (mod 2)` and `zᵀ G z ≡ 0 (mod 4)`, and `z / 2` is an integral enlargement. -/
 theorem not_four_dvd_det_of_isMaximal {G : Matrix (Fin 3) (Fin 3) ℤ} (hG : IsMaximal G)
-    (hsym : ∀ i j, G i j = G j i) : ¬ (4 : ℤ) ∣ (Tern.ofMatrix G).det := by
+    (hsym : ∀ i j, G i j = G j i) : ¬ (4 : ℤ) ∣ (Form3.ofMatrix G).det := by
   intro h4
-  set g := Tern.ofMatrix G
+  set g := Form3.ofMatrix G
   have hdet : ((g.det : ℤ) : ZMod 4) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 4).mpr h4
-  simp only [Tern.det, Tern.delta] at hdet
+  simp only [Form3.det, Form3.delta] at hdet
   push_cast at hdet
   obtain ⟨z, hz, ⟨h1, h2, h3⟩, hQ⟩ := four_dvd_det_check (g.a : ZMod 4) g.b g.c g.d g.e g.f
     (by linear_combination hdet)
@@ -116,7 +116,7 @@ theorem not_four_dvd_det_of_isMaximal {G : Matrix (Fin 3) (Fin 3) ℤ} (hG : IsM
     · exact ⟨![0, 1, 1], ⟨1, by decide⟩, by simp⟩
     · exact ⟨![1, 1, 1], ⟨0, by decide⟩, by simp⟩
   subst hyz
-  have hG' : G = g.toMatrix := (Tern.toMatrix_ofMatrix (by
+  have hG' : G = g.toMatrix := (Form3.toMatrix_ofMatrix (by
     ext i j; exact hsym j i)).symm
   refine hG 2 Nat.prime_two y hy (fun i => ?_) ?_
   · -- `2 (G y)ᵢ ≡ 0 (mod 4)`
@@ -126,12 +126,12 @@ theorem not_four_dvd_det_of_isMaximal {G : Matrix (Fin 3) (Fin 3) ℤ} (hG : IsM
     rw [hG']
     refine key _ ?_
     fin_cases i <;>
-      simp [mulVec, dotProduct, Fin.sum_univ_three, Tern.toMatrix] <;>
+      simp [mulVec, dotProduct, Fin.sum_univ_three, Form3.toMatrix] <;>
       first
         | (linear_combination h1) | (linear_combination h2) | (linear_combination h3)
   · rw [hG', show ((2 : ℕ) : ℤ) ^ 2 = ((4 : ℕ) : ℤ) by norm_num,
       ← ZMod.intCast_zmod_eq_zero_iff_dvd]
-    simp only [dotProduct, mulVec, Fin.sum_univ_three, Tern.toMatrix]
+    simp only [dotProduct, mulVec, Fin.sum_univ_three, Form3.toMatrix]
     simp
     linear_combination hQ
 

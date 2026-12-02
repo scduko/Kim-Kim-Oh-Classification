@@ -35,7 +35,7 @@ theorem cover_of_batches {α β : Type} (F : α → β → Bool) :
 
 /-- **All batches**: every block has a certificate passing `termOK`. -/
 theorem termAll_of_batches {j s : ℕ} {acc2 acc3 : BT ℕ} {r2 mx : ℕ} {blocks : List (ℕ × ℕ × ℕ)}
-    {sizes : List ℕ} (certs : ℕ → List TermCert)
+    {sizes : List ℕ} (certs : ℕ → List TermCertificate)
     (h : ∀ i < sizes.length, termBatch j s acc2 acc3 r2 mx blocks sizes i (certs i) = true)
     (hlen : blocks.length ≤ sizes.sum) :
     ∀ x ∈ blocks, ∃ cert, termOK j s acc2 acc3 r2 mx x.1 x.2.1 x.2.2 cert = true :=

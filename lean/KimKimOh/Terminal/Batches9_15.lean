@@ -6,7 +6,7 @@ import KimKimOh.Terminal.Blocks9
 
 /-! # Certificates and checks of the last-column test for K9, batches 38–40 (generated)
 
-Each certificate is a `TermCert`: the bound `U = U(B)`, the options packed by `decOpt`, and the
+Each certificate is a `TermCertificate`: the bound `U = U(B)`, the options packed by `decOption`, and the
 witnesses packed by `decW` (64 bits each). The comment above each line names its block.
 -/
 
@@ -17,7 +17,7 @@ open Tables
 set_option maxRecDepth 100000
 
 /-- The certificates of batch 38, one for each block in order. -/
-noncomputable def batchData9_38 : List TermCert := [
+noncomputable def batchData9_38 : List TermCertificate := [
   -- (77, 32, 105): U = 0, 1 options, 0 witnesses
   ⟨0, [30979432021434886007292416], 0x0⟩,
   -- (77, 32, 117): U = 0, 1 options, 0 witnesses
@@ -357,7 +357,7 @@ theorem termBatch9_38 :
   decide +kernel
 
 /-- The certificates of batch 39, one for each block in order. -/
-noncomputable def batchData9_39 : List TermCert := [
+noncomputable def batchData9_39 : List TermCertificate := [
   -- (81, 1, 94): U = 0, 1 options, 0 witnesses
   ⟨0, [1965267690911608896487936], 0x0⟩,
   -- (81, 1, 98): U = 0, 1 options, 0 witnesses
@@ -697,7 +697,7 @@ theorem termBatch9_39 :
   decide +kernel
 
 /-- The certificates of batch 40, one for each block in order. -/
-noncomputable def batchData9_40 : List TermCert := [
+noncomputable def batchData9_40 : List TermCertificate := [
   -- (81, 29, 102): U = 0, 1 options, 0 witnesses
   ⟨0, [1964921814460226880143872], 0x0⟩,
   -- (81, 29, 106): U = 0, 1 options, 0 witnesses

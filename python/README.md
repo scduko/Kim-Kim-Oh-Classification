@@ -1,6 +1,6 @@
 # Ternary universality in the Kim–Kim–Oh classification
 
-This computational supplement reproduces Certificates 4.1–4.3 of [Scott Duke Kominers’s manuscript](../README.md). The certificates are used in the proof that $L_6$ and $L_9$ represent every positive-definite integral ternary lattice. The search and the checker use exact integer arithmetic, including exact fractions for the rational bounds. Run the commands below from the directory containing this README with Python 3.10 or later. Both print to standard output. The files in `expected_output/` give the reference transcripts for comparison.
+This computational supplement reproduces Certificates 4.1–4.3 of Scott Duke Kominers’s [*Completing the Kim–Kim–Oh Classification of Minimal-Rank $n$-Universal Lattices for $2 \le n \le 8$*](https://hexagonmath.org/2611.00952v1). The certificates are used in the proof that $L_6$ and $L_9$ represent every positive-definite integral ternary lattice. The search and the checker use exact integer arithmetic, including exact fractions for the rational bounds. Run the commands below from the directory containing this README with Python 3.10 or later. Both print to standard output. The files in `expected_output/` give the reference transcripts for comparison.
 
 | Task | Command | Expected output |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ Within the search, both profile groupings use the same computation of steps for 
 
 ## Lean formalization
 
-In [Main.lean](../lean/KimKimOh/Main.lean), `KimKimOh.mainTheorem` proves all three assertions of Theorem 1.2. The two binary universality results and the local–global implications for the two quinary lattices are theorems in this development. The [correspondence guide](../lean/docs/PAPER_CORRESPONDENCE.md) maps the manuscript to the Lean proof.
+In [Main.lean](../lean/KimKimOh/Main.lean), `KimKimOh.Classification.starredCases` proves all three assertions of Theorem 1.2; [Results.lean](../lean/KimKimOh/Results.lean) restates it as `KimKimOh.Completion.theorem_1_2`. The two binary universality results and the local–global implications for the two quinary lattices are theorems in this development. The [correspondence guide](../lean/docs/PAPER_CORRESPONDENCE.md) maps the manuscript to the Lean proof.
 
 The Lean kernel checks the local tables, the coverage of the binary blocks, the last-column bounds, and the representation witnesses. The terminal-data generator reads the checker interface `audit/check_coverage.py` and the records `audit/coverage.json.gz` and `audit/witnesses.jsonl.gz`. The latter are identical copies of `certificates/last_column_bounds.json.gz` and `certificates/representation_witnesses.jsonl.gz`. Regenerating the default records refreshes both copies. For each terminal witness the Python checker verifies the supplied embedding matrices at 2 and 3. Lean checks the same Gram classes against its verified local tables.
 

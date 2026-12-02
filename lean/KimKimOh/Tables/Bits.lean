@@ -154,10 +154,14 @@ def masks3 : ℕ → ℕ → ℕ × ℕ
   | 81, 2 => (0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, 0x1ffffffffffffffffffffffffffffffffffffffff8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
   | 81, 3 => (0x3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, 0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
   | 81, 4 => (0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, 0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-  | 81, 5 => (0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, 0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-  | 81, 6 => (0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, 0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff8000000000000000000000000000000000000000000000000000000000000)
-  | 81, 7 => (0x3ffffffffffffffffffffffffffffffffffffffff, 0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0000000000000000000000000000000000000000)
-  | 81, 8 => (0x1ffffffffffffffffffff, 0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe00000000000000000000)
+  | 81, 5 => (0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,
+      0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+  | 81, 6 => (0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,
+      0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff8000000000000000000000000000000000000000000000000000000000000)
+  | 81, 7 => (0x3ffffffffffffffffffffffffffffffffffffffff,
+      0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0000000000000000000000000000000000000000)
+  | 81, 8 => (0x1ffffffffffffffffffff,
+      0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe00000000000000000000)
   | 9, 1 => (0xffffffffffffffffff007fffffffffffffffff803fffffffffffffffffc01fffffffffffffffffe00ffffffffffffffffff007fffffffffffffffff803fffffffffffffffffc01fffffffffffffffffe00ffffffffffffffffff, 0x1ff000000000000000000ff8000000000000000007fc000000000000000003fe000000000000000001ff000000000000000000ff8000000000000000007fc000000000000000003fe000000000000000001ff000000000000000000)
   | 9, 2 => (0x7fffffffffffffff00003fffffffffffffff80001fffffffffffffffc0000fffffffffffffffe00007fffffffffffffff00003fffffffffffffff80001fffffffffffffffc0000fffffffffffffffe00007fffffffffffffff, 0x1ffff8000000000000000ffffc0000000000000007fffe0000000000000003ffff0000000000000001ffff8000000000000000ffffc0000000000000007fffe0000000000000003ffff0000000000000001ffff8000000000000000)
   | 9, 3 => (0x3fffffffffffff0000001fffffffffffff8000000fffffffffffffc0000007ffffffffffffe0000003fffffffffffff0000001fffffffffffff8000000fffffffffffffc0000007ffffffffffffe0000003fffffffffffff, 0x1ffffffc0000000000000ffffffe00000000000007ffffff00000000000003ffffff80000000000001ffffffc0000000000000ffffffe00000000000007ffffff00000000000003ffffff80000000000001ffffffc0000000000000)
@@ -174,7 +178,8 @@ def masks3 : ℕ → ℕ → ℕ × ℕ
   | 1, 6 => (0x70381c0e070381c0e070381c0e070381c0e070381c0e070381c0e070381c0e070381c0e070381c0e070381c0e070381c0e070381c0e070381c0e070381c0e070381c0e070381c0e070381c0e070381c0e070381c0e070381c0e07, 0x1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8fc7e3f1f8)
   | 1, 7 => (0x30180c06030180c06030180c06030180c06030180c06030180c06030180c06030180c06030180c06030180c06030180c06030180c06030180c06030180c06030180c06030180c06030180c06030180c06030180c06030180c0603, 0x1fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fcfe7f3f9fc)
   | 1, 8 => (0x1008040201008040201008040201008040201008040201008040201008040201008040201008040201008040201008040201008040201008040201008040201008040201008040201008040201008040201008040201008040201, 0x1feff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfeff7fbfdfe)
-  | st, h => (maskOf 729 fun i => (i / st) % 9 < 9 - h % 9, maskOf 729 fun i => 9 - h % 9 ≤ (i / st) % 9)
+  | st, h => (maskOf 729 fun i => (i / st) % 9 < 9 - h % 9,
+      maskOf 729 fun i => 9 - h % 9 ≤ (i / st) % 9)
 
 /-- The masks of the digit shifts at 2, as literals (`masks2_eq`). -/
 def masks2 : ℕ → ℕ → ℕ × ℕ
@@ -242,18 +247,18 @@ namespace KimKimOh.Tables
 /-! ### Translating a chunk -/
 
 /-- The local index `81 d + 9 e + f` of a residue at 3. -/
-def loc3 (d e f : ℕ) : ℕ := 81 * d + 9 * e + f
+def local3 (d e f : ℕ) : ℕ := 81 * d + 9 * e + f
 
 /-- **Base-9 digits.** `81 u + 9 v + w` with `u, v, w < 9` is below `729` and has the digits
-`u, v, w`; this decodes both the chunk `blk3 a b c` of a residue and the local index
-`loc3 d e f` in it. -/
+`u, v, w`; this decodes both the chunk `block3 a b c` of a residue and the local index
+`local3 d e f` in it. -/
 theorem digits9 {u v w : ℕ} (hu : u < 9) (hv : v < 9) (hw : w < 9) :
     81 * u + 9 * v + w < 729 ∧ (81 * u + 9 * v + w) / 81 = u ∧ (81 * u + 9 * v + w) / 9 % 9 = v ∧
       (81 * u + 9 * v + w) % 9 = w := by
   omega
 
 /-- The local index `32 d + 8 e + f` of a residue at 2. -/
-def loc2 (d e f : ℕ) : ℕ := 32 * d + 8 * e + f
+def local2 (d e f : ℕ) : ℕ := 32 * d + 8 * e + f
 
 /-- Translate a chunk at 3 by `(hd, he, hf)`: add `hd, he, hf` modulo 9 to the digits. -/
 def tr3 (n hd he hf : ℕ) : ℕ :=
@@ -264,43 +269,43 @@ def tr2 (n hd he hf : ℕ) : ℕ :=
   shiftDigit2 32 4 hd (shiftDigit2 8 4 he (shiftDigit2 1 8 hf n))
 
 theorem testBit_tr3 (n hd he hf : ℕ) {d e f : ℕ} (hd9 : d < 9) (he9 : e < 9) (hf9 : f < 9) :
-    (tr3 n hd he hf).testBit (loc3 d e f) =
-      n.testBit (loc3 ((d + 9 - hd % 9) % 9) ((e + 9 - he % 9) % 9) ((f + 9 - hf % 9) % 9)) := by
+    (tr3 n hd he hf).testBit (local3 d e f) =
+      n.testBit (local3 ((d + 9 - hd % 9) % 9) ((e + 9 - he % 9) % 9) ((f + 9 - hf % 9) % 9)) := by
   have hhd := Nat.mod_lt hd (show 0 < 9 by norm_num)
   have hhe := Nat.mod_lt he (show 0 < 9 by norm_num)
   have hhf := Nat.mod_lt hf (show 0 < 9 by norm_num)
-  have i1 : digitBack 81 9 hd (loc3 d e f) = loc3 ((d + 9 - hd % 9) % 9) e f := by
-    unfold digitBack loc3; split_ifs <;> omega
-  have i2 : digitBack 9 9 he (loc3 ((d + 9 - hd % 9) % 9) e f) =
-      loc3 ((d + 9 - hd % 9) % 9) ((e + 9 - he % 9) % 9) f := by
-    unfold digitBack loc3; split_ifs <;> omega
-  have i3 : digitBack 1 9 hf (loc3 ((d + 9 - hd % 9) % 9) ((e + 9 - he % 9) % 9) f) =
-      loc3 ((d + 9 - hd % 9) % 9) ((e + 9 - he % 9) % 9) ((f + 9 - hf % 9) % 9) := by
-    unfold digitBack loc3; split_ifs <;> omega
+  have i1 : digitBack 81 9 hd (local3 d e f) = local3 ((d + 9 - hd % 9) % 9) e f := by
+    unfold digitBack local3; split_ifs <;> omega
+  have i2 : digitBack 9 9 he (local3 ((d + 9 - hd % 9) % 9) e f) =
+      local3 ((d + 9 - hd % 9) % 9) ((e + 9 - he % 9) % 9) f := by
+    unfold digitBack local3; split_ifs <;> omega
+  have i3 : digitBack 1 9 hf (local3 ((d + 9 - hd % 9) % 9) ((e + 9 - he % 9) % 9) f) =
+      local3 ((d + 9 - hd % 9) % 9) ((e + 9 - he % 9) % 9) ((f + 9 - hf % 9) % 9) := by
+    unfold digitBack local3; split_ifs <;> omega
   unfold tr3
   rw [shiftDigit3_eq (by simp), shiftDigit3_eq (by simp), shiftDigit3_eq (by simp)]
-  rw [testBit_shiftDigit_three (by simp) _ _ (by unfold loc3; omega), i1,
-    testBit_shiftDigit_three (by simp) _ _ (by unfold loc3; omega), i2,
-    testBit_shiftDigit_three (by simp) _ _ (by unfold loc3; omega), i3]
+  rw [testBit_shiftDigit_three (by simp) _ _ (by unfold local3; omega), i1,
+    testBit_shiftDigit_three (by simp) _ _ (by unfold local3; omega), i2,
+    testBit_shiftDigit_three (by simp) _ _ (by unfold local3; omega), i3]
 
 theorem testBit_tr2 (n hd he hf : ℕ) {d e f : ℕ} (hd4 : d < 4) (he4 : e < 4) (hf8 : f < 8) :
-    (tr2 n hd he hf).testBit (loc2 d e f) =
-      n.testBit (loc2 ((d + 4 - hd % 4) % 4) ((e + 4 - he % 4) % 4) ((f + 8 - hf % 8) % 8)) := by
+    (tr2 n hd he hf).testBit (local2 d e f) =
+      n.testBit (local2 ((d + 4 - hd % 4) % 4) ((e + 4 - he % 4) % 4) ((f + 8 - hf % 8) % 8)) := by
   have hhd := Nat.mod_lt hd (show 0 < 4 by norm_num)
   have hhe := Nat.mod_lt he (show 0 < 4 by norm_num)
   have hhf := Nat.mod_lt hf (show 0 < 8 by norm_num)
-  have i1 : digitBack 32 4 hd (loc2 d e f) = loc2 ((d + 4 - hd % 4) % 4) e f := by
-    unfold digitBack loc2; split_ifs <;> omega
-  have i2 : digitBack 8 4 he (loc2 ((d + 4 - hd % 4) % 4) e f) =
-      loc2 ((d + 4 - hd % 4) % 4) ((e + 4 - he % 4) % 4) f := by
-    unfold digitBack loc2; split_ifs <;> omega
-  have i3 : digitBack 1 8 hf (loc2 ((d + 4 - hd % 4) % 4) ((e + 4 - he % 4) % 4) f) =
-      loc2 ((d + 4 - hd % 4) % 4) ((e + 4 - he % 4) % 4) ((f + 8 - hf % 8) % 8) := by
-    unfold digitBack loc2; split_ifs <;> omega
+  have i1 : digitBack 32 4 hd (local2 d e f) = local2 ((d + 4 - hd % 4) % 4) e f := by
+    unfold digitBack local2; split_ifs <;> omega
+  have i2 : digitBack 8 4 he (local2 ((d + 4 - hd % 4) % 4) e f) =
+      local2 ((d + 4 - hd % 4) % 4) ((e + 4 - he % 4) % 4) f := by
+    unfold digitBack local2; split_ifs <;> omega
+  have i3 : digitBack 1 8 hf (local2 ((d + 4 - hd % 4) % 4) ((e + 4 - he % 4) % 4) f) =
+      local2 ((d + 4 - hd % 4) % 4) ((e + 4 - he % 4) % 4) ((f + 8 - hf % 8) % 8) := by
+    unfold digitBack local2; split_ifs <;> omega
   unfold tr2
   rw [shiftDigit2_eq (by simp), shiftDigit2_eq (by simp), shiftDigit2_eq (by simp)]
-  rw [testBit_shiftDigit_two (by simp) _ _ (by unfold loc2; omega), i1,
-    testBit_shiftDigit_two (by simp) _ _ (by unfold loc2; omega), i2,
-    testBit_shiftDigit_two (by simp) _ _ (by unfold loc2; omega), i3]
+  rw [testBit_shiftDigit_two (by simp) _ _ (by unfold local2; omega), i1,
+    testBit_shiftDigit_two (by simp) _ _ (by unfold local2; omega), i2,
+    testBit_shiftDigit_two (by simp) _ _ (by unfold local2; omega), i3]
 
 end KimKimOh.Tables

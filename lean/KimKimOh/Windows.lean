@@ -51,7 +51,8 @@ theorem dvd_sub_of_dvd_mul {p m : ℕ} (hp : p.Prime) (hm : ¬ p ∣ m) {u v : �
     (h : (p : ℤ) ∣ (m : ℤ) * (u - v)) : (p : ℤ) ∣ u - v :=
   (Int.Prime.dvd_mul' hp h).resolve_left (by exact_mod_cast hm)
 
-/-- On a progression of step `m` with `p ∤ m`, at most `ν` residues `ρ < p` give a forbidden term. -/
+/-- On a progression of step `m` with `p ∤ m`, at most `ν` residues `ρ < p` give a forbidden term.
+-/
 theorem card_bad_res_le {p ν m : ℕ} (hp : p.Prime) (hm : ¬ p ∣ m) {bad : ℤ → Prop}
     [DecidablePred bad] (hν : AtMostClasses p ν bad) (k₀ : ℤ) :
     ((range p).filter fun ρ : ℕ => bad (k₀ + m * ρ)).card ≤ ν := by
@@ -117,7 +118,8 @@ theorem exists_start {p m : ℕ} (hp : p.Prime) (hm : ¬ p ∣ m) (k₀ c : ℤ)
   refine ⟨z.val, ZMod.val_lt z, ?_⟩
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
   push_cast
-  rw [ZMod.natCast_val, ZMod.cast_id', id, show (z : ZMod p) = (c - k₀ : ℤ) * (m : ZMod p)⁻¹ from rfl,
+  rw [ZMod.natCast_val, ZMod.cast_id', id,
+    show (z : ZMod p) = (c - k₀ : ℤ) * (m : ZMod p)⁻¹ from rfl,
     mul_comm (m : ZMod p), mul_assoc, inv_mul_cancel₀ hm']
   push_cast; ring
 
@@ -268,7 +270,8 @@ theorem q_ge (i : ℕ) : i + 5 ≤ q i := by
   | succ i ih => have := q_strictMono (show i < i + 1 by omega); omega
 
 /-- **The density of survivors.** For primes from 5, `∏_{p ∈ S} (1 - 1/p) ≥ 4 / (|S| + 4)`,
-since the element of rank `i` is at least `q i ≥ i + 5` and `∏_{i < n} (i + 4)/(i + 5)` telescopes. -/
+since the element of rank `i` is at least `q i ≥ i + 5` and `∏_{i < n} (i + 4)/(i + 5)` telescopes.
+-/
 theorem density_ge : ∀ S : Finset ℕ, (∀ p ∈ S, IsQ p) →
     (4 : ℚ) / (S.card + 4) ≤ ∏ p ∈ S, (1 - 1 / (p : ℚ)) := by
   intro S
@@ -360,8 +363,8 @@ theorem exists_class {p : ℕ} {bad : ℤ → Prop} (h1 : AtMostClasses p 1 bad)
 one avoids a prescribed class at each of at most `t` primes from 5. -/
 theorem window_survivor (t : ℕ) (P : Finset ℕ) (hP : ∀ p ∈ P, IsQ p) (hcard : P.card ≤ t)
     (c : ℕ → ℤ) (k₀ : ℤ) (m : ℕ) (hm : ∀ p ∈ P, ¬ p ∣ m) :
-    ∃ i < gWin t, ∀ p ∈ P, ¬ (p : ℤ) ∣ k₀ + m * i - c p := by
-  unfold gWin
+    ∃ i < gWindow t, ∀ p ∈ P, ¬ (p : ℤ) ∣ k₀ + m * i - c p := by
+  unfold gWindow
   split_ifs with ht
   · classical
     set g := gList[t]'(by simp [gList]; omega)
@@ -397,7 +400,7 @@ theorem window_survivor (t : ℕ) (P : Finset ℕ) (hP : ∀ p ∈ P, IsQ p) (hc
 /-- The window `g_t` with forbidden sets meeting at most one class modulo each prime. -/
 theorem window_survivor' (t : ℕ) (P : Finset ℕ) (hP : ∀ p ∈ P, IsQ p) (hcard : P.card ≤ t)
     (bad : ℕ → ℤ → Prop) (hbad : ∀ p ∈ P, AtMostClasses p 1 (bad p)) (k₀ : ℤ) (m : ℕ)
-    (hm : ∀ p ∈ P, ¬ p ∣ m) : ∃ i < gWin t, ∀ p ∈ P, ¬ bad p (k₀ + m * i) := by
+    (hm : ∀ p ∈ P, ¬ p ∣ m) : ∃ i < gWindow t, ∀ p ∈ P, ¬ bad p (k₀ + m * i) := by
   classical
   have hc : ∀ p, ∃ c : ℤ, p ∈ P → ∀ k, bad p k → (p : ℤ) ∣ k - c := fun p => by
     by_cases hp : p ∈ P
@@ -409,8 +412,8 @@ theorem window_survivor' (t : ℕ) (P : Finset ℕ) (hP : ∀ p ∈ P, IsQ p) (h
 
 /-! ### The comparison for `t ≥ 27` -/
 
-theorem gWin_tail {t : ℕ} (ht : 27 ≤ t) : gWin t = (t + 4) * 2 ^ (t - 2) := by
-  unfold gWin; split_ifs with h; · omega
+theorem gWindow_tail {t : ℕ} (ht : 27 ≤ t) : gWindow t = (t + 4) * 2 ^ (t - 2) := by
+  unfold gWindow; split_ifs with h; · omega
   rfl
 
 theorem P_succ (t : ℕ) : P (t + 1) = P t * q t := prod_range_succ _ _
@@ -439,13 +442,13 @@ theorem tail_growth {t : ℕ} (ht : 27 ≤ t) : 16 * (t + 5) ^ 4 ≤ 19 * (t + 4
 /-- **The comparison of `app:prescriptions` for `t ≥ 27`:** `√(3 P_t / 4) > 3066 g_t²`, in the
 form `4 (3066 g_t²)² < 3 P_t`. It holds at `t = 27`, and persists since `P_t` grows by
 `q_t ≥ 113` while `g_t⁴` grows by `16 ((t + 5)/(t + 4))⁴ ≤ 19`. -/
-theorem tail_ineq {t : ℕ} (ht : 27 ≤ t) : 4 * (3066 * gWin t ^ 2) ^ 2 < 3 * P t := by
+theorem tail_ineq {t : ℕ} (ht : 27 ≤ t) : 4 * (3066 * gWindow t ^ 2) ^ 2 < 3 * P t := by
   induction t, ht using Nat.le_induction with
   | base =>
-    rw [gWin_tail le_rfl, P_27]
+    rw [gWindow_tail le_rfl, P_27]
     decide +kernel
   | succ t ht ih =>
-    rw [gWin_tail (by omega)] at ih ⊢
+    rw [gWindow_tail (by omega)] at ih ⊢
     rw [P_succ]
     have hq := q_ge_113 ht
     have hg := tail_growth ht
@@ -454,8 +457,10 @@ theorem tail_ineq {t : ℕ} (ht : 27 ≤ t) : 4 * (3066 * gWin t ^ 2) ^ 2 < 3 * 
       rw [show t + 1 - 2 = (t - 2) + 1 by omega, pow_succ]; ring
     rw [e]
     set A := 2 ^ (t - 2)
-    have key : 4 * (3066 * (2 * ((t + 5) * A)) ^ 2) ^ 2 ≤ 19 * (4 * (3066 * ((t + 4) * A) ^ 2) ^ 2) := by
-      have : 4 * (3066 * (2 * ((t + 5) * A)) ^ 2) ^ 2 = (16 * (t + 5) ^ 4) * (4 * 3066 ^ 2 * A ^ 4) := by
+    have key : 4 * (3066 * (2 * ((t + 5) * A)) ^ 2) ^ 2 ≤
+        19 * (4 * (3066 * ((t + 4) * A) ^ 2) ^ 2) := by
+      have : 4 * (3066 * (2 * ((t + 5) * A)) ^ 2) ^ 2 =
+          (16 * (t + 5) ^ 4) * (4 * 3066 ^ 2 * A ^ 4) := by
         ring
       rw [this, show 19 * (4 * (3066 * ((t + 4) * A) ^ 2) ^ 2) =
         (19 * (t + 4) ^ 4) * (4 * 3066 ^ 2 * A ^ 4) by ring]

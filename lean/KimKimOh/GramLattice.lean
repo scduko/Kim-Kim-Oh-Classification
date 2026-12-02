@@ -16,7 +16,7 @@ positive definite in the sense of `Matrix.PosDef` (which includes symmetry).
 * `GramLattice.Represents L S` — `S` embeds isometrically in `L`: some integer matrix `X`
   (whose columns are the images of the basis of `S`) has `Xᵀ G_L X = G_S`;
 * `GramLattice.IsUniversal n L` — `L` represents every lattice of rank at most `n`;
-* `GramLattice.orthSum` — the orthogonal sum `L ⊥ M`, indexed by `ι ⊕ κ`;
+* `GramLattice.orthogonalSum` — the orthogonal sum `L ⊥ M`, indexed by `ι ⊕ κ`;
 * `GramLattice.reindex` — the same lattice with its basis relabelled;
 * `posDef_of_pullback` — if `Mᵀ A M` is a Gram matrix and `det M ≠ 0`, then `A` is positive
   definite (used for overlattices). Pullbacks `Bᵀ G B` are in `GramLattice/Isometry.lean`.
@@ -88,7 +88,8 @@ def Represents (L : GramLattice ι) (S : GramLattice κ) : Prop :=
 
 /-- `L` is `n`-universal: it represents every positive-definite integral lattice of rank at
 most `n`. Every lattice of rank `m` has a basis indexed by `Fin m`; see
-`IsUniversal.represents` for sources indexed by an arbitrary finite type. -/
+`IsUniversal.represents` for sources indexed by an arbitrary finite type. Representing every
+lattice of rank exactly `n` is equivalent (`isUniversal_iff_rank`, `KimKimOh/Lattices.lean`). -/
 def IsUniversal (n : ℕ) (L : GramLattice ι) : Prop :=
   ∀ ⦃m : ℕ⦄, m ≤ n → ∀ S : GramLattice (Fin m), L.Represents S
 
@@ -184,7 +185,7 @@ theorem posDef_of_pullback [DecidableEq ι] (L : GramLattice ι) {A M : Matrix �
 /-! ### Orthogonal sums -/
 
 /-- The orthogonal sum `L ⊥ M`, with basis indexed by `ι ⊕ κ`. -/
-def orthSum (L : GramLattice ι) (M : GramLattice κ) : GramLattice (ι ⊕ κ) where
+def orthogonalSum (L : GramLattice ι) (M : GramLattice κ) : GramLattice (ι ⊕ κ) where
   gram := fromBlocks L.gram 0 0 M.gram
   posDef := by
     rw [fromBlocks_map, Matrix.map_zero _ (Int.cast_zero), Matrix.map_zero _ (Int.cast_zero)]
@@ -213,13 +214,13 @@ def orthSum (L : GramLattice ι) (M : GramLattice κ) : GramLattice (ι ⊕ κ) 
       have h₂ := M.posDef.posSemidef.dotProduct_mulVec_nonneg (x ∘ Sum.inr)
       linarith
 
-@[simp] theorem orthSum_gram (L : GramLattice ι) (M : GramLattice κ) :
-    (L.orthSum M).gram = fromBlocks L.gram 0 0 M.gram :=
+@[simp] theorem orthogonalSum_gram (L : GramLattice ι) (M : GramLattice κ) :
+    (L.orthogonalSum M).gram = fromBlocks L.gram 0 0 M.gram :=
   rfl
 
 /-- `L ⊥ M` represents `L`, via the first summand. -/
-theorem represents_orthSum_left [DecidableEq ι] (L : GramLattice ι) (M : GramLattice κ) :
-    (L.orthSum M).Represents L :=
+theorem represents_orthogonalSum_left [DecidableEq ι] (L : GramLattice ι) (M : GramLattice κ) :
+    (L.orthogonalSum M).Represents L :=
   ⟨Matrix.of fun p i => Sum.elim (fun a => if a = i then 1 else 0) (fun _ => 0) p, by
     ext i j
     simp [Matrix.mul_apply, fromBlocks, Fintype.sum_sum_type, Function.swap]⟩

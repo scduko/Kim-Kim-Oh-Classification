@@ -8,14 +8,14 @@ import Mathlib.Algebra.Field.ZMod
 Let `p ≥ 5`, let `G ≢ 0 (mod p)`, and fix `α = (x, y)`. Write `B' = B - s ααᵀ` and
 `Δ = det B'`. The correction `C = G - s λλᵀ`, `λ = (x, y, k)`:
 
-* has rank at least 2 modulo `p` for every `k` if `p ∤ Δ` (`Tern.rankGeTwoMod_corr`);
+* has rank at least 2 modulo `p` for every `k` if `p ∤ Δ` (`Form3.rankGeTwoMod_correction`);
 * has rank at most 1 for at most two residues of `k` if `(B, α) ≢ (0, 0)` (`scalar_slice`);
 * and for at most one if moreover `p ∤ δ`, or `B ≡ 0`, or `B' ≡ 0` (`scalar_slice_one`).
 
 The proof is the paper's. Rank at most 1 makes the Gram determinant of `C` on `(v, 0)` and
-`e₃` vanish (`Tern.gramDet2`, a combination of 2×2 minors). In terms of `G` this determinant is
+`e₃` vanish (`Form3.gramDet2`, a combination of 2×2 minors). In terms of `G` this determinant is
 `-s B(v,v) k² + 2 s A R k + (B(v,v) - s A²) f - R²`, with `A = αᵀ v` and `R = rᵀ v`
-(`Tern.gramDet2_corr`), and a suitable `v` makes it a polynomial in `k` with at most two
+(`Form3.gramDet2_correction`), and a suitable `v` makes it a polynomial in `k` with at most two
 roots, or at most one.
 -/
 
@@ -23,15 +23,15 @@ namespace KimKimOh
 
 open Excluded
 
-namespace Tern
+namespace Form3
 
 /-- The Gram determinant of `g` on the vectors `(v₁, v₂, 0)` and `e₃`. -/
-def gramDet2 (g : Tern) (v₁ v₂ : ℤ) : ℤ :=
+def gramDet2 (g : Form3) (v₁ v₂ : ℤ) : ℤ :=
   (g.a * v₁ * v₁ + 2 * g.b * v₁ * v₂ + g.c * v₂ * v₂) * g.f - (g.d * v₁ + g.e * v₂) ^ 2
 
 /-- Rank at most 1 modulo `p` kills every such Gram determinant: it is a combination of the
-minors `af - d²`, `bf - de`, `cf - e²`. -/
-theorem dvd_gramDet2 {g : Tern} {p : ℕ} (h : g.RankLeOneMod p) (v₁ v₂ : ℤ) :
+minors `af - d²`, `bilinearForm - de`, `cf - e²`. -/
+theorem dvd_gramDet2 {g : Form3} {p : ℕ} (h : g.RankLeOneMod p) (v₁ v₂ : ℤ) :
     (p : ℤ) ∣ g.gramDet2 v₁ v₂ := by
   have e : g.gramDet2 v₁ v₂ = v₁ ^ 2 * (g.a * g.f - g.d * g.d) +
       2 * v₁ * v₂ * (g.b * g.f - g.d * g.e) + v₂ ^ 2 * (g.c * g.f - g.e * g.e) := by
@@ -44,15 +44,15 @@ theorem dvd_gramDet2 {g : Tern} {p : ℕ} (h : g.RankLeOneMod p) (v₁ v₂ : �
     (dvd_mul_of_dvd_right h3 _)
 
 /-- The Gram determinant of the correction, as a polynomial in `k`. -/
-theorem gramDet2_corr (g : Tern) (s x y k v₁ v₂ : ℤ) :
-    (g.corr s x y k).gramDet2 v₁ v₂ =
+theorem gramDet2_correction (g : Form3) (s x y k v₁ v₂ : ℤ) :
+    (g.correction s x y k).gramDet2 v₁ v₂ =
       -s * (g.a * v₁ * v₁ + 2 * g.b * v₁ * v₂ + g.c * v₂ * v₂) * k ^ 2 +
         2 * s * (x * v₁ + y * v₂) * (g.d * v₁ + g.e * v₂) * k +
         ((g.a * v₁ * v₁ + 2 * g.b * v₁ * v₂ + g.c * v₂ * v₂ - s * (x * v₁ + y * v₂) ^ 2) * g.f -
           (g.d * v₁ + g.e * v₂) ^ 2) := by
-  unfold gramDet2 corr; ring
+  unfold gramDet2 correction; ring
 
-end Tern
+end Form3
 
 section Roots
 
@@ -106,16 +106,16 @@ theorem cast_ne_of_not_dvd {u v : ℤ} (h : ¬ (p : ℤ) ∣ u - v) : (u : 𝔽)
   rw [e, sub_self]
 
 /-- The norm `B(v, v)` of `v = (v₁, v₂)` under the leading binary block. -/
-def bnorm (g : Tern) (v₁ v₂ : ℤ) : ℤ := g.a * v₁ * v₁ + 2 * g.b * v₁ * v₂ + g.c * v₂ * v₂
+def bnorm (g : Form3) (v₁ v₂ : ℤ) : ℤ := g.a * v₁ * v₁ + 2 * g.b * v₁ * v₂ + g.c * v₂ * v₂
 
 /-- Rank at most 1 makes the Gram polynomial vanish at `k` in `ZMod p`. -/
-theorem root_of_rankLe (g : Tern) (s x y k v₁ v₂ : ℤ) (h : (g.corr s x y k).RankLeOneMod p) :
+theorem root_of_rankLe (g : Form3) (s x y k v₁ v₂ : ℤ) (h : (g.correction s x y k).RankLeOneMod p) :
     (-(s : 𝔽) * (bnorm g v₁ v₂ : 𝔽)) * (k : 𝔽) ^ 2 +
         (2 * s * ((x * v₁ + y * v₂ : ℤ) : 𝔽) * ((g.d * v₁ + g.e * v₂ : ℤ) : 𝔽)) * (k : 𝔽) +
       (((bnorm g v₁ v₂ : 𝔽) - s * ((x * v₁ + y * v₂ : ℤ) : 𝔽) ^ 2) * (g.f : 𝔽) -
         ((g.d * v₁ + g.e * v₂ : ℤ) : 𝔽) ^ 2) = 0 := by
-  have := (cast_eq_zero_iff (p := p) _).mpr (Tern.dvd_gramDet2 h v₁ v₂)
-  rw [Tern.gramDet2_corr] at this
+  have := (cast_eq_zero_iff (p := p) _).mpr (Form3.dvd_gramDet2 h v₁ v₂)
+  rw [Form3.gramDet2_correction] at this
   simp only [bnorm]
   push_cast at this ⊢
   linear_combination this
@@ -150,7 +150,7 @@ theorem s_ne_zero (hp5 : 5 ≤ p) {s : ℤ} (hs : s = 1 ∨ s = 2) : (s : 𝔽) 
 
 /-- A nonzero binary form over `𝔽`, `p ≥ 5`, has a vector of nonzero norm among `(1, 0)`,
 `(0, 1)`, `(1, 1)`. -/
-theorem exists_aniso [Fact p.Prime] (hp5 : 5 ≤ p) {g : Tern}
+theorem exists_anisotropic [Fact p.Prime] (hp5 : 5 ≤ p) {g : Form3}
     (h : ¬ ((p : ℤ) ∣ g.a ∧ (p : ℤ) ∣ g.b ∧ (p : ℤ) ∣ g.c)) :
     ∃ v₁ v₂ : ℤ, (bnorm g v₁ v₂ : 𝔽) ≠ 0 := by
   by_cases ha : (p : ℤ) ∣ g.a
@@ -190,10 +190,11 @@ theorem two_distinct {k₁ k₂ : ℤ} (h : [k₁, k₂].Pairwise (fun u v => ¬
 /-- **The case `B ≡ 0`.** If `B ≡ 0 (mod p)`, `α ≢ 0` and `G ≢ 0`, two incongruent `k` cannot
 both give rank at most 1. -/
 theorem not_two_of_B_zero [Fact p.Prime] (hp5 : 5 ≤ p) {s : ℤ} (hs : s = 1 ∨ s = 2)
-    (g : Tern) (x y : ℤ) (hG : g.NonzeroMod p)
+    (g : Form3) (x y : ℤ) (hG : g.NonzeroMod p)
     (ha : (p : ℤ) ∣ g.a) (hb : (p : ℤ) ∣ g.b) (hc : (p : ℤ) ∣ g.c)
     (hα : ¬ ((p : ℤ) ∣ x ∧ (p : ℤ) ∣ y)) {k₁ k₂ : ℤ} (h12 : (k₁ : 𝔽) ≠ k₂)
-    (b₁ : (g.corr s x y k₁).RankLeOneMod p) (b₂ : (g.corr s x y k₂).RankLeOneMod p) : False := by
+    (b₁ : (g.correction s x y k₁).RankLeOneMod p)
+        (b₂ : (g.correction s x y k₂).RankLeOneMod p) : False := by
   have hs0 := s_ne_zero hp5 hs
   have ha' := (cast_eq_zero_iff (p := p) _).mpr ha
   have hb' := (cast_eq_zero_iff (p := p) _).mpr hb
@@ -232,10 +233,10 @@ theorem not_two_of_B_zero [Fact p.Prime] (hp5 : 5 ≤ p) {s : ℤ} (hs : s = 1 �
 
 /-- **`lem:scalar-slice`, at most two residues.** If `G ≢ 0` and `(B, α) ≢ (0, 0)` modulo `p`,
 the correction has rank at most 1 for at most two residues of `k`. -/
-theorem scalar_slice [Fact p.Prime] (hp5 : 5 ≤ p) {s : ℤ} (hs : s = 1 ∨ s = 2) (g : Tern)
+theorem scalar_slice [Fact p.Prime] (hp5 : 5 ≤ p) {s : ℤ} (hs : s = 1 ∨ s = 2) (g : Form3)
     (x y : ℤ) (hG : g.NonzeroMod p)
     (hBα : ¬ ((p : ℤ) ∣ g.a ∧ (p : ℤ) ∣ g.b ∧ (p : ℤ) ∣ g.c ∧ (p : ℤ) ∣ x ∧ (p : ℤ) ∣ y)) :
-    AtMostClasses p 2 (fun k => (g.corr s x y k).RankLeOneMod p) := by
+    AtMostClasses p 2 (fun k => (g.correction s x y k).RankLeOneMod p) := by
   intro ks hlen hpair
   match ks, hlen, hpair with
   | [k₁, k₂, k₃], _, hpair =>
@@ -247,7 +248,7 @@ theorem scalar_slice [Fact p.Prime] (hp5 : 5 ≤ p) {s : ℤ} (hs : s = 1 ∨ s 
     by_cases hB : (p : ℤ) ∣ g.a ∧ (p : ℤ) ∣ g.b ∧ (p : ℤ) ∣ g.c
     · exact not_two_of_B_zero hp5 hs g x y hG hB.1 hB.2.1 hB.2.2
         (fun h => hBα ⟨hB.1, hB.2.1, hB.2.2, h⟩) d12 b₁ b₂
-    · obtain ⟨v₁, v₂, hv⟩ := exists_aniso hp5 hB
+    · obtain ⟨v₁, v₂, hv⟩ := exists_anisotropic hp5 hB
       exact quad_not_three (mul_ne_zero (neg_ne_zero.mpr (s_ne_zero hp5 hs)) hv) d12 d13 d23
         (root_of_rankLe g s x y k₁ v₁ v₂ b₁) (root_of_rankLe g s x y k₂ v₁ v₂ b₂)
         (root_of_rankLe g s x y k₃ v₁ v₂ b₃)
@@ -255,10 +256,10 @@ theorem scalar_slice [Fact p.Prime] (hp5 : 5 ≤ p) {s : ℤ} (hs : s = 1 ∨ s 
 /-- **The square case.** If `B(v, v) ≡ s A²` with `A = αᵀ v ≢ 0`, the Gram polynomial is
 `-(s A k - R)²`, so at most one residue of `k` gives rank at most 1. -/
 theorem not_two_of_square [Fact p.Prime] (hp5 : 5 ≤ p) {s : ℤ} (hs : s = 1 ∨ s = 2)
-    (g : Tern) (x y v₁ v₂ : ℤ) (hA : ((x * v₁ + y * v₂ : ℤ) : 𝔽) ≠ 0)
+    (g : Form3) (x y v₁ v₂ : ℤ) (hA : ((x * v₁ + y * v₂ : ℤ) : 𝔽) ≠ 0)
     (hBv : (bnorm g v₁ v₂ : 𝔽) = s * ((x * v₁ + y * v₂ : ℤ) : 𝔽) ^ 2) {k₁ k₂ : ℤ}
-    (h12 : (k₁ : 𝔽) ≠ k₂) (b₁ : (g.corr s x y k₁).RankLeOneMod p)
-    (b₂ : (g.corr s x y k₂).RankLeOneMod p) : False := by
+    (h12 : (k₁ : 𝔽) ≠ k₂) (b₁ : (g.correction s x y k₁).RankLeOneMod p)
+    (b₂ : (g.correction s x y k₂).RankLeOneMod p) : False := by
   have r₁ := root_of_rankLe g s x y k₁ v₁ v₂ b₁
   have r₂ := root_of_rankLe g s x y k₂ v₁ v₂ b₂
   rw [hBv] at r₁ r₂
@@ -267,18 +268,18 @@ theorem not_two_of_square [Fact p.Prime] (hp5 : 5 ≤ p) {s : ℤ} (hs : s = 1 �
     (by linear_combination r₁) (by linear_combination r₂)
 
 /-- `B(v, v) = B'(v, v) + s (αᵀ v)²`, and `B v = B' v + s α (αᵀ v)`. -/
-theorem bnorm_split (g : Tern) (s x y v₁ v₂ : ℤ) :
-    bnorm g v₁ v₂ = bnorm (g.corr s x y 0) v₁ v₂ + s * (x * v₁ + y * v₂) ^ 2 := by
-  simp only [bnorm, Tern.corr]; ring
+theorem bnorm_split (g : Form3) (s x y v₁ v₂ : ℤ) :
+    bnorm g v₁ v₂ = bnorm (g.correction s x y 0) v₁ v₂ + s * (x * v₁ + y * v₂) ^ 2 := by
+  simp only [bnorm, Form3.correction]; ring
 
 /-- **`lem:scalar-slice`, at most one residue.** If moreover `p ∤ δ`, or `B ≡ 0`, or
 `B' ≡ 0 (mod p)`, the correction has rank at most 1 for at most one residue of `k`. -/
-theorem scalar_slice_one [Fact p.Prime] (hp5 : 5 ≤ p) {s : ℤ} (hs : s = 1 ∨ s = 2) (g : Tern)
+theorem scalar_slice_one [Fact p.Prime] (hp5 : 5 ≤ p) {s : ℤ} (hs : s = 1 ∨ s = 2) (g : Form3)
     (x y : ℤ) (hG : g.NonzeroMod p)
     (hBα : ¬ ((p : ℤ) ∣ g.a ∧ (p : ℤ) ∣ g.b ∧ (p : ℤ) ∣ g.c ∧ (p : ℤ) ∣ x ∧ (p : ℤ) ∣ y))
     (h1 : ¬ (p : ℤ) ∣ g.delta ∨ ((p : ℤ) ∣ g.a ∧ (p : ℤ) ∣ g.b ∧ (p : ℤ) ∣ g.c) ∨
       ((p : ℤ) ∣ g.a - s * x * x ∧ (p : ℤ) ∣ g.b - s * x * y ∧ (p : ℤ) ∣ g.c - s * y * y)) :
-    AtMostClasses p 1 (fun k => (g.corr s x y k).RankLeOneMod p) := by
+    AtMostClasses p 1 (fun k => (g.correction s x y k).RankLeOneMod p) := by
   intro ks hlen hpair
   match ks, hlen, hpair with
   | [k₁, k₂], _, hpair =>
@@ -287,9 +288,9 @@ theorem scalar_slice_one [Fact p.Prime] (hp5 : 5 ≤ p) {s : ℤ} (hs : s = 1 �
     simp only [List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left,
       not_or, not_not] at hall
     obtain ⟨b₁, b₂⟩ := hall
-    by_cases hΔ : (p : ℤ) ∣ g.corrDelta s x y
+    by_cases hΔ : (p : ℤ) ∣ g.correctionDelta s x y
     swap
-    · exact Tern.rankGeTwoMod_corr g s x y k₁ hΔ b₁
+    · exact Form3.rankGeTwoMod_correction g s x y k₁ hΔ b₁
     by_cases hB : (p : ℤ) ∣ g.a ∧ (p : ℤ) ∣ g.b ∧ (p : ℤ) ∣ g.c
     · exact not_two_of_B_zero hp5 hs g x y hG hB.1 hB.2.1 hB.2.2
         (fun h => hBα ⟨hB.1, hB.2.1, hB.2.2, h⟩) d12 b₁ b₂
@@ -298,8 +299,9 @@ theorem scalar_slice_one [Fact p.Prime] (hp5 : 5 ≤ p) {s : ℤ} (hs : s = 1 �
     set b' : ℤ := g.b - s * x * y
     set c' : ℤ := g.c - s * y * y
     have hB'norm : ∀ v₁ v₂ : ℤ,
-        (bnorm (g.corr s x y 0) v₁ v₂ : 𝔽) = (a' * v₁ * v₁ + 2 * b' * v₁ * v₂ + c' * v₂ * v₂ : ℤ) :=
-      fun v₁ v₂ => by simp only [bnorm, Tern.corr, a', b', c']
+        (bnorm (g.correction s x y 0) v₁ v₂ : 𝔽) =
+        (a' * v₁ * v₁ + 2 * b' * v₁ * v₂ + c' * v₂ * v₂ : ℤ) :=
+      fun v₁ v₂ => by simp only [bnorm, Form3.correction, a', b', c']
     by_cases hB' : (p : ℤ) ∣ a' ∧ (p : ℤ) ∣ b' ∧ (p : ℤ) ∣ c'
     · -- `B' ≡ 0`: `α ≢ 0`, and every `v` has `B(v, v) = s A²`
       have ha := (cast_eq_zero_iff (p := p) _).mpr hB'.1
@@ -333,7 +335,7 @@ theorem scalar_slice_one [Fact p.Prime] (hp5 : 5 ≤ p) {s : ℤ} (hs : s = 1 �
       have hdet : ((a' * c' - b' * b' : ℤ) : 𝔽) = 0 := by
         rw [cast_eq_zero_iff]
         convert hΔ using 1
-        simp only [a', b', c', Tern.corrDelta, Tern.delta]; ring
+        simp only [a', b', c', Form3.correctionDelta, Form3.delta]; ring
       -- the kernel vector
       obtain ⟨v₁, v₂, hv, hker₁, hker₂⟩ : ∃ v₁ v₂ : ℤ, ((v₁ : 𝔽) ≠ 0 ∨ (v₂ : 𝔽) ≠ 0) ∧
           ((a' * v₁ + b' * v₂ : ℤ) : 𝔽) = 0 ∧ ((b' * v₁ + c' * v₂ : ℤ) : 𝔽) = 0 := by
@@ -351,18 +353,20 @@ theorem scalar_slice_one [Fact p.Prime] (hp5 : 5 ≤ p) {s : ℤ} (hs : s = 1 �
         push_cast at hA hker₁ hker₂ hv
         -- then `B v = 0`, so `δ v = 0`
         have e₁ : (g.a : 𝔽) * v₁ + g.b * v₂ = 0 := by
-          have : (g.a : 𝔽) * v₁ + g.b * v₂ = (a' * v₁ + b' * v₂ : 𝔽) + s * x * (x * v₁ + y * v₂) := by
+          have : (g.a : 𝔽) * v₁ + g.b * v₂ =
+              (a' * v₁ + b' * v₂ : 𝔽) + s * x * (x * v₁ + y * v₂) := by
             simp only [a', b']; push_cast; ring
           rw [this, hker₁, hA]; ring
         have e₂ : (g.b : 𝔽) * v₁ + g.c * v₂ = 0 := by
-          have : (g.b : 𝔽) * v₁ + g.c * v₂ = (b' * v₁ + c' * v₂ : 𝔽) + s * y * (x * v₁ + y * v₂) := by
+          have : (g.b : 𝔽) * v₁ + g.c * v₂ =
+              (b' * v₁ + c' * v₂ : 𝔽) + s * y * (x * v₁ + y * v₂) := by
             simp only [b', c']; push_cast; ring
           rw [this, hker₂, hA]; ring
         have hδ' : (g.delta : 𝔽) ≠ 0 := fun e => hδ ((cast_eq_zero_iff _).mp e)
         have f₁ : (g.delta : 𝔽) * v₁ = 0 := by
-          simp only [Tern.delta]; push_cast; linear_combination (g.c : 𝔽) * e₁ - (g.b : 𝔽) * e₂
+          simp only [Form3.delta]; push_cast; linear_combination (g.c : 𝔽) * e₁ - (g.b : 𝔽) * e₂
         have f₂ : (g.delta : 𝔽) * v₂ = 0 := by
-          simp only [Tern.delta]; push_cast; linear_combination (g.a : 𝔽) * e₂ - (g.b : 𝔽) * e₁
+          simp only [Form3.delta]; push_cast; linear_combination (g.a : 𝔽) * e₂ - (g.b : 𝔽) * e₁
         rcases hv with h | h
         · exact h ((mul_eq_zero.mp f₁).resolve_left hδ')
         · exact h ((mul_eq_zero.mp f₂).resolve_left hδ')

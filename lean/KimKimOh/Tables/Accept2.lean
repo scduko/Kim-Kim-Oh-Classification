@@ -42,41 +42,41 @@ def spanOK2 (w : ℕ) : Bool :=
 def r8 (z : ℤ) : ℕ := (z % 8).toNat
 def r4 (z : ℤ) : ℕ := (z % 4).toNat
 
-def blk2 (a b c : ℕ) : ℕ := 32 * a + 8 * b + c
+def block2 (a b c : ℕ) : ℕ := 32 * a + 8 * b + c
 
-def actD2 (a b d α β ε : ℕ) : ℕ := (ε * d + α * a + β * b) % 4
-def actE2 (b c e α β ε : ℕ) : ℕ := (ε * e + α * b + β * c) % 4
-def actF2 (a b c d e f α β ε : ℕ) : ℕ :=
+def actionD2 (a b d α β ε : ℕ) : ℕ := (ε * d + α * a + β * b) % 4
+def actionE2 (b c e α β ε : ℕ) : ℕ := (ε * e + α * b + β * c) % 4
+def actionF2 (a b c d e f α β ε : ℕ) : ℕ :=
   (ε * ε * f + α * α * a + β * β * c + 2 * α * β * b + 2 * ε * α * d + 2 * ε * β * e) % 8
 
 def orbitBit2 (a b c d e f α β ε : ℕ) : ℕ :=
-  1 <<< loc2 (actD2 a b d α β ε) (actE2 b c e α β ε) (actF2 a b c d e f α β ε)
+  1 <<< local2 (actionD2 a b d α β ε) (actionE2 b c e α β ε) (actionF2 a b c d e f α β ε)
 
 def orbit2 (a b c d e f : ℕ) : ℕ :=
   (List.range 4).foldl (fun acc α => acc ||| (List.range 4).foldl (fun acc β => acc |||
     [1, 7].foldl (fun acc ε => acc ||| orbitBit2 a b c d e f α β ε) 0) 0) 0
 
-def witOrbit2 (J : ℕ → ℕ) (w : ℕ) : ℕ :=
+def witnessOrbit2 (J : ℕ → ℕ) (w : ℕ) : ℕ :=
   orbit2 (gramN2 J w 0 0 % 8) (gramN2 J w 0 1 % 4) (gramN2 J w 1 1 % 8) (gramN2 J w 0 2 % 4)
     (gramN2 J w 1 2 % 4) (gramN2 J w 2 2 % 8)
 
 /-- **The kernel check of one chunk at 2.** -/
 def accChunkOK2 (J : ℕ → ℕ) (A : BT ℕ) (W : BT (List ℕ)) (blk : ℕ) : Bool :=
   let reps := W.get [] 8 blk
-  let cov := reps.foldl (fun acc w => acc ||| witOrbit2 J w) 0
+  let cov := reps.foldl (fun acc w => acc ||| witnessOrbit2 J w) 0
   reps.all (fun w => spanOK2 w &&
-      blk2 (gramN2 J w 0 0 % 8) (gramN2 J w 0 1 % 4) (gramN2 J w 1 1 % 8) == blk) &&
+      block2 (gramN2 J w 0 0 % 8) (gramN2 J w 0 1 % 4) (gramN2 J w 1 1 % 8) == blk) &&
     (A.get 0 8 blk &&& cov == A.get 0 8 blk)
 
 /-- The test of a ternary against a table at 2. -/
-def accepted2 (A : BT ℕ) (g : Tern) : Bool :=
-  (A.get 0 8 (blk2 (r8 g.a) (r4 g.b) (r8 g.c))).testBit (loc2 (r4 g.d) (r4 g.e) (r8 g.f))
+def accepted2 (A : BT ℕ) (g : Form3) : Bool :=
+  (A.get 0 8 (block2 (r8 g.a) (r4 g.b) (r8 g.c))).testBit (local2 (r4 g.d) (r4 g.e) (r8 g.f))
 
 /-! ### Soundness -/
 
 theorem mem_orbit2 {a b c d e f l : ℕ} (h : (orbit2 a b c d e f).testBit l = true) :
     ∃ α < 4, ∃ β < 4, ∃ ε ∈ [1, 7],
-      loc2 (actD2 a b d α β ε) (actE2 b c e α β ε) (actF2 a b c d e f α β ε) = l := by
+      local2 (actionD2 a b d α β ε) (actionE2 b c e α β ε) (actionF2 a b c d e f α β ε) = l := by
   unfold orbit2 at h
   rcases testBit_foldl_or _ l _ 0 h with h0 | ⟨α, hα, h1⟩
   · simp at h0
@@ -197,10 +197,10 @@ theorem sound2 {κ : Type*} [Fintype κ] (K : Matrix κ κ ℤ) (J : ℕ → ℕ
       (∀ i, (8 : ℤ) ∣ (Xᵀ * diagonal (fun r : Fin 5 => (J r : ℤ)) * X) i i - C i i) →
       LocallyRepresents K C 2)
     (A : BT ℕ) (W : BT (List ℕ)) (hA : ∀ blk < 256, accChunkOK2 J A W blk = true)
-    (g : Tern) (hg : accepted2 A g = true) : LocallyRepresents K g.toMatrix 2 := by
+    (g : Form3) (hg : accepted2 A g = true) : LocallyRepresents K g.toMatrix 2 := by
   have ha8 := r8_lt g.a; have hb4 := r4_lt g.b; have hc8 := r8_lt g.c
   have hd4 := r4_lt g.d; have he4 := r4_lt g.e; have hf8 := r8_lt g.f
-  have hblk : blk2 (r8 g.a) (r4 g.b) (r8 g.c) < 256 := by unfold blk2; omega
+  have hblk : block2 (r8 g.a) (r4 g.b) (r8 g.c) < 256 := by unfold block2; omega
   have hck := hA _ hblk
   unfold accChunkOK2 at hck
   simp only [Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at hck
@@ -218,15 +218,15 @@ theorem sound2 {κ : Type*} [Fintype κ] (K : Matrix κ κ ℤ) (J : ℕ → ℕ
   have h2 : n01 % 4 < 4 := Nat.mod_lt _ (by norm_num)
   have h3 : n11 % 8 < 8 := Nat.mod_lt _ (by norm_num)
   obtain ⟨ea, eb, ec⟩ : r8 g.a = n00 % 8 ∧ r4 g.b = n01 % 4 ∧ r8 g.c = n11 % 8 := by
-    unfold blk2 at hwblk; omega
+    unfold block2 at hwblk; omega
   have hD := Nat.mod_lt (ε * (n02 % 4) + α * (n00 % 8) + β * (n01 % 4)) (show 0 < 4 by norm_num)
   have hE := Nat.mod_lt (ε * (n12 % 4) + α * (n01 % 4) + β * (n11 % 8)) (show 0 < 4 by norm_num)
   have hF := Nat.mod_lt (ε * ε * (n22 % 8) + α * α * (n00 % 8) + β * β * (n11 % 8) +
     2 * α * β * (n01 % 4) + 2 * ε * α * (n02 % 4) + 2 * ε * β * (n12 % 4)) (show 0 < 8 by norm_num)
-  obtain ⟨ed, ee, ef⟩ : actD2 (n00 % 8) (n01 % 4) (n02 % 4) α β ε = r4 g.d ∧
-      actE2 (n01 % 4) (n11 % 8) (n12 % 4) α β ε = r4 g.e ∧
-      actF2 (n00 % 8) (n01 % 4) (n11 % 8) (n02 % 4) (n12 % 4) (n22 % 8) α β ε = r8 g.f := by
-    unfold loc2 at hl; unfold actD2 actE2 actF2 at hl ⊢; omega
+  obtain ⟨ed, ee, ef⟩ : actionD2 (n00 % 8) (n01 % 4) (n02 % 4) α β ε = r4 g.d ∧
+      actionE2 (n01 % 4) (n11 % 8) (n12 % 4) α β ε = r4 g.e ∧
+      actionF2 (n00 % 8) (n01 % 4) (n11 % 8) (n02 % 4) (n12 % 4) (n22 % 8) α β ε = r8 g.f := by
+    unfold local2 at hl; unfold actionD2 actionE2 actionF2 at hl ⊢; omega
   set ε' := epsOf ε
   have hε' : ε' * ε' = 1 := epsOf_sq ε
   set P := shearP α β ε'
@@ -251,35 +251,35 @@ theorem sound2 {κ : Type*} [Fintype κ] (K : Matrix κ κ ℤ) (J : ℕ → ℕ
   have cε := cast_eps2 hε
   have hC : g.toMatrix 0 0 = g.a ∧ g.toMatrix 0 1 = g.b ∧ g.toMatrix 1 1 = g.c ∧
       g.toMatrix 0 2 = g.d ∧ g.toMatrix 1 2 = g.e ∧ g.toMatrix 2 2 = g.f := by
-    simp [Tern.toMatrix]
+    simp [Form3.toMatrix]
   obtain ⟨t00, t01, t11, t02, t12, t22⟩ := hC
   have key := cong_of_npoly (M := (Xw2 w * P)ᵀ * JD * (Xw2 w * P)) (C := g.toMatrix)
     (by simp only [JD, transpose_mul, transpose_transpose, diagonal_transpose, Matrix.mul_assoc])
-    (Tern.toMatrix_transpose g)
+    (Form3.toMatrix_transpose g)
     (by rw [hB, b00, g00, t00, ← cast_r8 g.a, ea]; push_cast; rw [c00])
     (by rw [hB, b01, g01, t01, ← two_cast_r4 g.b, eb]; push_cast; rw [c01])
     (by rw [hB, b11, g11, t11, ← cast_r8 g.c, ec]; push_cast; rw [c11])
     (by
       rw [hB, b02, g02, g00, g01, t02, ← two_cast_r4 g.d, ← ed]
-      unfold actD2
+      unfold actionD2
       rw [two_cast_mod4]; push_cast
       linear_combination (-(↑ε : ZMod 8)) * c02 - 2 * (↑n02 : ZMod 8) * cε -
         2 * (↑α : ZMod 8) * c00 - (↑β : ZMod 8) * c01)
     (by
       rw [hB, b12, g12, g01, g11, t12, ← two_cast_r4 g.e, ← ee]
-      unfold actE2
+      unfold actionE2
       rw [two_cast_mod4]; push_cast
       linear_combination (-(↑ε : ZMod 8)) * c12 - 2 * (↑n12 : ZMod 8) * cε -
         (↑α : ZMod 8) * c01 - 2 * (↑β : ZMod 8) * c11)
     (by
       rw [hB, b22, g22, g00, g11, g01, g02, g12, t22, ← cast_r8 g.f, ← ef]
-      unfold actF2
+      unfold actionF2
       rw [cast_mod8]; push_cast
       linear_combination (-(↑ε * ↑ε : ZMod 8)) * c22 - ((↑ε : ZMod 8) + ↑ε') * ↑n22 * cε -
         (↑α * ↑α : ZMod 8) * c00 - (↑β * ↑β : ZMod 8) * c11 - (↑α * ↑β : ZMod 8) * c01 -
         (↑ε * ↑α : ZMod 8) * c02 - 2 * (↑α : ZMod 8) * ↑n02 * cε - (↑ε * ↑β : ZMod 8) * c12 -
         2 * (↑β : ZMod 8) * ↑n12 * cε)
-  refine hloc (Xw2 w * P) (Yw2 w * Qᵀ) ?_ g.toMatrix (Tern.toMatrix_transpose g) key.1 key.2
+  refine hloc (Xw2 w * P) (Yw2 w * Qᵀ) ?_ g.toMatrix (Form3.toMatrix_transpose g) key.1 key.2
   have e : (Xw2 w * P)ᵀ * (Yw2 w * Qᵀ) - 1 = Pᵀ * ((Xw2 w)ᵀ * Yw2 w - 1) * Qᵀ := by
     have hPQ : Pᵀ * Qᵀ = 1 := by rw [← transpose_mul, hQP, transpose_one]
     rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hPQ, transpose_mul]

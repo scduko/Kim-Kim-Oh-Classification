@@ -15,8 +15,8 @@ For `S` maximal in a reduced basis with `a ≥ 2`, let `P_t ≤ δ < P_{t+1}`.
   (`represents_of_high_lt` with `a₀ = a`).
 
 The remaining blocks form the region `InRegion`, which the first pass enumerates. The bound of a
-block is read from `hiTab a t`, one table per `(a, t)` indexed by the classes of the chunk masks
-(`hiOf`), and capped at `P_{t+1}`.
+block is read from `highTable a t`, one table per `(a, t)` indexed by the classes of the chunk masks
+(`highOf`), and capped at `P_{t+1}`.
 -/
 
 namespace KimKimOh
@@ -101,8 +101,8 @@ theorem packF_get {w : ℕ} {v : ℕ → ℕ} : ∀ {n : ℕ}, (∀ i < n, v i <
 
 theorem Pc_lt : ∀ t < 28, Pc t < 2 ^ 160 := by decide
 
-theorem hiEntry_le (j s : ℕ) (prof2 prof3 : ℕ → List (List (List (ℕ × ℕ)))) (ml2 ml3 : ℕ → List ℕ)
-    (a t i₂ i₃ : ℕ) : hiEntry j s prof2 prof3 ml2 ml3 a t i₂ i₃ ≤ Pc (t + 1) :=
+theorem highEntry_le (j s : ℕ) (prof2 prof3 : ℕ → List (List (List (ℕ × ℕ)))) (ml2 ml3 : ℕ → List ℕ)
+    (a t i₂ i₃ : ℕ) : highEntry j s prof2 prof3 ml2 ml3 a t i₂ i₃ ≤ Pc (t + 1) :=
   min_le_right _ _
 
 theorem pget_lt (tab blk : ℕ) : pget tab blk < 16 := by
@@ -110,15 +110,16 @@ theorem pget_lt (tab blk : ℕ) : pget tab blk < 16 := by
   exact lt_of_le_of_lt Nat.and_le_right (by norm_num)
 
 /-- **Reading the table.** -/
-theorem hiOf_hiTab (j s : ℕ) (prof2 prof3 : ℕ → List (List (List (ℕ × ℕ)))) (ml2 ml3 : ℕ → List ℕ)
+theorem highOf_highTable (j s : ℕ) (prof2 prof3 : ℕ → List (List (List (ℕ × ℕ))))
+    (ml2 ml3 : ℕ → List ℕ)
     {a t : ℕ} (ht : t < 27) (pi2 pi3 b c : ℕ) :
-    hiOf (hiTab j s prof2 prof3 ml2 ml3 a t) pi2 pi3 a b c =
-      hiEntry j s prof2 prof3 ml2 ml3 a t (pget pi2 (blk2 (a % 8) (b % 4) (c % 8)))
-        (pget pi3 (blk3 (a % 9) (b % 9) (c % 9))) := by
-  have h2 := pget_lt pi2 (blk2 (a % 8) (b % 4) (c % 8))
-  have h3 := pget_lt pi3 (blk3 (a % 9) (b % 9) (c % 9))
-  unfold hiOf hiTab
-  rw [packF_get (fun i _ => (hiEntry_le _ _ _ _ _ _ _ _ _ _).trans_lt (Pc_lt _ (by omega))) _
+    highOf (highTable j s prof2 prof3 ml2 ml3 a t) pi2 pi3 a b c =
+      highEntry j s prof2 prof3 ml2 ml3 a t (pget pi2 (block2 (a % 8) (b % 4) (c % 8)))
+        (pget pi3 (block3 (a % 9) (b % 9) (c % 9))) := by
+  have h2 := pget_lt pi2 (block2 (a % 8) (b % 4) (c % 8))
+  have h3 := pget_lt pi3 (block3 (a % 9) (b % 9) (c % 9))
+  unfold highOf highTable
+  rw [packF_get (fun i _ => (highEntry_le _ _ _ _ _ _ _ _ _ _).trans_lt (Pc_lt _ (by omega))) _
     (by omega)]
   congr 1 <;> omega
 

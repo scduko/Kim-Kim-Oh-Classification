@@ -40,10 +40,12 @@ def g3 : Matrix (Fin 5) (Fin 5) ℤ := sumI a2 3
 /-- `K₉ = A₂ ⊥ ⟨3⟩ ⊥ I₂`. -/
 def g9 : Matrix (Fin 5) (Fin 5) ℤ := sumI a23 2
 
-theorem g3_eq : g3 = !![2, -1, 0, 0, 0; -1, 2, 0, 0, 0; 0, 0, 1, 0, 0; 0, 0, 0, 1, 0; 0, 0, 0, 0, 1] := by
+theorem g3_eq : g3 = !![2, -1, 0, 0, 0; -1, 2, 0, 0, 0; 0, 0, 1, 0, 0; 0, 0, 0, 1, 0;
+    0, 0, 0, 0, 1] := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
 
-theorem g9_eq : g9 = !![2, -1, 0, 0, 0; -1, 2, 0, 0, 0; 0, 0, 3, 0, 0; 0, 0, 0, 1, 0; 0, 0, 0, 0, 1] := by
+theorem g9_eq : g9 = !![2, -1, 0, 0, 0; -1, 2, 0, 0, 0; 0, 0, 3, 0, 0; 0, 0, 0, 1, 0;
+    0, 0, 0, 0, 1] := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
 
 theorem g3_symm : g3.IsSymm := by
@@ -81,8 +83,10 @@ theorem posDef_g3 : IntQF.PosDef (ofMatrixZ g3) := by
     rw [e]; exact not_lt.mp h
   have p0 := sq_nonneg (x 0); have p1 := sq_nonneg (x 1); have p01 := sq_nonneg (x 0 - x 1)
   have p2 := sq_nonneg (x 2); have p3 := sq_nonneg (x 3); have p4 := sq_nonneg (x 4)
-  have z : ∀ t : ℤ, t ^ 2 ≤ 0 → t = 0 := fun t ht => pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm ht (sq_nonneg t))
-  have h0 := z (x 0) (by linarith); have h1 := z (x 1) (by linarith); have h2 := z (x 2) (by linarith)
+  have z : ∀ t : ℤ, t ^ 2 ≤ 0 → t = 0 :=
+      fun t ht => pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm ht (sq_nonneg t))
+  have h0 := z (x 0) (by linarith); have h1 := z (x 1) (by linarith); have h2 :=
+      z (x 2) (by linarith)
   have h3 := z (x 3) (by linarith); have h4 := z (x 4) (by linarith)
   funext i; fin_cases i <;> simp [h0, h1, h2, h3, h4]
 
@@ -97,8 +101,10 @@ theorem posDef_g9 : IntQF.PosDef (ofMatrixZ g9) := by
     rw [e]; exact not_lt.mp h
   have p0 := sq_nonneg (x 0); have p1 := sq_nonneg (x 1); have p01 := sq_nonneg (x 0 - x 1)
   have p2 := sq_nonneg (x 2); have p3 := sq_nonneg (x 3); have p4 := sq_nonneg (x 4)
-  have z : ∀ t : ℤ, t ^ 2 ≤ 0 → t = 0 := fun t ht => pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm ht (sq_nonneg t))
-  have h0 := z (x 0) (by linarith); have h1 := z (x 1) (by linarith); have h2 := z (x 2) (by linarith)
+  have z : ∀ t : ℤ, t ^ 2 ≤ 0 → t = 0 :=
+      fun t ht => pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm ht (sq_nonneg t))
+  have h0 := z (x 0) (by linarith); have h1 := z (x 1) (by linarith); have h2 :=
+      z (x 2) (by linarith)
   have h3 := z (x 3) (by linarith); have h4 := z (x 4) (by linarith)
   funext i; fin_cases i <;> simp [h0, h1, h2, h3, h4]
 
@@ -181,7 +187,8 @@ theorem flip_g3 : flipᵀ * g3 * flip = gb3 := by rw [g3_eq]; decide
 
 theorem flip_g9 : flipᵀ * g9 * flip = gb9 := by rw [g9_eq]; decide
 
-theorem map_orthSumMat {a b : ℕ} (A : Matrix (Fin a) (Fin a) ℤ) (S : Matrix (Fin b) (Fin b) ℤ) :
+theorem map_orthogonalSumMatrix {a b : ℕ} (A : Matrix (Fin a) (Fin a) ℤ)
+    (S : Matrix (Fin b) (Fin b) ℤ) :
     (Cassels.orthSumMat A S).map (Int.cast : ℤ → ℚ_[2]) =
       Cassels.orthSumMat (A.map Int.cast) (S.map Int.cast) := by
   ext i j
@@ -189,12 +196,14 @@ theorem map_orthSumMat {a b : ℕ} (A : Matrix (Fin a) (Fin a) ℤ) (S : Matrix 
   obtain ⟨j, rfl⟩ := finSumFinEquiv.surjective j
   rcases i with i | i <;> rcases j with j | j <;> simp [Cassels.orthSumMat]
 
-theorem mat_ell0 : (Cassels.DyBlock.ell 0).mat = (!![2, 1; 1, 2] : Matrix (Fin 2) (Fin 2) ℤ).map Int.cast := by
+theorem matrix_ell0 : (Cassels.DyBlock.ell 0).mat =
+    (!![2, 1; 1, 2] : Matrix (Fin 2) (Fin 2) ℤ).map Int.cast := by
   show ((2 : ℚ_[2]) ^ (0 : ℤ) • !![(2 : ℚ_[2]), 1; 1, 2] : Matrix (Fin 2) (Fin 2) ℚ_[2]) =
     (!![2, 1; 1, 2] : Matrix (Fin 2) (Fin 2) ℤ).map Int.cast
   rw [zpow_zero, one_smul]; ext i j; fin_cases i <;> fin_cases j <;> simp
 
-theorem mat_sq0 (u : ℤ) : (Cassels.DyBlock.sq 0 u).mat = (!![u] : Matrix (Fin 1) (Fin 1) ℤ).map Int.cast := by
+theorem matrix_sq0 (u : ℤ) : (Cassels.DyBlock.sq 0 u).mat =
+    (!![u] : Matrix (Fin 1) (Fin 1) ℤ).map Int.cast := by
   show (!![(2 : ℚ_[2]) ^ (0 : ℤ) * (u : ℚ_[2])] : Matrix (Fin 1) (Fin 1) ℚ_[2]) =
     (!![u] : Matrix (Fin 1) (Fin 1) ℤ).map Int.cast
   ext i j; fin_cases i; fin_cases j; simp
@@ -204,34 +213,42 @@ theorem map_zero_fin0 : (0 : Matrix (Fin 0) (Fin 0) ℤ).map (Int.cast : ℤ →
 
 /-- `blocks3` as an integral block matrix. -/
 def ib3 : Matrix (Fin 5) (Fin 5) ℤ := Cassels.orthSumMat !![2, 1; 1, 2]
-  (Cassels.orthSumMat !![1] (Cassels.orthSumMat !![1] (Cassels.orthSumMat !![1] (0 : Matrix (Fin 0) (Fin 0) ℤ))))
+  (Cassels.orthSumMat !![1] (Cassels.orthSumMat !![1]
+  (Cassels.orthSumMat !![1] (0 : Matrix (Fin 0) (Fin 0) ℤ))))
 
 /-- `blocks9` as an integral block matrix. -/
 def ib9 : Matrix (Fin 5) (Fin 5) ℤ := Cassels.orthSumMat !![2, 1; 1, 2]
-  (Cassels.orthSumMat !![3] (Cassels.orthSumMat !![1] (Cassels.orthSumMat !![1] (0 : Matrix (Fin 0) (Fin 0) ℤ))))
+  (Cassels.orthSumMat !![3] (Cassels.orthSumMat !![1]
+  (Cassels.orthSumMat !![1] (0 : Matrix (Fin 0) (Fin 0) ℤ))))
 
 theorem ib3_eq : ib3 = gb3 := by decide
 
 theorem ib9_eq : ib9 = gb9 := by decide
 
-theorem dyMat_blocks3_eq : Cassels.dyMat blocks3 = ib3.map Int.cast := by
-  show Cassels.orthSumMat _ (Cassels.orthSumMat _ (Cassels.orthSumMat _ (Cassels.orthSumMat _ 0))) = _
-  rw [ib3, map_orthSumMat, map_orthSumMat, map_orthSumMat, map_orthSumMat, map_zero_fin0, mat_ell0, mat_sq0]
+theorem dyadicMatrix_blocks3_eq : Cassels.dyMat blocks3 = ib3.map Int.cast := by
+  show Cassels.orthSumMat _ (Cassels.orthSumMat _
+      (Cassels.orthSumMat _ (Cassels.orthSumMat _ 0))) = _
+  rw [ib3, map_orthogonalSumMatrix, map_orthogonalSumMatrix, map_orthogonalSumMatrix,
+      map_orthogonalSumMatrix, map_zero_fin0, matrix_ell0, matrix_sq0]
   rfl
 
-theorem dyMat_blocks9_eq : Cassels.dyMat blocks9 = ib9.map Int.cast := by
-  show Cassels.orthSumMat _ (Cassels.orthSumMat _ (Cassels.orthSumMat _ (Cassels.orthSumMat _ 0))) = _
-  rw [ib9, map_orthSumMat, map_orthSumMat, map_orthSumMat, map_orthSumMat, map_zero_fin0, mat_ell0, mat_sq0,
-    mat_sq0]
+theorem dyadicMatrix_blocks9_eq : Cassels.dyMat blocks9 = ib9.map Int.cast := by
+  show Cassels.orthSumMat _ (Cassels.orthSumMat _
+      (Cassels.orthSumMat _ (Cassels.orthSumMat _ 0))) = _
+  rw [ib9, map_orthogonalSumMatrix, map_orthogonalSumMatrix, map_orthogonalSumMatrix,
+    map_orthogonalSumMatrix, map_zero_fin0, matrix_ell0, matrix_sq0,
+    matrix_sq0]
   rfl
 
-theorem dyMat_blocks3 :
-    (Cassels.dyMat blocks3).submatrix (Fin.cast rfl) (Fin.cast rfl) = gb3.map (Int.cast : ℤ → ℚ_[2]) := by
-  rw [dyMat_blocks3_eq, ib3_eq]; rfl
+theorem dyadicMatrix_blocks3 :
+    (Cassels.dyMat blocks3).submatrix (Fin.cast rfl) (Fin.cast rfl) =
+    gb3.map (Int.cast : ℤ → ℚ_[2]) := by
+  rw [dyadicMatrix_blocks3_eq, ib3_eq]; rfl
 
-theorem dyMat_blocks9 :
-    (Cassels.dyMat blocks9).submatrix (Fin.cast rfl) (Fin.cast rfl) = gb9.map (Int.cast : ℤ → ℚ_[2]) := by
-  rw [dyMat_blocks9_eq, ib9_eq]; rfl
+theorem dyadicMatrix_blocks9 :
+    (Cassels.dyMat blocks9).submatrix (Fin.cast rfl) (Fin.cast rfl) =
+    gb9.map (Int.cast : ℤ → ℚ_[2]) := by
+  rw [dyadicMatrix_blocks9_eq, ib9_eq]; rfl
 
 theorem isTwoSymbolOf_g3 : IsTwoSymbolOf (g3.map (Int.cast : ℤ → ℚ_[2])) tau3 := by
   refine ⟨blocks3, ?_, ?_, rfl, ?_, ?_⟩
@@ -242,7 +259,7 @@ theorem isTwoSymbolOf_g3 : IsTwoSymbolOf (g3.map (Int.cast : ℤ → ℚ_[2])) t
     simp only [blocks3, List.mem_cons, List.not_mem_nil, or_false] at hb
     rcases hb with rfl | rfl | rfl | rfl <;> simp [blockExp]
   · have h := zpEquiv_of_int 2 flip flip_det flip_g3
-    rw [← dyMat_blocks3] at h
+    rw [← dyadicMatrix_blocks3] at h
     exact h
   · funext k
     by_cases hk : k = 0
@@ -267,7 +284,7 @@ theorem isTwoSymbolOf_g9 : IsTwoSymbolOf (g9.map (Int.cast : ℤ → ℚ_[2])) t
     simp only [blocks9, List.mem_cons, List.not_mem_nil, or_false] at hb
     rcases hb with rfl | rfl | rfl | rfl <;> simp [blockExp]
   · have h := zpEquiv_of_int 2 flip flip_det flip_g9
-    rw [← dyMat_blocks9] at h
+    rw [← dyadicMatrix_blocks9] at h
     exact h
   · funext k
     by_cases hk : k = 0
@@ -286,12 +303,15 @@ theorem isTwoSymbolOf_g9 : IsTwoSymbolOf (g9.map (Int.cast : ℤ → ℚ_[2])) t
 /-! ### The 3-adic symbols -/
 
 /-- `1^{-4}3^{-1}`, the 3-adic symbol of `A₂ ⊥ I₃`. -/
-def sig3 : OddSymbol := fun k => if k = 0 then ⟨4, .minus⟩ else if k = 1 then ⟨1, .minus⟩ else OddFactor.trivial
+def symbol3 : OddSymbol :=
+  fun k => if k = 0 then ⟨4, .minus⟩ else if k = 1 then ⟨1, .minus⟩ else OddFactor.trivial
 
 /-- `1^{-3}3^{-2}`, the 3-adic symbol of `A₂ ⊥ ⟨3⟩ ⊥ I₂`. -/
-def sig9 : OddSymbol := fun k => if k = 0 then ⟨3, .minus⟩ else if k = 1 then ⟨2, .minus⟩ else OddFactor.trivial
+def symbol9 : OddSymbol :=
+  fun k => if k = 0 then ⟨3, .minus⟩ else if k = 1 then ⟨2, .minus⟩ else OddFactor.trivial
 
-/-- The change of basis `(e₀, e₀ + 2e₁, e₂, e₃, e₄)`, of determinant `2`, diagonalizing `A₂` over `ℤ₃`. -/
+/-- The change of basis `(e₀, e₀ + 2e₁, e₂, e₃, e₄)`, of determinant `2`, diagonalizing `A₂` over
+`ℤ₃`. -/
 def T3 : Matrix (Fin 5) (Fin 5) ℤ :=
   !![1, 1, 0, 0, 0; 0, 2, 0, 0, 0; 0, 0, 1, 0, 0; 0, 0, 0, 1, 0; 0, 0, 0, 0, 1]
 
@@ -308,10 +328,12 @@ noncomputable def u3 : Fin 5 → ℚ_[3] := ![2, 2, 1, 1, 1]
 theorem norm_u3 (i : Fin 5) : ‖u3 i‖ = 1 := by
   fin_cases i <;> simp [u3, norm_two_padic_three]
 
-theorem isOddSymbolOf_g3 : IsOddSymbolOf 3 (g3.map (Int.cast : ℤ → ℚ_[3])) sig3 := by
+theorem isOddSymbolOf_g3 : IsOddSymbolOf 3 (g3.map (Int.cast : ℤ → ℚ_[3])) symbol3 := by
   refine ⟨![0, 1, 0, 0, 0], u3, norm_u3, ?_, ?_⟩
-  · have e : (Matrix.diagonal fun i => ((3 : ℕ) : ℚ_[3]) ^ ((![0, 1, 0, 0, 0] : Fin 5 → ℕ) i) * u3 i) =
-        (Matrix.diagonal ![2, 6, 1, 1, 1] : Matrix (Fin 5) (Fin 5) ℤ).map (Int.cast : ℤ → ℚ_[3]) := by
+  · have e : (Matrix.diagonal fun i => ((3 : ℕ) :
+        ℚ_[3]) ^ ((![0, 1, 0, 0, 0] : Fin 5 → ℕ) i) * u3 i) =
+        (Matrix.diagonal ![2, 6, 1, 1, 1] : Matrix (Fin 5) (Fin 5) ℤ).map
+            (Int.cast : ℤ → ℚ_[3]) := by
       ext i j; fin_cases i <;> fin_cases j <;> norm_num [u3, Matrix.diagonal]
     rw [e]
     exact zpEquiv_of_int 3 T3 T3_det T3_g3
@@ -320,30 +342,35 @@ theorem isOddSymbolOf_g3 : IsOddSymbolOf 3 (g3.map (Int.cast : ℤ → ℚ_[3]))
     · have hp : (∏ i : {i : Fin 5 // (![0, 1, 0, 0, 0] : Fin 5 → ℕ) i = 0}, u3 i) = 2 := by
         rw [← Finset.prod_subtype ({0, 2, 3, 4} : Finset (Fin 5)) (by decide) u3]
         simp [u3, Finset.prod_insert]
-      simp only [sig3, oddSymbolOfDiag, ite_true, hp, not_isSquare_two_padic_three, ite_false,
+      simp only [symbol3, oddSymbolOfDiag, ite_true, hp, not_isSquare_two_padic_three, ite_false,
         OddFactor.mk.injEq, and_true]
       rw [Fintype.card_subtype]; decide
     · have hp : (∏ i : {i : Fin 5 // (![0, 1, 0, 0, 0] : Fin 5 → ℕ) i = 0 + 1}, u3 i) = 2 := by
         rw [← Finset.prod_subtype ({1} : Finset (Fin 5)) (by decide) u3]
         simp [u3]
-      simp only [sig3, oddSymbolOfDiag, show (0 + 1 : ℕ) ≠ 0 by omega, ite_false, ite_true, hp,
+      simp only [symbol3, oddSymbolOfDiag, show (0 + 1 : ℕ) ≠ 0 by omega, ite_false, ite_true, hp,
         not_isSquare_two_padic_three, OddFactor.mk.injEq, and_true]
       rw [Fintype.card_subtype]; decide
     · have he : ∀ i : Fin 5, (![0, 1, 0, 0, 0] : Fin 5 → ℕ) i ≠ k + 1 + 1 := by
         intro i; fin_cases i <;> simp
-      have : IsEmpty {i : Fin 5 // (![0, 1, 0, 0, 0] : Fin 5 → ℕ) i = k + 1 + 1} := ⟨fun ⟨i, hi⟩ => he i hi⟩
-      have hsq : IsSquare (∏ i : {i : Fin 5 // (![0, 1, 0, 0, 0] : Fin 5 → ℕ) i = k + 1 + 1}, u3 i) := by
+      have : IsEmpty {i : Fin 5 // (![0, 1, 0, 0, 0] : Fin 5 → ℕ) i = k + 1 + 1} :=
+          ⟨fun ⟨i, hi⟩ => he i hi⟩
+      have hsq : IsSquare (∏ i : {i : Fin 5 // (![0, 1, 0, 0, 0] : Fin 5 → ℕ) i =
+          k + 1 + 1}, u3 i) := by
         rw [Finset.univ_eq_empty, Finset.prod_empty]; exact ⟨1, (mul_one 1).symm⟩
-      simp only [sig3, oddSymbolOfDiag, show k + 1 + 1 ≠ 0 by omega, show k + 1 + 1 ≠ 1 by omega, ite_false,
+      simp only [symbol3, oddSymbolOfDiag, show k + 1 + 1 ≠ 0 by omega,
+        show k + 1 + 1 ≠ 1 by omega, ite_false,
         OddFactor.trivial, hsq, ite_true, OddFactor.mk.injEq, and_true]
       symm
       rw [Fintype.card_eq_zero_iff]
       exact ⟨fun ⟨i, hi⟩ => he i hi⟩
 
-theorem isOddSymbolOf_g9 : IsOddSymbolOf 3 (g9.map (Int.cast : ℤ → ℚ_[3])) sig9 := by
+theorem isOddSymbolOf_g9 : IsOddSymbolOf 3 (g9.map (Int.cast : ℤ → ℚ_[3])) symbol9 := by
   refine ⟨![0, 1, 1, 0, 0], u3, norm_u3, ?_, ?_⟩
-  · have e : (Matrix.diagonal fun i => ((3 : ℕ) : ℚ_[3]) ^ ((![0, 1, 1, 0, 0] : Fin 5 → ℕ) i) * u3 i) =
-        (Matrix.diagonal ![2, 6, 3, 1, 1] : Matrix (Fin 5) (Fin 5) ℤ).map (Int.cast : ℤ → ℚ_[3]) := by
+  · have e : (Matrix.diagonal fun i => ((3 : ℕ) :
+        ℚ_[3]) ^ ((![0, 1, 1, 0, 0] : Fin 5 → ℕ) i) * u3 i) =
+        (Matrix.diagonal ![2, 6, 3, 1, 1] : Matrix (Fin 5) (Fin 5) ℤ).map
+            (Int.cast : ℤ → ℚ_[3]) := by
       ext i j; fin_cases i <;> fin_cases j <;> norm_num [u3, Matrix.diagonal]
     rw [e]
     exact zpEquiv_of_int 3 T3 T3_det T3_g9
@@ -352,21 +379,24 @@ theorem isOddSymbolOf_g9 : IsOddSymbolOf 3 (g9.map (Int.cast : ℤ → ℚ_[3]))
     · have hp : (∏ i : {i : Fin 5 // (![0, 1, 1, 0, 0] : Fin 5 → ℕ) i = 0}, u3 i) = 2 := by
         rw [← Finset.prod_subtype ({0, 3, 4} : Finset (Fin 5)) (by decide) u3]
         simp [u3, Finset.prod_insert]
-      simp only [sig9, oddSymbolOfDiag, ite_true, hp, not_isSquare_two_padic_three, ite_false,
+      simp only [symbol9, oddSymbolOfDiag, ite_true, hp, not_isSquare_two_padic_three, ite_false,
         OddFactor.mk.injEq, and_true]
       rw [Fintype.card_subtype]; decide
     · have hp : (∏ i : {i : Fin 5 // (![0, 1, 1, 0, 0] : Fin 5 → ℕ) i = 0 + 1}, u3 i) = 2 := by
         rw [← Finset.prod_subtype ({1, 2} : Finset (Fin 5)) (by decide) u3]
         simp [u3, Finset.prod_insert]
-      simp only [sig9, oddSymbolOfDiag, show (0 + 1 : ℕ) ≠ 0 by omega, ite_false, ite_true, hp,
+      simp only [symbol9, oddSymbolOfDiag, show (0 + 1 : ℕ) ≠ 0 by omega, ite_false, ite_true, hp,
         not_isSquare_two_padic_three, OddFactor.mk.injEq, and_true]
       rw [Fintype.card_subtype]; decide
     · have he : ∀ i : Fin 5, (![0, 1, 1, 0, 0] : Fin 5 → ℕ) i ≠ k + 1 + 1 := by
         intro i; fin_cases i <;> simp
-      have : IsEmpty {i : Fin 5 // (![0, 1, 1, 0, 0] : Fin 5 → ℕ) i = k + 1 + 1} := ⟨fun ⟨i, hi⟩ => he i hi⟩
-      have hsq : IsSquare (∏ i : {i : Fin 5 // (![0, 1, 1, 0, 0] : Fin 5 → ℕ) i = k + 1 + 1}, u3 i) := by
+      have : IsEmpty {i : Fin 5 // (![0, 1, 1, 0, 0] : Fin 5 → ℕ) i = k + 1 + 1} :=
+          ⟨fun ⟨i, hi⟩ => he i hi⟩
+      have hsq : IsSquare (∏ i : {i : Fin 5 // (![0, 1, 1, 0, 0] : Fin 5 → ℕ) i =
+          k + 1 + 1}, u3 i) := by
         rw [Finset.univ_eq_empty, Finset.prod_empty]; exact ⟨1, (mul_one 1).symm⟩
-      simp only [sig9, oddSymbolOfDiag, show k + 1 + 1 ≠ 0 by omega, show k + 1 + 1 ≠ 1 by omega, ite_false,
+      simp only [symbol9, oddSymbolOfDiag, show k + 1 + 1 ≠ 0 by omega,
+        show k + 1 + 1 ≠ 1 by omega, ite_false,
         OddFactor.trivial, hsq, ite_true, OddFactor.mk.injEq, and_true]
       symm
       rw [Fintype.card_eq_zero_iff]
@@ -376,7 +406,8 @@ theorem isOddSymbolOf_g9 : IsOddSymbolOf 3 (g9.map (Int.cast : ℤ → ℚ_[3]))
 
 theorem pMassTwo_tau3 : pMassTwo tau3 1 = 2 / 9 := by
   have hd : diagProdTwo tau3 1 = 2 / 9 := by
-    simp (config := { decide := true }) [diagProdTwo, halfFactor, tau3, Finset.prod_range_succ, twoSpecies,
+    simp (config :=
+      { decide := true }) [diagProdTwo, halfFactor, tau3, Finset.prod_range_succ, twoSpecies,
       IsBound, octane, TwoFactor.trivial, Species.diagFactor, lowerProd, Sign.toInt]
     norm_num
   have hc : crossExp (fun k => (tau3 k).dim) 1 = 0 := by decide
@@ -386,7 +417,8 @@ theorem pMassTwo_tau3 : pMassTwo tau3 1 = 2 / 9 := by
 
 theorem pMassTwo_tau9 : pMassTwo tau9 1 = 2 / 15 := by
   have hd : diagProdTwo tau9 1 = 2 / 15 := by
-    simp (config := { decide := true }) [diagProdTwo, halfFactor, tau9, Finset.prod_range_succ, twoSpecies,
+    simp (config :=
+      { decide := true }) [diagProdTwo, halfFactor, tau9, Finset.prod_range_succ, twoSpecies,
       IsBound, octane, TwoFactor.trivial, Species.diagFactor, lowerProd, Sign.toInt]
     norm_num
   have hc : crossExp (fun k => (tau9 k).dim) 1 = 0 := by decide
@@ -394,28 +426,30 @@ theorem pMassTwo_tau9 : pMassTwo tau9 1 = 2 / 15 := by
   have hII' : nII' tau9 1 = 0 := by decide
   rw [pMassTwo, hd, hc, hII, hII']; norm_num
 
-theorem stdP_two_five (d : ℤ) : (stdP 2 5 d : ℝ) = 32 / 45 := by
+theorem standardP_two_five (d : ℤ) : (stdP 2 5 d : ℝ) = 32 / 45 := by
   have h : stdP 2 5 d = 32 / 45 := by simp [stdP, lowerProd, Finset.prod_range_succ]; norm_num
   rw [h]; norm_num
 
-theorem stdP_three_five (d : ℤ) : (stdP 3 5 d : ℝ) = 729 / 1280 := by
+theorem standardP_three_five (d : ℤ) : (stdP 3 5 d : ℝ) = 729 / 1280 := by
   have h : stdP 3 5 d = 729 / 1280 := by simp [stdP, lowerProd, Finset.prod_range_succ]; norm_num
   rw [h]; norm_num
 
-theorem pMassOdd_sig3 : pMassOdd 3 sig3 2 = 729 / 320 := by
-  have hd : (∏ k ∈ Finset.range 2, (oddSpecies 3 (sig3 k)).diagFactor 3) = 81 / 320 := by
-    simp [sig3, Finset.prod_range_succ, oddSpecies, Species.diagFactor, lowerProd, Sign.flip, Sign.toInt]
+theorem pMassOdd_symbol3 : pMassOdd 3 symbol3 2 = 729 / 320 := by
+  have hd : (∏ k ∈ Finset.range 2, (oddSpecies 3 (symbol3 k)).diagFactor 3) = 81 / 320 := by
+    simp [symbol3, Finset.prod_range_succ, oddSpecies, Species.diagFactor, lowerProd,
+        Sign.flip, Sign.toInt]
     norm_num
-  have hc : crossExp (fun k => (sig3 k).dim) 2 = 4 := by decide
+  have hc : crossExp (fun k => (symbol3 k).dim) 2 = 4 := by decide
   have h3 : Real.sqrt 3 ^ 4 = 9 := by
     rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, Real.sq_sqrt (by norm_num)]; norm_num
   rw [pMassOdd, hd, hc]; push_cast; rw [h3]; norm_num
 
-theorem pMassOdd_sig9 : pMassOdd 3 sig9 2 = 729 / 64 := by
-  have hd : (∏ k ∈ Finset.range 2, (oddSpecies 3 (sig9 k)).diagFactor 3) = 27 / 64 := by
-    simp [sig9, Finset.prod_range_succ, oddSpecies, Species.diagFactor, lowerProd, Sign.flip, Sign.toInt]
+theorem pMassOdd_symbol9 : pMassOdd 3 symbol9 2 = 729 / 64 := by
+  have hd : (∏ k ∈ Finset.range 2, (oddSpecies 3 (symbol9 k)).diagFactor 3) = 27 / 64 := by
+    simp [symbol9, Finset.prod_range_succ, oddSpecies, Species.diagFactor, lowerProd,
+        Sign.flip, Sign.toInt]
     norm_num
-  have hc : crossExp (fun k => (sig9 k).dim) 2 = 6 := by decide
+  have hc : crossExp (fun k => (symbol9 k).dim) 2 = 6 := by decide
   have h3 : Real.sqrt 3 ^ 6 = 27 := by
     rw [show (6 : ℕ) = 2 * 3 from rfl, pow_mul, Real.sq_sqrt (by norm_num)]; norm_num
   rw [pMassOdd, hd, hc]; push_cast; rw [h3]; norm_num
@@ -444,7 +478,8 @@ theorem posDefGram_a2 : PosDefGram a2 := by
   by_contra h
   apply hx
   have p0 := sq_nonneg (x 0); have p1 := sq_nonneg (x 1); have p01 := sq_nonneg (x 0 - x 1)
-  have z : ∀ t : ℚ, t ^ 2 ≤ 0 → t = 0 := fun t ht => pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm ht (sq_nonneg t))
+  have z : ∀ t : ℚ, t ^ 2 ≤ 0 → t = 0 :=
+      fun t ht => pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm ht (sq_nonneg t))
   have h0 := z (x 0) (by linarith); have h1 := z (x 1) (by linarith)
   funext i; fin_cases i <;> simp [h0, h1]
 
@@ -462,7 +497,8 @@ theorem posDefGram_a2Line (d : ℤ) (hd : 0 < d) :
   have hd' : (0 : ℚ) < d := by exact_mod_cast hd
   have p0 := sq_nonneg (x 0); have p1 := sq_nonneg (x 1); have p01 := sq_nonneg (x 0 - x 1)
   have p2 := mul_nonneg hd'.le (sq_nonneg (x 2))
-  have z : ∀ t : ℚ, t ^ 2 ≤ 0 → t = 0 := fun t ht => pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm ht (sq_nonneg t))
+  have z : ∀ t : ℚ, t ^ 2 ≤ 0 → t = 0 :=
+      fun t ht => pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm ht (sq_nonneg t))
   have h0 := z (x 0) (by linarith); have h1 := z (x 1) (by linarith)
   have h2 := z (x 2) (by nlinarith)
   funext i; fin_cases i <;> simp [h0, h1, h2]
@@ -472,23 +508,33 @@ theorem posDefGram_a23 : PosDefGram a23 := posDefGram_a2Line 3 (by norm_num)
 /-- The 24 automorphisms of `A₂ ⊥ ⟨d⟩` for `d = 2, 3`: those of `A₂` with `±1` on the line. Each
 use checks soundness and completeness for its own Gram matrix. -/
 def autA2Line : List (Matrix (Fin 3) (Fin 3) ℤ) :=
-  [!![-1, 0, 0; -1, 1, 0; 0, 0, -1], !![-1, 0, 0; -1, 1, 0; 0, 0, 1], !![-1, 1, 0; -1, 0, 0; 0, 0, -1],
-    !![-1, 1, 0; -1, 0, 0; 0, 0, 1], !![-1, 0, 0; 0, -1, 0; 0, 0, -1], !![-1, 0, 0; 0, -1, 0; 0, 0, 1],
-    !![-1, 1, 0; 0, 1, 0; 0, 0, -1], !![-1, 1, 0; 0, 1, 0; 0, 0, 1], !![0, -1, 0; -1, 0, 0; 0, 0, -1],
-    !![0, -1, 0; -1, 0, 0; 0, 0, 1], !![0, 1, 0; -1, 1, 0; 0, 0, -1], !![0, 1, 0; -1, 1, 0; 0, 0, 1],
-    !![0, -1, 0; 1, -1, 0; 0, 0, -1], !![0, -1, 0; 1, -1, 0; 0, 0, 1], !![0, 1, 0; 1, 0, 0; 0, 0, -1],
-    !![0, 1, 0; 1, 0, 0; 0, 0, 1], !![1, -1, 0; 0, -1, 0; 0, 0, -1], !![1, -1, 0; 0, -1, 0; 0, 0, 1],
+  [!![-1, 0, 0; -1, 1, 0; 0, 0, -1], !![-1, 0, 0; -1, 1, 0; 0, 0, 1],
+    !![-1, 1, 0; -1, 0, 0; 0, 0, -1],
+    !![-1, 1, 0; -1, 0, 0; 0, 0, 1], !![-1, 0, 0; 0, -1, 0; 0, 0, -1],
+    !![-1, 0, 0; 0, -1, 0; 0, 0, 1],
+    !![-1, 1, 0; 0, 1, 0; 0, 0, -1], !![-1, 1, 0; 0, 1, 0; 0, 0, 1],
+        !![0, -1, 0; -1, 0, 0; 0, 0, -1],
+    !![0, -1, 0; -1, 0, 0; 0, 0, 1], !![0, 1, 0; -1, 1, 0; 0, 0, -1],
+        !![0, 1, 0; -1, 1, 0; 0, 0, 1],
+    !![0, -1, 0; 1, -1, 0; 0, 0, -1], !![0, -1, 0; 1, -1, 0; 0, 0, 1],
+        !![0, 1, 0; 1, 0, 0; 0, 0, -1],
+    !![0, 1, 0; 1, 0, 0; 0, 0, 1], !![1, -1, 0; 0, -1, 0; 0, 0, -1],
+        !![1, -1, 0; 0, -1, 0; 0, 0, 1],
     !![1, 0, 0; 0, 1, 0; 0, 0, -1], !![1, 0, 0; 0, 1, 0; 0, 0, 1], !![1, -1, 0; 1, 0, 0; 0, 0, -1],
     !![1, -1, 0; 1, 0, 0; 0, 0, 1], !![1, 0, 0; 1, -1, 0; 0, 0, -1], !![1, 0, 0; 1, -1, 0; 0, 0, 1]]
 
 /-- `|Aut(A₂)| = 12` (certified enumeration). -/
 theorem card_aut_a2 : Nat.card (Aut (ofMatrixZ a2)) = 12 :=
-  card_aut_eq_of_cert (posDef_ofMatrixZ_of_posDefGram _ posDefGram_a2) (C := !![4, 2; 2, 4]) (D := 12) (B := 1) (by decide) (by norm_num)
-    (by decide) [!![-1, 0; -1, 1], !![-1, 1; -1, 0], !![-1, 0; 0, -1], !![-1, 1; 0, 1], !![0, -1; -1, 0], !![0, 1; -1, 1], !![0, -1; 1, -1], !![0, 1; 1, 0], !![1, -1; 0, -1], !![1, 0; 0, 1], !![1, -1; 1, 0], !![1, 0; 1, -1]] (by decide) (by decide) (by decide)
+  card_aut_eq_of_cert (posDef_ofMatrixZ_of_posDefGram _ posDefGram_a2) (C := !![4, 2; 2, 4])
+    (D := 12) (B := 1) (by decide) (by norm_num)
+    (by decide) [!![-1, 0; -1, 1], !![-1, 1; -1, 0], !![-1, 0; 0, -1], !![-1, 1; 0, 1],
+    !![0, -1; -1, 0], !![0, 1; -1, 1], !![0, -1; 1, -1], !![0, 1; 1, 0], !![1, -1; 0, -1],
+    !![1, 0; 0, 1], !![1, -1; 1, 0], !![1, 0; 1, -1]] (by decide) (by decide) (by decide)
 
 /-- `|Aut(A₂ ⊥ ⟨3⟩)| = 24` (certified enumeration). -/
 theorem card_aut_a23 : Nat.card (Aut (ofMatrixZ a23)) = 24 :=
-  card_aut_eq_of_cert (posDef_ofMatrixZ_of_posDefGram _ posDefGram_a23) (C := !![24, 12, 0; 12, 24, 0; 0, 0, 12]) (D := 72) (B := 1) (by decide)
+  card_aut_eq_of_cert (posDef_ofMatrixZ_of_posDefGram _ posDefGram_a23)
+    (C := !![24, 12, 0; 12, 24, 0; 0, 0, 12]) (D := 72) (B := 1) (by decide)
     (by norm_num) (by decide) autA2Line (by decide) (by decide) (by decide)
 
 /-- `A₂` has no vector of norm `1` (its norms are even). -/

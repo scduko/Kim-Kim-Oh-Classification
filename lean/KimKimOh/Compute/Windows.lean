@@ -14,6 +14,7 @@ def gList : List ℕ :=
     468, 979, 6135]
 
 /-- The window `g_t`: `gList` for `t < 27` and `(t + 4) 2^{t-2}` beyond. -/
-def gWin (t : ℕ) : ℕ := if h : t < 27 then gList[t]'(by simp [gList]; omega) else (t + 4) * 2 ^ (t - 2)
+def gWindow (t : ℕ) : ℕ :=
+  if h : t < 27 then gList[t]'(by simp [gList]; omega) else (t + 4) * 2 ^ (t - 2)
 
 end KimKimOh.Windows

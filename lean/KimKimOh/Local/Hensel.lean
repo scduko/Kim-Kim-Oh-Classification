@@ -60,7 +60,7 @@ theorem conj_add_expand (K : Matrix ι ι ℤ) (hK : Kᵀ = K) (X C : Matrix ι 
     Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc, transpose_transpose]
   module
 
-theorem diag_conj_eq_dot (M U : Matrix (Fin n) (Fin n) ℤ) (i : Fin n) :
+theorem diagonal_conj_eq_dot (M U : Matrix (Fin n) (Fin n) ℤ) (i : Fin n) :
     (Uᵀ * M * U) i i = (fun j => U j i) ⬝ᵥ (M *ᵥ fun j => U j i) := by
   simp only [Matrix.mul_apply, transpose_apply, dotProduct, mulVec, Finset.sum_mul,
     Finset.mul_sum]
@@ -149,7 +149,7 @@ theorem hensel_step (K : Matrix ι ι ℤ) (hK : Kᵀ = K) (S : Matrix (Fin n) (
     exact ⟨(N * U) i j + (N * U) j i + q ^ t * W i j, by ring⟩
   · rw [hentry, hc]
     obtain ⟨w, hw⟩ := hpar (fun j => U j i)
-    rw [show t + 1 - 1 = t by omega, ← diag_conj_eq_dot] at hw
+    rw [show t + 1 - 1 = t by omega, ← diagonal_conj_eq_dot] at hw
     exact ⟨(N * U) i i + w, by linear_combination q ^ (t + 1) * q * hw⟩
 
 /-- **Hensel's lemma**, for any modulus `q ≠ 0` and starting precision `s₀ ≥ 1`: if

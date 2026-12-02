@@ -4,33 +4,33 @@ import KimKimOh.Region
 # Every exception lies in the region (`sec:high`, `sec:finite`, `app:prescriptions`)
 
 `region_cover`: a maximal ternary `S` of minimum at least 2, in a reduced basis, is represented
-by `L` or has `P_t ≤ δ ≤ hiOf …` for some `t < 27` with `a ≤ 72`, or `a ≥ 73` within the class
+by `L` or has `P_t ≤ δ ≤ highOf …` for some `t < 27` with `a ≤ 72`, or `a ≥ 73` within the class
 bounds. The class bounds use the profile lists of the class of `a₀` (`classSkip`, `Acap`); the
-block bound uses the profiles of the block's chunks (`hiTab`, `hiOf`).
+block bound uses the profiles of the block's chunks (`highTable`, `highOf`).
 -/
 
 namespace KimKimOh
 
 open GramLattice Tables Primes
 
-theorem thr_eq (s a a₀ g : ℕ) (o : ℕ × ℕ × ℕ) :
-    thr s a a₀ g o = a * numO s a₀ g o / denO s a₀ o := by
-  unfold thr numO denO
+theorem threshold_eq (s a a₀ g : ℕ) (o : ℕ × ℕ × ℕ) :
+    threshold s a a₀ g o = a * numO s a₀ g o / denO s a₀ o := by
+  unfold threshold numO denO
   congr 1
   ring
 
 theorem denO_pos {j s a₀ : ℕ} {P₂ P₃ : List (List (ℕ × ℕ))} {o : ℕ × ℕ × ℕ}
-    (ho : o ∈ validOpts j s a₀ P₂ P₃) : 0 < denO s a₀ o := by
-  rw [validOpts, List.mem_filter] at ho
-  simp only [validOpt, Bool.and_eq_true, decide_eq_true_eq] at ho
+    (ho : o ∈ validOptions j s a₀ P₂ P₃) : 0 < denO s a₀ o := by
+  rw [validOptions, List.mem_filter] at ho
+  simp only [validOption, Bool.and_eq_true, decide_eq_true_eq] at ho
   unfold denO
   omega
 
 /-- From `3 P_t D² > 4 N'²` and `3 a² ≤ 4 δ`, `P_t ≤ δ`: the threshold is below `δ`. -/
-theorem thr_lt_of_skip {s a a₀ g Pt δ : ℕ} {o : ℕ × ℕ × ℕ} (hden : 0 < denO s a₀ o)
+theorem threshold_lt_of_skip {s a a₀ g Pt δ : ℕ} {o : ℕ × ℕ × ℕ} (hden : 0 < denO s a₀ o)
     (hskip : 4 * numO s a₀ g o ^ 2 < 3 * Pt * denO s a₀ o ^ 2) (h3a : 3 * a ^ 2 ≤ 4 * δ)
-    (hPt : Pt ≤ δ) : thr s a a₀ g o < δ := by
-  rw [thr_eq, Nat.div_lt_iff_lt_mul hden]
+    (hPt : Pt ≤ δ) : threshold s a a₀ g o < δ := by
+  rw [threshold_eq, Nat.div_lt_iff_lt_mul hden]
   by_contra hc
   push Not at hc
   set N := numO s a₀ g o
@@ -53,11 +53,11 @@ theorem thr_lt_of_skip {s a a₀ g Pt δ : ℕ} {o : ℕ × ℕ × ℕ} (hden : 
   nlinarith
 
 /-- From `a > ⌊4 N' / 3 D⌋` and `3 a² ≤ 4 δ`: the threshold is below `δ`. -/
-theorem thr_lt_of_aBound {s a a₀ g δ : ℕ} {o : ℕ × ℕ × ℕ} (hden : 0 < denO s a₀ o)
-    (ha : aBound s a₀ g o < a) (h3a : 3 * a ^ 2 ≤ 4 * δ) : thr s a a₀ g o < δ := by
+theorem threshold_lt_of_aBound {s a a₀ g δ : ℕ} {o : ℕ × ℕ × ℕ} (hden : 0 < denO s a₀ o)
+    (ha : aBound s a₀ g o < a) (h3a : 3 * a ^ 2 ≤ 4 * δ) : threshold s a a₀ g o < δ := by
   unfold aBound at ha
   rw [Nat.div_lt_iff_lt_mul (by positivity)] at ha
-  rw [thr_eq, Nat.div_lt_iff_lt_mul hden]
+  rw [threshold_eq, Nat.div_lt_iff_lt_mul hden]
   set N := numO s a₀ g o
   set D := denO s a₀ o
   -- `4 a N < 3 D a² ≤ 4 D δ`
@@ -75,7 +75,7 @@ theorem thr_lt_of_aBound {s a a₀ g δ : ℕ} {o : ℕ × ℕ × ℕ} (hden : 0
 
 theorem pairsOK_mem {j s : ℕ} {L₂ L₃ : List (List (List (ℕ × ℕ)))} {a₀ : ℕ}
     (hok : pairsOK j s L₂ L₃ a₀ = true) {P₂ P₃ : List (List (ℕ × ℕ))}
-    (hP : (P₂, P₃) ∈ pairsOf L₂ L₃) : validOpts j s a₀ P₂ P₃ ≠ [] := by
+    (hP : (P₂, P₃) ∈ pairsOf L₂ L₃) : validOptions j s a₀ P₂ P₃ ≠ [] := by
   unfold pairsOK at hok
   rw [List.all_eq_true] at hok
   simpa [List.isEmpty_iff] using hok _ hP
@@ -87,7 +87,7 @@ theorem high_lt_of_classSkip {j s : ℕ} {L₂ L₃ : List (List (List (ℕ × �
   unfold classSkip at hskip
   rw [List.all_eq_true] at hskip
   obtain ⟨o, ho, hlt⟩ := List.any_eq_true.mp (hskip _ hP)
-  exact ⟨o, ho, thr_lt_of_skip (denO_pos ho) (Nat.blt_eq.mp hlt) h3a hPt⟩
+  exact ⟨o, ho, threshold_lt_of_skip (denO_pos ho) (Nat.blt_eq.mp hlt) h3a hPt⟩
 
 theorem high_lt_of_Acap {j s : ℕ} {L₂ L₃ : List (List (List (ℕ × ℕ)))} {a a₀ t δ : ℕ}
     (hδ : 0 < δ) (hok : pairsOK j s L₂ L₃ a₀ = true) (ha : Acap j s L₂ L₃ a₀ t < a)
@@ -95,11 +95,11 @@ theorem high_lt_of_Acap {j s : ℕ} {L₂ L₃ : List (List (List (ℕ × ℕ)))
   refine high_lt_of_exists hδ fun P₂ P₃ hP => ?_
   have hne := pairsOK_mem hok hP
   have hle := (le_foldl_max (fun pr : List (List (ℕ × ℕ)) × List (List (ℕ × ℕ)) =>
-    minL ((validOpts j s a₀ pr.1 pr.2).map (aBound s a₀ (Windows.gWin t))))
+    minL ((validOptions j s a₀ pr.1 pr.2).map (aBound s a₀ (Windows.gWindow t))))
     (pairsOf L₂ L₃) 0).2 _ hP
-  obtain ⟨o, ho, hoeq⟩ := List.mem_map.mp (minL_mem (l := (validOpts j s a₀ P₂ P₃).map
-    (aBound s a₀ (Windows.gWin t))) (by simpa using hne))
-  refine ⟨o, ho, thr_lt_of_aBound (denO_pos ho) ?_ h3a⟩
+  obtain ⟨o, ho, hoeq⟩ := List.mem_map.mp (minL_mem (l := (validOptions j s a₀ P₂ P₃).map
+    (aBound s a₀ (Windows.gWindow t))) (by simpa using hne))
+  refine ⟨o, ho, threshold_lt_of_aBound (denO_pos ho) ?_ h3a⟩
   unfold Acap at ha
   simp only at hle
   omega
@@ -117,26 +117,26 @@ theorem pairsOK_mono {j s a₀ : ℕ} {L₂ L₃ L₂' L₃' : List (List (List 
   exact List.mem_flatMap.mpr ⟨P₂, h₂ _ hP₂, List.mem_map.mpr ⟨P₃, h₃ _ hP₃, rfl⟩⟩
 
 /-- For `a₀, a₁ ≥ 73` the valid options agree (all `x > 0`, `s x² ≤ 72`). -/
-theorem validOpts_big {j s a₀ a₁ : ℕ} (hs : s ≤ 2) (h₀ : 73 ≤ a₀) (h₁ : 73 ≤ a₁)
-    (P₂ P₃ : List (List (ℕ × ℕ))) : validOpts j s a₀ P₂ P₃ = validOpts j s a₁ P₂ P₃ := by
-  have hopt : optsOf a₀ P₂ P₃ = optsOf a₁ P₂ P₃ := by
-    unfold optsOf
+theorem validOptions_big {j s a₀ a₁ : ℕ} (hs : s ≤ 2) (h₀ : 73 ≤ a₀) (h₁ : 73 ≤ a₁)
+    (P₂ P₃ : List (List (ℕ × ℕ))) : validOptions j s a₀ P₂ P₃ = validOptions j s a₁ P₂ P₃ := by
+  have hopt : optionsOf a₀ P₂ P₃ = optionsOf a₁ P₂ P₃ := by
+    unfold optionsOf
     congr 1
     funext x
     have e0 : decide (a₀ < 73) = false := by simp; omega
     have e1 : decide (a₁ < 73) = false := by simp; omega
     simp only [e0, e1]
-  unfold validOpts
+  unfold validOptions
   rw [hopt]
   refine List.filter_congr fun o ho => ?_
-  obtain ⟨x, hx, hx0, o₂, -, o₃, -, rfl⟩ := mem_optsOf ho
+  obtain ⟨x, hx, hx0, o₂, -, o₃, -, rfl⟩ := mem_optionsOf ho
   have hx0' : x ≠ 0 := by rcases hx0 with h | h <;> omega
   have hx6 : x ≤ 6 := by simp [xList] at hx; omega
   have hsx : s * x * x ≤ 72 := by
     have : x * x ≤ 36 := Nat.mul_le_mul hx6 hx6
     calc s * x * x = s * (x * x) := by ring
       _ ≤ 2 * 36 := Nat.mul_le_mul hs this
-  unfold validOpt
+  unfold validOption
   simp only
   have e0 : decide (s * x * x < a₀) = true := by simp; omega
   have e1 : decide (s * x * x < a₁) = true := by simp; omega
@@ -150,7 +150,7 @@ theorem a0Of_spec {a : ℕ} (h : 73 ≤ a) :
 /-- The data of the block bounds for a host: the mask classes, the chunk indices, and the checked
 facts relating them to the profile masks and the class-level options. `hpairs` is Certificate 4.1
 (`cert:progressions`) for `2 ≤ a₀ ≤ 84`; for `a ≥ 73` the options depend only on `a mod 12`
-(`validOpts_big`, `a0Of_spec`). -/
+(`validOptions_big`, `a0Of_spec`). -/
 structure RegionData (H : HostSpec) where
   ml2 : ℕ → List ℕ
   ml3 : ℕ → List ℕ
@@ -167,18 +167,19 @@ def InRegion (H : HostSpec) (R : RegionData H) (a b c δ : ℕ) : Prop :=
   ∃ t < 27, Pc t ≤ δ ∧ δ < Pc (t + 1) ∧
     (a ≤ 72 ∨ (classSkip H.j H.s (H.prof2 (a0Of a % 4)) (H.prof3 (a0Of a % 3)) (a0Of a) t = false ∧
       a ≤ Acap H.j H.s (H.prof2 (a0Of a % 4)) (H.prof3 (a0Of a % 3)) (a0Of a) t)) ∧
-    δ ≤ hiOf (hiTab H.j H.s H.prof2 H.prof3 R.ml2 R.ml3 a t) R.pi2 R.pi3 a b c
+    δ ≤ highOf (highTable H.j H.s H.prof2 H.prof3 R.ml2 R.ml3 a t) R.pi2 R.pi3 a b c
 
 set_option maxHeartbeats 2000000 in
 /-- **Every exception lies in the region.** -/
 theorem region_cover (H : HostSpec) (R : RegionData H)
     (hK : H.LocalGlobal) {ι : Type*} [Fintype ι] (L : GramLattice ι)
     (hL : H.Target L)
-    (S : GramLattice (Fin 3)) (hmax : IsMaximal S.gram) (hred : (ternOf S).IsReduced)
-    (ha2 : 2 ≤ (ternOf S).a) :
-    L.Represents S ∨ InRegion H R (ternOf S).a.toNat (ternOf S).b.toNat (ternOf S).c.toNat
-      (ternOf S).delta.toNat := by
-  set g := ternOf S with hg
+    (S : GramLattice (Fin 3)) (hmax : IsMaximal S.gram) (hred : (Form3.ofLattice S).IsReduced)
+    (ha2 : 2 ≤ (Form3.ofLattice S).a) :
+    L.Represents S ∨ InRegion H R (Form3.ofLattice S).a.toNat (Form3.ofLattice S).b.toNat
+      (Form3.ofLattice S).c.toNat
+      (Form3.ofLattice S).delta.toNat := by
+  set g := Form3.ofLattice S with hg
   have hδ0 : 0 < g.delta := delta_pos S
   have hb0 := hred.b_nonneg
   have hac := hred.a_le_c
@@ -206,18 +207,18 @@ theorem region_cover (H : HostSpec) (R : RegionData H)
       exact ⟨a0Of a, by omega, by omega, by omega, by omega, by omega, fun h' => by omega,
         fun _ => rfl⟩
   have hr8a : r8 g.a % 4 = a % 4 := by unfold r8; omega
-  have hrp3a : rp 3 g.a = a % 3 := by unfold rp; omega
+  have hrp3a : residue 3 g.a = a % 3 := by unfold residue; omega
   have hch2 := chunk2_eq (by omega : g.a = a) (by omega : g.b = b) (by omega : g.c = c)
   have hch3 := chunk3_eq (by omega : g.a = a) (by omega : g.b = b) (by omega : g.c = c)
-  have hb2 : blk2 (a % 8) (b % 4) (c % 8) < 256 := by unfold blk2; omega
-  have hb3 : blk3 (a % 9) (b % 9) (c % 9) < 729 := by unfold blk3; omega
-  have hc2 : blk2 (a % 8) (b % 4) (c % 8) / 32 % 4 = a % 4 := by unfold blk2; omega
-  have hc3 : blk3 (a % 9) (b % 9) (c % 9) / 81 % 3 = a % 3 := by unfold blk3; omega
+  have hb2 : block2 (a % 8) (b % 4) (c % 8) < 256 := by unfold block2; omega
+  have hb3 : block3 (a % 9) (b % 9) (c % 9) < 729 := by unfold block3; omega
+  have hc2 : block2 (a % 8) (b % 4) (c % 8) / 32 % 4 = a % 4 := by unfold block2; omega
+  have hc3 : block3 (a % 9) (b % 9) (c % 9) / 81 % 3 = a % 3 := by unfold block3; omega
   have hr8 : r8 g.a % 4 = a₀ % 4 := by unfold r8; omega
-  have hrp3 : rp 3 g.a = a₀ % 3 := by unfold rp; omega
+  have hrp3 : residue 3 g.a = a₀ % 3 := by unfold residue; omega
   have hLc2 : ∀ P ∈ maskedProfs (H.prof2 (r8 g.a % 4)) (mget H.pm2 (chunk2 g)),
       P ∈ H.prof2 (a₀ % 4) := fun P hP => hr8 ▸ mem_maskedProfs hP
-  have hLc3 : ∀ P ∈ maskedProfs (H.prof3 (rp 3 g.a)) (mget H.pm3 (chunk3 g)),
+  have hLc3 : ∀ P ∈ maskedProfs (H.prof3 (residue 3 g.a)) (mget H.pm3 (chunk3 g)),
       P ∈ H.prof3 (a₀ % 3) := fun P hP => hrp3 ▸ mem_maskedProfs hP
   have hokc := R.hpairs a₀ h2' h84
   have hsmall : g.a < 73 → a₀ = g.a.toNat := fun h => hsm (by omega)
@@ -228,7 +229,8 @@ theorem region_cover (H : HostSpec) (R : RegionData H)
   have htP'Z : g.delta < (P (t + 1) : ℤ) := by rw [← hδZ]; exact_mod_cast htP'
   by_cases ht27 : 27 ≤ t
   · left
-    exact represents_of_tail H hK L hL S hmax hred t ht27 htPZ htP'Z a₀ hle hsmall hbig _ _ hLc2 hLc3 hokc
+    exact represents_of_tail H hK L hL S hmax hred t ht27 htPZ htP'Z a₀ hle hsmall hbig _ _
+        hLc2 hLc3 hokc
   push Not at ht27
   rw [P_eq (by omega)] at htP
   rw [P_eq (by omega)] at htP'
@@ -237,14 +239,15 @@ theorem region_cover (H : HostSpec) (R : RegionData H)
   · left
     obtain ⟨h73, hcls⟩ := hcls
     have ha0e := hbg h73
-    refine represents_of_high_lt H hK L hL S hmax hred t htP'Z a₀ hle hsmall hbig _ _ hLc2 hLc3 hokc ?_
+    refine represents_of_high_lt H hK L hL S hmax hred t htP'Z a₀ hle hsmall hbig _ _
+        hLc2 hLc3 hokc ?_
     rw [ha0e]
     rcases hcls with hc | hc
     · exact high_lt_of_classSkip hδpos hc h3a htP
     · rw [ha0e] at hokc
       exact high_lt_of_Acap hδpos hokc hc h3a
   -- the block bound
-  by_cases hreg : δ ≤ hiOf (hiTab H.j H.s H.prof2 H.prof3 R.ml2 R.ml3 a t) R.pi2 R.pi3 a b c
+  by_cases hreg : δ ≤ highOf (highTable H.j H.s H.prof2 H.prof3 R.ml2 R.ml3 a t) R.pi2 R.pi3 a b c
   · right
     refine ⟨t, ht27, htP, htP', ?_, hreg⟩
     by_cases h72 : a ≤ 72
@@ -255,19 +258,20 @@ theorem region_cover (H : HostSpec) (R : RegionData H)
       exact ⟨by simpa using this.1, by omega⟩
   · left
     push Not at hreg
-    rw [hiOf_hiTab _ _ _ _ _ _ ht27] at hreg
-    unfold hiEntry at hreg
+    rw [highOf_highTable _ _ _ _ _ _ ht27] at hreg
+    unfold highEntry at hreg
     have hhigh := (min_lt_iff.mp hreg).resolve_right (by omega)
     -- the chunk lists are the masked profiles of the actual chunks
     have hm2 := R.hm2 _ hb2
     have hm3 := R.hm3 _ hb3
     rw [hc2] at hm2
     rw [hc3] at hm3
-    refine represents_of_high_lt H hK L hL S hmax hred t htP'Z g.a.toNat le_rfl (fun _ => rfl) (fun h => hbig h |>.trans hle)
+    refine represents_of_high_lt H hK L hL S hmax hred t htP'Z g.a.toNat le_rfl (fun _ => rfl)
+      (fun h => hbig h |>.trans hle)
       (maskedProfs (H.prof2 (a % 4))
-        ((R.ml2 (a % 4)).getD (pget R.pi2 (blk2 (a % 8) (b % 4) (c % 8))) 0))
+        ((R.ml2 (a % 4)).getD (pget R.pi2 (block2 (a % 8) (b % 4) (c % 8))) 0))
       (maskedProfs (H.prof3 (a % 3))
-        ((R.ml3 (a % 3)).getD (pget R.pi3 (blk3 (a % 9) (b % 9) (c % 9))) 0))
+        ((R.ml3 (a % 3)).getD (pget R.pi3 (block3 (a % 9) (b % 9) (c % 9))) 0))
       (fun P hP => ?_) (fun P hP => ?_) ?_ hhigh
     · rw [hr8a, hch2, hm2] at hP; exact hP
     · rw [hrp3a, hch3, hm3] at hP; exact hP
@@ -282,7 +286,7 @@ theorem region_cover (H : HostSpec) (R : RegionData H)
         unfold pairsOK at hok ⊢
         rw [List.all_eq_true] at hok ⊢
         intro pr hpr
-        rw [validOpts_big hs2 (show 73 ≤ a by omega) h1]
+        rw [validOptions_big hs2 (show 73 ≤ a by omega) h1]
         exact hok pr hpr
 
 end KimKimOh

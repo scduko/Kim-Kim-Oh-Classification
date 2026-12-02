@@ -26,10 +26,10 @@ def main (xs : List String) : IO Unit := do
     amax := amax ++ [am]
     for a in List.range (am + 1) do
       if needEnum j s p2 p3 a t then
-        let hc := hiClass j s p2 p3 a t
+        let hc := highClass j s p2 p3 a t
         let mut n := 0
         for b in List.range (a / 2 + 1) do
-          n := n + ((hc + b * b) / a + 1 - cLo a b t)
+          n := n + ((hc + b * b) / a + 1 - cLow a b t)
         out := out ++ s!"{a} {t} {n}\n"
   IO.FS.writeFile s!"scripts/firstpass/data/heavy{h}.txt" out
   IO.println s!"amaxT: {amax}"

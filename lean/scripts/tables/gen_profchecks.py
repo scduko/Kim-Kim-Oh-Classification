@@ -1,9 +1,9 @@
-"""Emit the kernel checks of the per-chunk profiles and k-steps (KimKimOh/Tables/ProfCheck*.lean
-and the assembly ProfChecks.lean).
+"""Emit the kernel checks of the per-chunk profiles and k-steps (KimKimOh/Tables/ProfileCheck*.lean
+and the assembly ProfileChecks.lean).
 
 Usage: python3 -I gen_profchecks.py [OUTDIR]    (default KimKimOh/Tables)
 
-`profChunkOK3` (`profChunkOK2`) checks one chunk: every maximal residue satisfies a profile of the
+`profileChunkOK3` (`profileChunkOK2`) checks one chunk: every maximal residue satisfies a profile of the
 chunk's mask `pmask` and has the k-steps of the worst-step table `wst` (both from
 `gen_chunkdata.py`), against the certified table of `gen_tables.py`. At 3 the 729 chunks are
 checked in 27 theorems of 27 chunks, three theorems per file; at 2 the 256 chunks in 8 theorems
@@ -23,11 +23,11 @@ def main():
     imports, body = set(), []
     for name, (p, s, host) in SPECS.items():
         if p == 3:
-            groups, m, chk, mod = 27, 27, "profChunkOK3", "Profiles3"    # groups theorems of m chunks
-            files = [(f"ProfCheck{name}_{f}", list(range(3 * f, 3 * f + 3))) for f in range(FILES3)]
+            groups, m, chk, mod = 27, 27, "profileChunkOK3", "Profiles3"    # groups theorems of m chunks
+            files = [(f"ProfileCheck{name}_{f}", list(range(3 * f, 3 * f + 3))) for f in range(FILES3)]
         else:
-            groups, m, chk, mod = 8, 32, "profChunkOK2", "Profiles2"
-            files = [(f"ProfCheck{name}", list(range(8)))]
+            groups, m, chk, mod = 8, 32, "profileChunkOK2", "Profiles2"
+            files = [(f"ProfileCheck{name}", list(range(8)))]
         call = f"{chk} acc{name} {s} prof{name} pmask{name} wst{p}_{name[0]}"
         for fname, ks in files:
             lines = [HEADER, f"import KimKimOh.Tables.{mod}", "import KimKimOh.Tables.Data.ProfileData",
@@ -53,7 +53,7 @@ def main():
     local = ([HEADER] + sorted(imports)
              + ["", "/-!", "# The chunk checks of both hosts at 2 and 3", "-/", "", "namespace KimKimOh.Tables"]
              + body + ["", "end KimKimOh.Tables", ""])
-    with open(f"{out}/ProfChecks.lean", "w") as fh:
+    with open(f"{out}/ProfileChecks.lean", "w") as fh:
         fh.write("\n".join(local))
     print("ok")
 

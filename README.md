@@ -111,7 +111,8 @@ time, run `python3 scripts/full_build.py build K` from `lean/`, for `K` from 0 t
 The [verification record](lean/docs/STATUS.md) gives the commands and recorded results for the
 full build, certificate checks, axiom audits, and kernel replay. The
 [provenance guide](lean/docs/PROVENANCE.md) identifies the data and classical results used in the
-development, including the vendored subset of Jonathan Hanke's QuadFormsKB.
+development, including the vendored subset of Jonathan Hanke's
+[QuadFormsKB](https://github.com/jonhanke/quadratic-forms-lean) ([v0.6.1 on Zenodo](https://doi.org/10.5281/zenodo.24348425)).
 
 ## Computational certificates
 
@@ -140,16 +141,16 @@ The [generator guide](lean/scripts/README.md) explains how to reproduce the comm
 ## References
 
 Byeong Moon Kim, Myung-Hwan Kim, and Byeong-Kweon Oh,
-[“2-universal positive definite integral quinary quadratic forms”](https://doi.org/10.1090/conm/249/03747),
+“[2-universal positive definite integral quinary quadratic forms](https://doi.org/10.1090/conm/249/03747),”
 in *Integral Quadratic Forms and Lattices*, Contemporary Mathematics **249** (1999), 51–62.
 Theorem 1 and Proposition 3 give the classification underlying the first two rows above;
 Theorem 2 gives the binary criterion. Section 6, Proposition 3(1) and (3), marks the three open
 cases settled by Theorem 1.2 of **Classification**.
 
-Byeong-Kweon Oh, “Universal $\mathbb Z$-lattices of minimal rank,” *Proceedings of the American
-Mathematical Society* **128** (2000), 683–689. Theorems 2.3, 2.5, 3.1 and 3.3: the classification
-for $6 \le n \le 8$.
+Byeong-Kweon Oh, “[Universal $\mathbb Z$-lattices of minimal rank](https://doi.org/10.1090/S0002-9939-99-05254-5),”
+*Proceedings of the American Mathematical Society* **128** (2000), 683–689.
+Theorems 2.3, 2.5, 3.1 and 3.3: the classification for $6 \le n \le 8$.
 
-Myung-Hwan Kim and Byeong-Kweon Oh, “Representations of positive definite senary integral
-quadratic forms by a sum of squares,” *Journal of Number Theory* **63** (1997). Proposition 3.1:
-$I_9$ represents every senary lattice of even determinant.
+Myung-Hwan Kim and Byeong-Kweon Oh, “[Representations of positive definite senary integral
+quadratic forms by a sum of squares](https://doi.org/10.1006/jnth.1997.2069),”
+*Journal of Number Theory* **63** (1997). Proposition 3.1: $I_9$ represents every senary lattice of even determinant.

@@ -2,28 +2,27 @@
 
 This repository was built to accompany two manuscripts by Scott Duke Kominers:
 
-* **Classification:** *Completing the Kim–Kim–Oh Classification of Minimal-Rank
-  $n$-Universal Lattices for $2 \le n \le 8$*,
+* **Classification:** *Completing the Kim–Kim–Oh Classification of Minimal-Rank* $`n`$*-Universal Lattices for* $`2 \le n \le 8`$,
   [Hexagon 2611.00952v1](https://hexagonmath.org/2611.00952v1).
-* **$3$-Criterion Sets:** *Minimal Criteria for $3$-Universality* (manuscript).
+* **$3$-Criterion Sets:** *Minimal Criteria for* $`3`$*-Universality* (manuscript).
 
 Along with results from these manuscripts, it formalizes results from the following earlier
 papers:
 
 * **Kim–Kim–Oh (1999):** Byeong Moon Kim, Myung-Hwan Kim, and Byeong-Kweon Oh,
-  [*2-universal positive definite integral quinary quadratic forms*](https://doi.org/10.1090/conm/249/03747).
+  [$`2`$*-universal positive definite integral quinary quadratic forms*](https://doi.org/10.1090/conm/249/03747).
   Theorem 1 and Proposition 3 give the classification for $2 \le n \le 5$, subject to the three
   open cases settled in **Classification**; Theorem 2 gives the six-lattice $2$-universality
   criterion.
 * **Oh (2000):** Byeong-Kweon Oh,
-  [*Universal $\mathbb Z$-lattices of minimal rank*](https://doi.org/10.1090/S0002-9939-99-05254-5).
+  [*Universal* $`\mathbb Z`$*-lattices of minimal rank*](https://doi.org/10.1090/S0002-9939-99-05254-5).
   Theorems 2.3, 2.5, 3.1 and 3.3 and Corollary 3.2 give the classification for $6 \le n \le 8$.
 * **Kim–Oh (1997):** Myung-Hwan Kim and Byeong-Kweon Oh,
   *Representations of positive definite senary integral quadratic forms by a sum of squares*.
   [Proposition 3.1](lean/KimKimOh/Genus/KimOh9.lean) states that $I_9$ represents every senary
   lattice of even determinant.
 * **$2$-Criterion Set Uniqueness:** Scott Duke Kominers,
-  [*Uniqueness of the $2$-Universality Criterion*](https://arxiv.org/abs/0708.4340v2),
+  [*Uniqueness of the* $`2`$*-Universality Criterion*](https://arxiv.org/abs/0708.4340v2),
   *Note di Matematica* **28** (2008), 203–206. Theorem 2 proves that the Kim–Kim–Oh criterion is
   the unique minimal $2$-universality criterion.
 
@@ -141,13 +140,13 @@ The [generator guide](lean/scripts/README.md) explains how to reproduce the comm
 ## References
 
 Byeong Moon Kim, Myung-Hwan Kim, and Byeong-Kweon Oh,
-“[2-universal positive definite integral quinary quadratic forms](https://doi.org/10.1090/conm/249/03747),”
+“[$`2`$-universal positive definite integral quinary quadratic forms](https://doi.org/10.1090/conm/249/03747),”
 in *Integral Quadratic Forms and Lattices*, Contemporary Mathematics **249** (1999), 51–62.
 Theorem 1 and Proposition 3 give the classification underlying the first two rows above;
 Theorem 2 gives the binary criterion. Section 6, Proposition 3(1) and (3), marks the three open
 cases settled by Theorem 1.2 of **Classification**.
 
-Byeong-Kweon Oh, “[Universal $\mathbb Z$-lattices of minimal rank](https://doi.org/10.1090/S0002-9939-99-05254-5),”
+Byeong-Kweon Oh, “[Universal $`\mathbb Z`$-lattices of minimal rank](https://doi.org/10.1090/S0002-9939-99-05254-5),”
 *Proceedings of the American Mathematical Society* **128** (2000), 683–689.
 Theorems 2.3, 2.5, 3.1 and 3.3: the classification for $6 \le n \le 8$.
 

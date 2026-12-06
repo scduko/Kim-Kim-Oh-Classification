@@ -2,9 +2,9 @@
 
 ## What is proven
 
-The formalization proves three results without hypotheses: Theorem 1.2 of the manuscript, the
-classification of the `n`-universal lattices of minimal rank for `2 ≤ n ≤ 8`, and the universality
-criteria. `KimKimOh/Results.lean` restates each headline theorem under its number in the paper
+The formalization proves Theorem 1.2 of the classification manuscript, the classification of
+`n`-universal lattices of minimal rank for `2 ≤ n ≤ 8`, and the universality criteria, all without
+additional hypotheses. `KimKimOh/Results.lean` restates each headline theorem under its number in the paper
 that proves it (`docs/NAMING.md`).
 
 **Theorem 1.2.** The theorem is `KimKimOh.Classification.starredCases` (`KimKimOh/Main.lean`):
@@ -73,8 +73,9 @@ share the isometry classes `IsometryClass n` of the classification and are defin
 
 ## How it is checked
 
-**Full local verification.** Run the Lean and generator commands from `lean/` and the Python
-certificate checker from `python/`. Both directories are at the repository root.
+**Full local verification.** Run the Lean and generator commands from `lean/`, the Python
+certificate checker from `python/` and the criteria checker from `python/universality_criteria/`.
+These directories are at the repository root.
 
 1. **Build.** `lake build` compiles the root module `KimKimOh` and every module it imports: the
    modules of `KimKimOh/` and their dependencies in `QuadFormsKB/`, with warnings treated as
@@ -96,9 +97,13 @@ certificate checker from `python/`. Both directories are at the repository root.
    which replays the module's declarations in the environment of its imports.
    `lake env leanchecker KimKimOh` does the same for all modules in one process; in the clean-room
    verification it stopped with a segmentation fault (Verification record).
-4. **The supplement.** In `python/`,
+4. **The supplements.** In `python/`,
    `python3 verify_ternary_certificates.py --workers 4` reproduces
-   `expected_output/certificate_verification.txt`.
+   `expected_output/certificate_verification.txt`. In `python/universality_criteria/`,
+   `python3 verify_ternary_criteria.py --csv check.csv > check.txt` reproduces
+   `expected_output/criteria_verification.txt` in `check.txt` and
+   `expected_output/Ternary_criteria_48.csv`, the CSV of the criteria paper, in `check.csv`, both
+   byte for byte (`cmp`).
 5. **The generators.** Each generator of `scripts/` reproduces the committed Lean data byte for
    byte (`scripts/README.md`), including the first-pass lists written by
    `scripts/firstpass/Heavy.lean` and `RegionEval.lean`, and
@@ -106,8 +111,10 @@ certificate checker from `python/`. Both directories are at the repository root.
    certificates in Python and compares its output with the committed `Data.lean`.
 
 **By the workflows.** `.github/workflows/supplement.yml` runs on pull requests and pushes to `main`
-that change the supplement, the scripts or the Lean data read from the supplement. It runs the
-certificate checker against `expected_output/certificate_verification.txt` and checks that
+that change the supplements, the scripts or the Lean data read from the supplement. It runs the
+criteria checker and compares its transcript and its CSV byte for byte with
+`python/universality_criteria/expected_output/`, runs the certificate checker against
+`python/expected_output/certificate_verification.txt` and checks that
 `gen_profiles.py`, `gen_chunkdata.py` and `gen_terminal.py` reproduce the committed Lean files.
 `.github/workflows/full.yml`, started by hand, runs the full verification above (the build with
 every generated kernel check, the six axiom audits and kernel replay) on GitHub's runners: a hosted
@@ -135,12 +142,51 @@ Theorem 1.2, `docs/CLASSIFICATION.md` those of the classification and
 
 ## Verification record
 
-**Clean-room verification of `6a2528b`, November 30, 2026.** This release follows a review of the
-staged tree `037196e`. Since `037196e` it adds to `KimKimOh/Results.lean` the restatements of
-Kim–Kim–Oh's Theorem 1 and of the three parts of their Proposition 3, Oh's Theorems 2.3 and 2.5
-(in place of one combined restatement) and his Corollary 3.2, so that `Results.lean` has 17
-theorems, and adds them to `scripts/CheckAxiomsClassificationMain.lean` (144 theorems in the six
-audits). It also changes comments in three modules of `Classification/Sufficiency8/` and in
+**v5.1: incremental verification of `620a018`, December 6, 2026.** This release adds the Python
+supplement of *Minimal Criteria for 3-Universality* to the v5 release. Since `6a2528b`, the commit
+verified for v5 (below), it adds the paper’s official checker and guide in
+`python/universality_criteria/`. The `expected_output/` directory holds the reference transcript,
+`Ternary_criteria_48.csv`, and the `.gitattributes` file that preserves the CSV’s CRLF line endings.
+The release also updates the root README (the two supplements, links and citations),
+`python/README.md` (a link), `lean/docs/UNIVERSALITY_CRITERIA.md` (links), this record,
+`.github/workflows/supplement.yml` (the criteria checker, with both outputs compared byte for byte)
+and the package version in `lean/lakefile.toml` (`5.1.0`). The Lean sources, axiom audits and
+generators are identical to v5, as are the classification supplement’s programs, certificates and
+expected outputs.
+
+The staged tree at `620a018`, then the head of `release-prep/v5.1-criteria-staged` in the
+working repository, was checked by `release/tools/incremental.py` in the clone of
+the v5 clean-room run below, from its checkpoint at `6a2528b`, on the same machine and with the same
+local build of Mathlib. The checkpoint also records the toolchain, the hash of `lake-manifest.json`
+and the Mathlib revision, and none of them changed. The driver logged the branch and the full commit
+`620a01840b390cee6563a6c6b52b0875b858d191`, and every check below ran in one run of 26 minutes.
+
+| Check | Result |
+| --- | --- |
+| The changes since `6a2528b`, before the checkout moved | Accepted: 11 files, of which four are read by the criteria check below (the checker, its two reference outputs and their `.gitattributes`), one is `lean/lakefile.toml`, changed only in its top-level `version` line, and six are documents and a workflow, read by no check. No `.lean` file changed, so no module was rebuilt or replayed. |
+| Module coverage, `scripts/full_build.py check` | Passed: each of the 384 first-party modules is imported from the root and assigned to exactly one part of `full_build.py`. |
+| `lake build` | Passed: nothing left to build (21,766 jobs); it built no module. |
+| The six axiom audits `scripts/CheckAxioms*.lean` | Passed: each of the 144 listed theorems depends on exactly `propext`, `Classical.choice` and `Quot.sound`. |
+| `verify_ternary_criteria.py --csv` in `python/universality_criteria/` | Passed: the transcript is identical to `expected_output/criteria_verification.txt` and the CSV to `expected_output/Ternary_criteria_48.csv`, byte for byte: 48 minimal criterion sets, each with six members. |
+| `scripts/universality_criteria/gen_criteria.py --check` | Passed: its output is identical to `UniversalityCriteria/Data.lean`. |
+| `release/tools/repro_gen.sh`: the criteria checker and every generator of `scripts/`, run on a copy of the tree | Passed: both outputs of the checker are identical to its reference outputs, every regenerated file is identical to the committed one, and every committed file headed `-- Generated by` was written again. The terminal generator used all 18,461 witnesses. |
+| The clone after the checks | Unchanged (`git status` clean); the checkpoint advanced to `620a018`. |
+
+The other checks of the v5 record were not rerun, and their results below carry over: the build from
+scratch and the kernel replay, since no `.lean` file, toolchain, manifest or dependency changed;
+`verify_ternary_certificates.py`, since its program, inputs and reference transcript are identical
+to those at `6a2528b`; and the first-pass programs, which did not change.
+
+All changes to the staged release since the run at `620a018` are confined to documentation.
+The checker and both reference outputs are identical to the verified files.
+The release has 384 modules of `KimKimOh/` and 1,374 of `QuadFormsKB/`.
+
+**v5: clean-room verification of `6a2528b`, November 30, 2026.** The v5 release followed a review of
+the staged tree `037196e`. Since `037196e` it added to `KimKimOh/Results.lean` the restatements of
+Kim–Kim–Oh's Theorem 1 and of the three parts of their Proposition 3, Oh's Theorems 2.3 and 2.5 (in
+place of one combined restatement) and his Corollary 3.2, so that `Results.lean` has 17 theorems,
+and added them to `scripts/CheckAxiomsClassificationMain.lean` (144 theorems in the six audits). It
+also changed comments in three modules of `Classification/Sufficiency8/` and in
 `Genus/E8A2/Defs.lean`, the package version in `lakefile.toml`, `lean.yml` (the check of module
 coverage) and documents. No other statement or proof changed, and no generated data, generator or
 certificate.
@@ -165,8 +211,8 @@ vendored QuadFormsKB, was built from scratch, and every check below ran in one u
 | `scripts/universality_criteria/gen_criteria.py --check` | Passed: the Python replay of the checks of the criteria certificates agrees with the committed data, and its output is identical to `UniversalityCriteria/Data.lean`. |
 | Every generator of `scripts/`, with the commands of `scripts/README.md`, run on a copy of the tree | Passed: every regenerated file is identical to the committed one, and every committed file headed `-- Generated by` was written again. The terminal generator used all 18,461 witnesses. |
 
-The release differs from `6a2528b` only in this record. It has 384 modules of `KimKimOh/` and 1,374
-of `QuadFormsKB/`.
+The v5 release, `1a0e250` of the working repository, differed from `6a2528b` only in this record.
+It had 384 modules of `KimKimOh/` and 1,374 of `QuadFormsKB/`.
 
 **Earlier clean-room verification, of `983b4ac`.** The release candidate before the review was
 staged at `983b4ac` and verified in the same way on November 29–30, 2026. Its results were those
@@ -186,7 +232,7 @@ check now also fails if a committed file headed `-- Generated by` is not written
 it lists exactly the 21 modules above, and at `a62d6aa` none. The staged tree at `037196e` differed
 from `a62d6aa` only in its verification record.
 
-**The renaming.** This release renames most of the library's declarations to the convention of
+**Declaration names in v5.** The v5 release renamed most of the library’s declarations to follow
 `docs/NAMING.md`; the names of the first release remain as deprecated aliases, and the other renamed
 names are not kept. Before the renaming, the hashes of the type and of the value of each of the
 18,507 constants `KimKimOh.*` were recorded in the sources of the previous staged release (those of

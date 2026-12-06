@@ -1,0 +1,6 @@
+W              t  Patterns  Small matrices  Exceptions  Classes
+I₄ ⊥ [2,1,4]   4        63             296           1        1
+I₃ ⊥ P₄        4        63             296           8        4
+I₄             3        40             195           8        3
+I₅             4        63             296           4        4
+48 minimal criterion sets, each with six members

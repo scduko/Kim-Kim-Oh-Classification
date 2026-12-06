@@ -8,8 +8,12 @@ Lean 4 / Mathlib formalization of two results on criterion sets for universal la
    Contemp. Math. 249 (1999), Theorem 2), and every 2-criterion set contains these six (Kominers,
    *Uniqueness of the 2-universality criterion*, Note Mat. 28 (2008)).
 2. **The 3-universality criteria.** The manuscript *Minimal criteria for 3-universality* (Scott
-   Duke Kominers) and its computational supplement (`verify_ternary_criteria.py`,
-   `Ternary_criteria_48.csv`): a set of ternary lattices is a 3-criterion set if and only if it
+   Duke Kominers) and its computational supplement ([`python/universality_criteria/`](../../python/universality_criteria/README.md):
+   the checker [`verify_ternary_criteria.py`](../../python/universality_criteria/verify_ternary_criteria.py)
+   and its reference outputs
+   [`criteria_verification.txt`](../../python/universality_criteria/expected_output/criteria_verification.txt)
+   and [`Ternary_criteria_48.csv`](../../python/universality_criteria/expected_output/Ternary_criteria_48.csv)
+   in `expected_output/`): a set of ternary lattices is a 3-criterion set if and only if it
    contains three compulsory lattices and meets each of three sets `𝒜`, `ℬ`, `𝒞` of four, three
    and four lattices, so there are exactly 48 minimal criteria, each of size six. The numbering
    below is that of the draft of November 23, 2026.
@@ -137,7 +141,7 @@ Corollary 4.1 holds with these lattices.
 
 | Manuscript | Lean |
 | --- | --- |
-| Table 1, the fourteen tests | `testI3`, …, `testG344`, `testRow3_1`, …, `testRow3_6`, `testRowList3` (`Tests.lean`), with the Gram matrices of `Ternary_criteria_48.csv`; indexed by `tests`, `rowIndex` (`Distinct.lean`) |
+| Table 1, the fourteen tests | `testI3`, …, `testG344`, `testRow3_1`, …, `testRow3_6`, `testRowList3` (`Tests.lean`), with the Gram matrices of [`Ternary_criteria_48.csv`](../../python/universality_criteria/expected_output/Ternary_criteria_48.csv); indexed by `tests`, `rowIndex` (`Distinct.lean`) |
 | (1), (2) | `exists_units_split`, `represents_complement_one`, `represents_complement` (`Classification/Units.lean`) |
 | (3), the rank-6 list | `Classification.list3` (`Classification/Statement.lean`); `list3_I6`, …, `list3_I3_P3` (`Sufficiency.lean`) |
 | §3, families closed under orthogonal sums | `exists_common_host` (`Basic.lean`); `testRow3_host_of`, `exists_testRow3_host` (`Universal.lean`) |
@@ -238,6 +242,8 @@ indecomposable, and the minima of the four lattices `Γ`).
 
 ## Building and checking
 
+Run the Lean commands from the directory containing `lakefile.toml` (`lean/` in the release).
+
 ```sh
 lake build KimKimOh.UniversalityCriteria.Criterion2                   # everything, from the universality of Classification.list2, list3
 lake env lean scripts/CheckAxiomsUniversalityCriteria.lean        # axioms of these theorems
@@ -250,9 +256,20 @@ python3 scripts/universality_criteria/gen_criteria.py --check     # replays the 
 The light workflow (CI) builds the modules up to `Criterion2.lean` and runs the first audit; the
 full verification builds `Theorems.lean` with the classification and runs both.
 
+The supplement's checker is independent of Lean. From `python/universality_criteria/` of the
+release, it reproduces both [reference outputs](../../python/universality_criteria/expected_output/)
+byte for byte, which the supplement workflow also checks:
+
+```sh
+python3 verify_ternary_criteria.py --csv check.csv > check.txt
+cmp expected_output/criteria_verification.txt check.txt
+cmp expected_output/Ternary_criteria_48.csv check.csv
+```
+
 **Verification record.** On November 24, 2026 (Lean 4.36), `KimKimOh.UniversalityCriteria.Theorems`
 was built together with the classification, and both audits passed: `criterion2`,
 `minimalCriteria3`, `exceptionalSets3` and the theorems they use depend only on
 `propext`, `Classical.choice` and `Quot.sound`. The generator reproduces `Data.lean` byte for byte,
-and `gen_criteria.py --check` replays the checks. The clean-room record of the release is
-`lean/docs/STATUS.md` there.
+and `gen_criteria.py --check` replays the checks. The
+[release verification record](STATUS.md) covers the full Lean build
+and the checks of the Python supplement.

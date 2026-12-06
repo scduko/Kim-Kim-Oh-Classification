@@ -7,6 +7,11 @@ This computational supplement reproduces Certificates 4.1–4.3 of Scott Duke Ko
 | Reproduce the search | `python3 reproduce_ternary_search.py --workers 4` | `expected_output/ternary_search.txt` |
 | Check the supplied certificates | `python3 verify_ternary_certificates.py --workers 4` | `expected_output/certificate_verification.txt` |
 
+The [supplement for *Minimal Criteria for 3-Universality*](universality_criteria/README.md), in
+`universality_criteria/`, gives the separate computation of the 48 minimal criterion sets, with its
+reference transcript and CSV in `universality_criteria/expected_output/`, and explains the Gram
+matrix convention used in its CSV.
+
 ## Guide to the appendix
 
 | Manuscript | Computation | Python source or supplied records |

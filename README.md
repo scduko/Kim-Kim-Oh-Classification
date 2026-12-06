@@ -4,7 +4,9 @@ This repository was built to accompany two manuscripts by Scott Duke Kominers:
 
 * **Classification:** *Completing the Kim–Kim–Oh Classification of Minimal-Rank* $`n`$*-Universal Lattices for* $`2 \le n \le 8`$,
   [Hexagon 2611.00952v1](https://hexagonmath.org/2611.00952v1).
+  [Search programs and certificates](python/README.md).
 * **$3$-Criterion Sets:** *Minimal Criteria for* $`3`$*-Universality* (manuscript).
+  [Official checker and list of the 48 minimal criterion sets](python/universality_criteria/README.md).
 
 Along with results from these manuscripts, it formalizes results from the following earlier
 papers:
@@ -44,7 +46,7 @@ The table uses the paper labels above; theorem numbers belong to the indicated p
 | --- | --- | --- |
 | **Classification**, Theorem 1.2(i)–(iii) | $I_3 \perp A_1 \perp A_2$ and $I_3 \perp A_2 \perp \langle3\rangle$ are $3$-universal; $I_6 \perp A_2$ is not $5$-universal. | [`Classification.starredCases`](lean/KimKimOh/Main.lean) |
 | **Classification**, Theorem 1.1, completed by Theorem 1.2 | The full classification for $2 \le n \le 8$: the least ranks are $5,6,7,8,13,15,16$, with respectively $11,11,3,2,2,3,1$ isometry classes. | [`Classification.classification_le_8`, `Classification.classification_count`](lean/KimKimOh/Classification/Main.lean) |
-| **Oh (2000)**, Theorems 2.3, 2.5, 3.1 and 3.3 | The classification for $n=6,7,8$: $E_6 \perp I_7$ and $E_7 \perp I_6$; $E_8 \perp I_7$, $E_7 \perp I_8$ and $E_7\,6[1\tfrac12] \perp I_7$; $E_8 \perp I_8$. | [`Classification.classification_6`, `classification_7`, `classification_8`](lean/KimKimOh/Classification/Main.lean) |
+| **Oh (2000)**, Theorems 2.3, 2.5, 3.1 and 3.3 and Corollary 3.2 | The classification for $n=6,7,8$: $E_6 \perp I_7$ and $E_7 \perp I_6$; $E_8 \perp I_7$, $E_7 \perp I_8$ and $E_7\,6[1\tfrac12] \perp I_7$; $E_8 \perp I_8$. | [`Classification.classification_6`, `classification_7`, `classification_8`](lean/KimKimOh/Classification/Main.lean) |
 | **Kim–Kim–Oh (1999)**, Theorem 2; **$2$-Criterion Set Uniqueness**, Theorem 2 | The six binary test lattices of Kim, Kim, and Oh form the unique minimal $2$-criterion set. | [`UniversalityCriteria.criterion2`](lean/KimKimOh/UniversalityCriteria/Theorems.lean) |
 | **$3$-Criterion Sets**, Theorem 1.1 and Table 1 | There are exactly $48$ minimal $3$-criterion sets, each consisting of the three compulsory lattices $I_3$, $\langle1\rangle \perp A_2$, $\langle1,3,3\rangle$ and one choice from each of three sets of sizes $4,3,4$. | [`UniversalityCriteria.minimalCriteria3`](lean/KimKimOh/UniversalityCriteria/Theorems.lean) |
 | **$3$-Criterion Sets**, Corollary 4.1 | The six rows of Table 1 are exactly the inclusion-minimal nonempty ternary exceptional sets. | [`UniversalityCriteria.exceptionalSets3`](lean/KimKimOh/UniversalityCriteria/Theorems.lean) |
@@ -125,6 +127,17 @@ cd python
 python3 verify_ternary_certificates.py --workers 4
 ```
 
+The [Python supplement for **$3$-Criterion Sets**](python/universality_criteria/README.md)
+contains the paper’s official checker. It reproduces Table 2 of Appendix A and lists the 48
+minimal sets of Theorem 1.1. With Python 3.9 or later, run from the repository root:
+
+```sh
+cd python/universality_criteria
+python3 verify_ternary_criteria.py --csv check.csv > check.txt
+cmp expected_output/criteria_verification.txt check.txt
+cmp expected_output/Ternary_criteria_48.csv check.csv
+```
+
 The certificates for the four families in Lemma 3.2 of **$3$-Criterion Sets** are generated and
 checked by [`gen_criteria.py`](lean/scripts/universality_criteria/gen_criteria.py). To check them
 and compare the generated data with the committed Lean file, run from the repository root:
@@ -148,7 +161,7 @@ cases settled by Theorem 1.2 of **Classification**.
 
 Byeong-Kweon Oh, “[Universal $`\mathbb Z`$-lattices of minimal rank](https://doi.org/10.1090/S0002-9939-99-05254-5),”
 *Proceedings of the American Mathematical Society* **128** (2000), 683–689.
-Theorems 2.3, 2.5, 3.1 and 3.3: the classification for $6 \le n \le 8$.
+Theorems 2.3, 2.5, 3.1 and 3.3 and Corollary 3.2: the classification for $6 \le n \le 8$.
 
 Myung-Hwan Kim and Byeong-Kweon Oh, “[Representations of positive definite senary integral
 quadratic forms by a sum of squares](https://doi.org/10.1006/jnth.1997.2069),”

@@ -1,19 +1,25 @@
 # Sources
 
-## The manuscripts and the supplement
+## The manuscripts and their supplements
 
 The numbering of results, tables, certificates, and equations follows the manuscript by Scott Duke
 Kominers on the Kim–Kim–Oh classification for Theorem 1.2, the work of Kim, Kim, and Oh for the
-classification (the [classification guide](CLASSIFICATION.md)), and the manuscript *Minimal criteria
-for 3-universality* for the criteria (the [criteria guide](UNIVERSALITY_CRITERIA.md)). The Lean
+classification (the [classification guide](CLASSIFICATION.md)), and the manuscript *Minimal Criteria
+for 3-Universality* for the criteria (the [criteria guide](UNIVERSALITY_CRITERIA.md)). The Lean
 docstrings also give the manuscript’s LaTeX labels. The
 [correspondence guide](PAPER_CORRESPONDENCE.md) matches the results with their Lean proofs.
 
-The [computational supplement](../../python/README.md) contains the Python search in
+The [classification supplement](../../python/README.md) contains the Python search in
 `verification/`, the five certificates in `certificates/`, the checker in `audit/`, and the
 reference transcripts in `expected_output/`.
 
-## Data generated from the supplement
+The [supplement to *Minimal Criteria for 3-Universality*](../../python/universality_criteria/README.md)
+contains the paper’s official checker. It reproduces Table 2 of Appendix A and enumerates
+the 48 minimal criterion sets of Theorem 1.1. The
+[reference outputs](../../python/universality_criteria/expected_output/) give the transcript and
+the list of sets in CSV format.
+
+## Data for the classification paper’s Theorem 1.2
 
 Every datum in the Lean source is checked by the kernel, so none of it has to be trusted. The
 generators of `scripts/` write it, and reproduce the committed files byte for byte
@@ -84,12 +90,13 @@ classification* and *Universality criteria*):
 - **The criteria certificates** (`UniversalityCriteria/Data.lean`, by
   `scripts/universality_criteria/gen_criteria.py`): for the four families of Lemma 3.2 of
   *Minimal criteria for 3-universality*, a triple for each of 229 patterns and a certificate for
-  each of 1,083 matrices.
+  each of 1,083 matrices. The generator finds these certificates independently of the paper’s
+  Python checker and CSV.
 
 ## Classical results
 
-The manuscript cites two classical results; both are proved here, from Jonathan Hanke's library
-QuadFormsKB.
+The proofs of the following two classical results in the classification manuscript use Jonathan
+Hanke’s library QuadFormsKB.
 
 - **Lemma 2.1, global part**: a ternary lattice represented by `K₃ = I₃ ⊥ A₂` or
   `K₉ = I₂ ⊥ A₂ ⊥ ⟨3⟩` over every `ℤ_p` is represented by it. Both genera have one class:
@@ -103,8 +110,8 @@ QuadFormsKB.
   check for the reduced binaries `[a, b, c]` with `a ≤ 72` and `ac - b² ≤ 72a`.
 
 - **The classification for `2 ≤ n ≤ 8`** ([Kim, Kim, and Oh (1999)](../../README.md#references),
-  Theorem 1 and Proposition 3, and Oh (2000), Theorems 2.3, 2.5, 3.1 and 3.3) is proved here
-  (`Classification.classification_le_8`). Its classical inputs are the same two results of
+  Theorem 1 and Proposition 3, and Oh (2000), Theorems 2.3, 2.5, 3.1 and 3.3 and Corollary 3.2)
+  is proved in `Classification.classification_le_8`. Its classical inputs are the same two results of
   QuadFormsKB: every lattice on the lists of class number 1 is proved universal from the genus
   representation theorem, with its class number from the mass formula, and the genera for
   `6 ≤ n ≤ 8` are determined by the mass formula and Kneser's classification of the unimodular
@@ -127,10 +134,10 @@ The results used from QuadFormsKB, all proved there:
 
 ## QuadFormsKB
 
-Jonathan Hanke, *Quadratic forms over number fields in Lean 4 (QuadFormsKB)*, version 0.6.1,
-upstream commit `43bd018`, Apache License 2.0, <https://github.com/jonhanke/quadratic-forms-lean>
-(DOI 10.5281/zenodo.23509792). `QuadFormsKB/` holds the modules that this formalization imports,
-directly or indirectly, ported from Lean 4.35 / Mathlib v4.35.0 to Lean 4.36 / Mathlib v4.36.0.
+Jonathan Hanke, [*Quadratic forms over number fields in Lean 4 (QuadFormsKB)*](https://github.com/jonhanke/quadratic-forms-lean),
+version 0.6.1, upstream commit `43bd018`, Apache License 2.0. The
+[repository README](../../README.md#build-and-verification) links to the archived release.
+`QuadFormsKB/` holds the modules that this formalization imports, directly or indirectly, ported from Lean 4.35 / Mathlib v4.35.0 to Lean 4.36 / Mathlib v4.36.0.
 `QuadFormsKB/PORT.md` describes the changes, and each changed file says so in its first line.
 See the [QuadFormsKB license](../QuadFormsKB/LICENSE) and the [repository notice](../../NOTICE).
 
@@ -153,7 +160,7 @@ License 2.0.
   3-universality.
 - B.-K. Oh, *Universal ℤ-lattices of minimal rank*, Proc. Amer. Math. Soc. 128 (2000), 683–689:
   the minimal rank and the minimal-rank lattices for `6 ≤ n ≤ 8` (Theorems 2.3, 2.5, 3.1 and
-  3.3), formalized here; the argument for `E₈ ⊥ I₈` repairs a gap in the case `⟨9⟩ ⊥ I₈`.
+  3.3 and Corollary 3.2). The argument for `E₈ ⊥ I₈` repairs a gap in the case `⟨9⟩ ⊥ I₈`.
 - O. T. O'Meara, *Introduction to Quadratic Forms*, Classics in Mathematics, Springer, 2000:
   102:5 and 106:13.
 - J. H. Conway, N. J. A. Sloane, *Low-dimensional lattices. IV. The mass formula*, Proc. Roy. Soc.

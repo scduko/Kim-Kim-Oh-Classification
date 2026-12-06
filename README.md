@@ -6,7 +6,8 @@ This repository was built to accompany two manuscripts by Scott Duke Kominers:
   [Hexagon 2611.00952v1](https://hexagonmath.org/2611.00952v1).
   [Search programs and certificates](python/README.md).
 * **$3$-Criterion Sets:** *Minimal Criteria for* $`3`$*-Universality* (manuscript).
-  [Official checker and list of the 48 minimal criterion sets](python/universality_criteria/README.md).
+  [Checker](python/universality_criteria/README.md) and
+  [list](python/universality_criteria/expected_output/Ternary_criteria_48.csv) of the $`48`$ minimal $`3`$-criterion sets.
 
 Along with results from these manuscripts, it formalizes results from the following earlier
 papers:
@@ -117,8 +118,8 @@ development, including the vendored subset of Jonathan Hanke's
 
 ## Computational certificates
 
-The [`python/` supplement](python/README.md) contains the search programs, certificate data, and
-an exact-arithmetic checker for Certificates 4.1–4.3 of **Classification**. These certify the
+The [Python supplement](python/README.md) for **Classification** contains the search programs,
+certificate data, and an exact-arithmetic checker for Certificates 4.1–4.3. These certify the
 finite checks in the proof of Theorem 1.2(i)–(ii). With Python 3.10 or later, run from the
 repository root:
 
@@ -127,9 +128,9 @@ cd python
 python3 verify_ternary_certificates.py --workers 4
 ```
 
-The [Python supplement for **$3$-Criterion Sets**](python/universality_criteria/README.md)
-contains the paper’s official checker. It reproduces Table 2 of Appendix A and lists the 48
-minimal sets of Theorem 1.1. With Python 3.9 or later, run from the repository root:
+The [Python supplement](python/universality_criteria/README.md) for **$`3`$-Criterion Sets**
+contains the paper’s checker. It reproduces Table 2 of Appendix A and lists the $`48`$ minimal
+$`3`$-criterion sets of Theorem 1.1. With Python 3.9 or later, run from the repository root:
 
 ```sh
 cd python/universality_criteria
@@ -138,7 +139,7 @@ cmp expected_output/criteria_verification.txt check.txt
 cmp expected_output/Ternary_criteria_48.csv check.csv
 ```
 
-The certificates for the four families in Lemma 3.2 of **$3$-Criterion Sets** are generated and
+The certificates for the four families in Lemma 3.2 of **$`3`$-Criterion Sets** are generated and
 checked by [`gen_criteria.py`](lean/scripts/universality_criteria/gen_criteria.py). To check them
 and compare the generated data with the committed Lean file, run from the repository root:
 

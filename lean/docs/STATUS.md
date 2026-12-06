@@ -144,7 +144,7 @@ Theorem 1.2, `docs/CLASSIFICATION.md` those of the classification and
 
 **v5.1: incremental verification of `620a018`, December 6, 2026.** This release adds the Python
 supplement of *Minimal Criteria for 3-Universality* to the v5 release. Since `6a2528b`, the commit
-verified for v5 (below), it adds the paper’s official checker and guide in
+verified for v5 (below), it adds the paper’s checker and guide in
 `python/universality_criteria/`. The `expected_output/` directory holds the reference transcript,
 `Ternary_criteria_48.csv`, and the `.gitattributes` file that preserves the CSV’s CRLF line endings.
 The release also updates the root README (the two supplements, links and citations),

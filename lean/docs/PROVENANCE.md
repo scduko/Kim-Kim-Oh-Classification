@@ -13,8 +13,8 @@ The [classification supplement](../../python/README.md) contains the Python sear
 `verification/`, the five certificates in `certificates/`, the checker in `audit/`, and the
 reference transcripts in `expected_output/`.
 
-The [supplement to *Minimal Criteria for 3-Universality*](../../python/universality_criteria/README.md)
-contains the paper’s official checker. It reproduces Table 2 of Appendix A and enumerates
+The [Python supplement](../../python/universality_criteria/README.md) to
+*Minimal Criteria for* $`3`$*-Universality* contains the paper’s checker. It reproduces Table 2 of Appendix A and enumerates
 the 48 minimal criterion sets of Theorem 1.1. The
 [reference outputs](../../python/universality_criteria/expected_output/) give the transcript and
 the list of sets in CSV format.

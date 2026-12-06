@@ -2,8 +2,8 @@
 
 This supplement reproduces the finite calculation in Appendix A of Scott Duke Kominers’s *Minimal Criteria for 3-Universality*. For each of the four families in Lemma 3.2, it determines which ternary lattices occur in no member of the family. Theorem 1.1 uses these common exceptions to give the 48 minimal criterion sets. The checker writes all 48 from the six rows of Table 1.
 
-This repository maintains the official checker, [verify_ternary_criteria.py](verify_ternary_criteria.py).
-The manuscript includes the same file in its `anc/` directory.
+The checker is [`verify_ternary_criteria.py`](verify_ternary_criteria.py). The manuscript includes
+the same file in its `anc/` directory.
 
 Run these commands from the directory containing this README with Python 3.9 or later. The checker uses exact integer arithmetic and the standard library. It prints its report to standard output, and the files in `expected_output/` give the reference transcript and the reference CSV.
 

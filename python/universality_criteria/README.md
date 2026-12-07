@@ -1,8 +1,6 @@
 # Minimal criteria for 3-universality
 
-This supplement reproduces the finite calculation in Appendix A of Scott Duke Kominers’s [*Minimal Criteria for* # Minimal criteria for 3-universality
-
-This supplement reproduces the finite calculation in Appendix A of Scott Duke Kominers’s 3`$*-Universality*](https://hexagonmath.org/2612.00625v1). For each of the four families in Lemma 3.2, it determines which ternary lattices occur in no member of the family. Theorem 1.1 uses these common exceptions to give the 48 minimal criterion sets. The checker writes all 48 from the six rows of Table 1.
+This supplement reproduces the finite calculation in Appendix A of Scott Duke Kominers’s [*Minimal Criteria for* $`3`$*-Universality*](https://hexagonmath.org/2612.00625v1). For each of the four families in Lemma 3.2, it determines which ternary lattices occur in no member of the family. Theorem 1.1 uses these common exceptions to give the 48 minimal criterion sets. The checker writes all 48 from the six rows of Table 1.
 
 The checker is [`verify_ternary_criteria.py`](verify_ternary_criteria.py). The preprint includes
 the same file in its `anc/` directory.

@@ -7,16 +7,7 @@ Lean 4 / Mathlib formalization of two results on criterion sets for universal la
    `[2, 1, 4]` (Kim, Kim and Oh, *2-universal positive definite integral quinary quadratic forms*,
    Contemp. Math. 249 (1999), Theorem 2), and every 2-criterion set contains these six (Kominers,
    *Uniqueness of the 2-universality criterion*, Note Mat. 28 (2008)).
-2. **The 3-universality criteria.** The preprint [*Minimal Criteria for* # Universality criteria: the Lean formalization
-
-Lean 4 / Mathlib formalization of two results on criterion sets for universal lattices:
-
-1. **The 2-universality criterion.** A positive-definite integral lattice is 2-universal as soon
-   as it represents the six binary lattices `I₂`, `A₂`, `⟨3, 3⟩`, `⟨2, 3⟩`, `[2, 1, 3]`,
-   `[2, 1, 4]` (Kim, Kim and Oh, *2-universal positive definite integral quinary quadratic forms*,
-   Contemp. Math. 249 (1999), Theorem 2), and every 2-criterion set contains these six (Kominers,
-   *Uniqueness of the 2-universality criterion*, Note Mat. 28 (2008)).
-2. **The 3-universality criteria.** 3`$*-Universality*](https://hexagonmath.org/2612.00625v1) (Scott
+2. **The 3-universality criteria.** The preprint [*Minimal Criteria for* $`3`$*-Universality*](https://hexagonmath.org/2612.00625v1) (Scott
    Duke Kominers) and its computational supplement ([`python/universality_criteria/`](../../python/universality_criteria/README.md):
    the checker [`verify_ternary_criteria.py`](../../python/universality_criteria/verify_ternary_criteria.py)
    and its reference outputs

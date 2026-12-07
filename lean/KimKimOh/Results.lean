@@ -5,7 +5,7 @@ import KimKimOh.UniversalityCriteria.Theorems
 /-!
 # The results of the library, by paper
 
-Each headline theorem formalized here, restated under its number in the paper that proves it.
+Each headline theorem formalized here, restated under its source numbering.
 The development itself uses descriptive names (`docs/NAMING.md`, rule 8); every statement below
 is proved by the theorem it cites, without hypotheses. Where Kim, Kim and Oh left a case open,
 the statement is the one completed by Theorem 1.2 of *Completing the Kim–Kim–Oh
@@ -13,7 +13,7 @@ classification*, and its docstring says so.
 
 * `Completion`: *Completing the Kim–Kim–Oh classification of minimal-rank n-universal lattices
   for 2 ≤ n ≤ 8* (Theorems 1.1 and 1.2).
-* `MinimalCriteria`: *Minimal criteria for 3-universality* (Theorem 1.1, Corollary 4.1).
+* `MinimalCriteria`: *Minimal criteria for 3-universality* (Theorem 1.1, Corollary 5.1).
 * `KKO1999`: B. M. Kim, M.-H. Kim and B.-K. Oh, *2-universal positive definite integral quinary
   quadratic forms*, Contemp. Math. 249 (1999), 51–62 (Theorems 1 and 2, Proposition 3).
 * `Kominers2008`: S. D. Kominers, *Uniqueness of the 2-universality criterion*, Note Mat. 28
@@ -46,7 +46,8 @@ namespace MinimalCriteria
 criteria. -/
 theorem theorem_1_1 : MinimalCriteria3Statement := minimalCriteria3
 
-/-- **Corollary 4.1.** The minimal nonempty 3-exceptional sets. -/
+/-- **Corollary 5.1.** The minimal nonempty 3-exceptional sets.
+The declaration name retains the earlier numbering for compatibility. -/
 theorem corollary_4_1 : ExceptionalSets3Statement := exceptionalSets3
 
 end MinimalCriteria

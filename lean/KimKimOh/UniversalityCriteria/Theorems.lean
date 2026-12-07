@@ -22,7 +22,7 @@ Proposition 3, with the two starred lattices by Theorem 1.2 of the companion pap
 * `minimalCriteria3 : MinimalCriteria3Statement` — Theorem 1.1: a set of ternary
   lattices is a 3-criterion set if and only if it meets each of the six rows of Table 1, and the
   minimal criteria are the 48 selections of one lattice from each row;
-* `exceptionalSets3 : ExceptionalSets3Statement` — Corollary 4.1: the minimal nonempty
+* `exceptionalSets3 : ExceptionalSets3Statement` — Corollary 5.1: the minimal nonempty
   3-exceptional sets are the six rows;
 * `isUniversal_3_iff_lift`, `unitLifts_criterion` — Proposition 2.2 and the criterion of the
   six unit lifts.
@@ -59,7 +59,7 @@ theorem criterion2_sufficiency {r : ℕ} (L : GramLattice (Fin r))
 theorem minimalCriteria3 : MinimalCriteria3Statement :=
   minimalCriteria3_of Classification.isUniversal_list3
 
-/-- **The minimal 3-exceptional sets** (Corollary 4.1 of *Minimal criteria for
+/-- **The minimal 3-exceptional sets** (Corollary 5.1 of *Minimal criteria for
 3-universality*). -/
 theorem exceptionalSets3 : ExceptionalSets3Statement :=
   exceptionalSets3_of Classification.isUniversal_list3

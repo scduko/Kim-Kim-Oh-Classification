@@ -3,7 +3,7 @@ import KimKimOh.UniversalityCriteria.Statement
 import KimKimOh.UniversalityCriteria.Universal
 
 /-!
-# Theorem 1.1, Corollary 4.1 and Proposition 2.2
+# Theorem 1.1, Corollary 5.1 and Proposition 2.2
 
 From the 3-universality of the eleven lattices of `Classification.list3` (hypothesis `hU`; it is
 `Classification.isUniversal_list3`, see `UniversalityCriteria/Theorems.lean`):
@@ -13,7 +13,7 @@ From the 3-universality of the eleven lattices of `Classification.list3` (hypoth
   universal complement of `UniversalityCriteria/Universal.lean`) and does not use `hU`; the rows are
   disjoint and the selections number 48 by `tests_injective`.
 * `mem_of_isCriterion`: Lemma 3.1, and the same for `⟨1, 3, 3⟩`.
-* `exceptionalSets3_of`: Corollary 4.1 (`ExceptionalSets3Statement`).
+* `exceptionalSets3_of`: Corollary 5.1 (`ExceptionalSets3Statement`).
 * `isUniversal_3_iff`, `represents_list3_of_isUniversal`: Proposition 2.2.
 -/
 
@@ -226,7 +226,7 @@ theorem minimalCriteria3_of (hU : ∀ M ∈ Classification.list3, M.IsUniversal 
   minimal_iff _ := ⟨fun hmin => isSelection_of_minimal hU hmin, fun hS => hS.minimal hU⟩
   card := ncard_selections
 
-/-! ### Corollary 4.1: exceptional sets -/
+/-! ### Corollary 5.1: exceptional sets -/
 
 /-- A lattice is 3-universal exactly when its exceptional set is empty. -/
 theorem isUniversal_iff_exceptionalSet {r : ℕ} (L : GramLattice (Fin r)) :
@@ -268,7 +268,7 @@ theorem testRow3_isExceptional (i : Fin 6) : IsExceptionalSet 3 (testRow3 i) := 
   · rintro ⟨M, hM, h⟩
     exact ⟨M, hM, IsometryClass.of_eq_of_iff.mp h⟩
 
-/-- **Corollary 4.1**, from the 3-universality of the eleven lattices of `Classification.list3`. -/
+/-- **Corollary 5.1**, from the 3-universality of the eleven lattices of `Classification.list3`. -/
 theorem exceptionalSets3_of (hU : ∀ M ∈ Classification.list3, M.IsUniversal 3) :
     ExceptionalSets3Statement where
   row_subset _ L hL := exists_testRow3_subset_exceptionalSet hU L hL

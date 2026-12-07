@@ -1,8 +1,10 @@
 # Minimal criteria for 3-universality
 
-This supplement reproduces the finite calculation in Appendix A of Scott Duke Kominers’s *Minimal Criteria for 3-Universality*. For each of the four families in Lemma 3.2, it determines which ternary lattices occur in no member of the family. Theorem 1.1 uses these common exceptions to give the 48 minimal criterion sets. The checker writes all 48 from the six rows of Table 1.
+This supplement reproduces the finite calculation in Appendix A of Scott Duke Kominers’s [*Minimal Criteria for* # Minimal criteria for 3-universality
 
-The checker is [`verify_ternary_criteria.py`](verify_ternary_criteria.py). The manuscript includes
+This supplement reproduces the finite calculation in Appendix A of Scott Duke Kominers’s 3`$*-Universality*](https://hexagonmath.org/2612.00625v1). For each of the four families in Lemma 3.2, it determines which ternary lattices occur in no member of the family. Theorem 1.1 uses these common exceptions to give the 48 minimal criterion sets. The checker writes all 48 from the six rows of Table 1.
+
+The checker is [`verify_ternary_criteria.py`](verify_ternary_criteria.py). The preprint includes
 the same file in its `anc/` directory.
 
 Run these commands from the directory containing this README with Python 3.9 or later. The checker uses exact integer arithmetic and the standard library. It prints its report to standard output, and the files in `expected_output/` give the reference transcript and the reference CSV.
@@ -22,7 +24,7 @@ cmp expected_output/Ternary_criteria_48.csv check.csv
 
 ## Guide to the appendix
 
-| Manuscript | Computation | In [verify_ternary_criteria.py](verify_ternary_criteria.py) |
+| Preprint | Computation | In [verify_ternary_criteria.py](verify_ternary_criteria.py) |
 | --- | --- | --- |
 | Appendix A.1 | Enumerate the remaining patterns $(a,b,u,v,w)$ after reduction to $1\le a<t$ and $a\le b\le4$ | `patterns` |
 | Appendix A.2 | Find one triple of vectors in $W$ for each pattern that works for every $c\ge8$ | `projection_data`, `covers_tail` |

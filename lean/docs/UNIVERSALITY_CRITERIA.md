@@ -7,7 +7,16 @@ Lean 4 / Mathlib formalization of two results on criterion sets for universal la
    `[2, 1, 4]` (Kim, Kim and Oh, *2-universal positive definite integral quinary quadratic forms*,
    Contemp. Math. 249 (1999), Theorem 2), and every 2-criterion set contains these six (Kominers,
    *Uniqueness of the 2-universality criterion*, Note Mat. 28 (2008)).
-2. **The 3-universality criteria.** The manuscript *Minimal criteria for 3-universality* (Scott
+2. **The 3-universality criteria.** The preprint [*Minimal Criteria for* # Universality criteria: the Lean formalization
+
+Lean 4 / Mathlib formalization of two results on criterion sets for universal lattices:
+
+1. **The 2-universality criterion.** A positive-definite integral lattice is 2-universal as soon
+   as it represents the six binary lattices `I₂`, `A₂`, `⟨3, 3⟩`, `⟨2, 3⟩`, `[2, 1, 3]`,
+   `[2, 1, 4]` (Kim, Kim and Oh, *2-universal positive definite integral quinary quadratic forms*,
+   Contemp. Math. 249 (1999), Theorem 2), and every 2-criterion set contains these six (Kominers,
+   *Uniqueness of the 2-universality criterion*, Note Mat. 28 (2008)).
+2. **The 3-universality criteria.** 3`$*-Universality*](https://hexagonmath.org/2612.00625v1) (Scott
    Duke Kominers) and its computational supplement ([`python/universality_criteria/`](../../python/universality_criteria/README.md):
    the checker [`verify_ternary_criteria.py`](../../python/universality_criteria/verify_ternary_criteria.py)
    and its reference outputs
@@ -38,7 +47,7 @@ that `L` does not represent, and `IsExceptionalSet n E` says that `E` is one. Th
 | The 2-universality criterion | `criterion2 : Criterion2Statement` |
 | Kim–Kim–Oh, Theorem 2: a lattice representing the six binary test lattices is 2-universal | `criterion2_sufficiency` |
 | Theorem 1.1 of *Minimal criteria for 3-universality*, including the compulsory test lattices | `minimalCriteria3 : MinimalCriteria3Statement` |
-| Corollary 4.1 | `exceptionalSets3 : ExceptionalSets3Statement` |
+| Corollary 5.1 | `exceptionalSets3 : ExceptionalSets3Statement` |
 | Lemma 2.1 | `represents_list2_of_tests` (`Criterion2.lean`) |
 | Proposition 2.2 | `isUniversal_3_iff_lift`, `represents_list3_of_isUniversal` (`Main.lean`) |
 | §2: the six unit lifts form a 3-criterion set | `unitLifts_criterion` |
@@ -87,12 +96,12 @@ The proof is in `Criterion2.lean`.
 
 ## The 3-universality criteria
 
-`testRow3 i` is row `i + 1` of Table 1 of the manuscript, as a set of classes: rows 1 to 3 are the
+`testRow3 i` is row `i + 1` of Table 1 of the preprint, as a set of classes: rows 1 to 3 are the
 compulsory lattices `I₃`, `⟨1⟩ ⊥ A₂`, `⟨1, 3, 3⟩`, and rows 4 to 6 are `𝒜`, `ℬ`, `𝒞`. A set
 contains the compulsory lattices and meets `𝒜`, `ℬ`, `𝒞` exactly when it meets each row. The
 proofs are in the modules up to `Main.lean`.
 
-| Manuscript | Lean |
+| Preprint | Lean |
 | --- | --- |
 | Theorem 1.1: a set of ternary lattices is a 3-criterion set if and only if it meets each row | `MinimalCriteria3Statement.criterion_iff` |
 | Theorem 1.1: the six rows are pairwise disjoint | `MinimalCriteria3Statement.disjoint` |
@@ -104,15 +113,15 @@ proofs are in the modules up to `Main.lean`.
 | Lemma 3.1 (and the same for `⟨1, 3, 3⟩`) | `mem_of_isCriterion` |
 | Lemma 3.2 | `common_exceptions_testRow3_3`, `common_exceptions_testRow3_4`, `common_exceptions_testRow3_5`, `common_exceptions_testRow3_6` |
 | Lemma 3.3 | `not_represents_33` with `short_of_rank_one` (`Classification/Candidates2/Step33.lean`) |
-| Corollary 4.1: a nonempty 3-exceptional set contains a row | `ExceptionalSets3Statement.row_subset` |
-| Corollary 4.1: the minimal nonempty 3-exceptional sets are the six rows | `ExceptionalSets3Statement.row_exceptional`, `.minimal_iff` |
-| Corollary 4.1: the sole exceptions are `I₃`, `⟨1⟩ ⊥ A₂` and `⟨1, 3, 3⟩` | `ExceptionalSets3Statement.sole_iff` |
+| Corollary 5.1: a nonempty 3-exceptional set contains a row | `ExceptionalSets3Statement.row_subset` |
+| Corollary 5.1: the minimal nonempty 3-exceptional sets are the six rows | `ExceptionalSets3Statement.row_exceptional`, `.minimal_iff` |
+| Corollary 5.1: the sole exceptions are `I₃`, `⟨1⟩ ⊥ A₂` and `⟨1, 3, 3⟩` | `ExceptionalSets3Statement.sole_iff` |
 
 ### The finiteness theorem is not used
 
 In §3 the paper replaces a criterion set by a finite subset represented by exactly the same
 lattices, with the finiteness theorem of Kim, Kim and Oh (J. reine angew. Math. 581 (2005), Theorem
-3.3), and Corollary 4.1 gets from §3 a lattice whose exceptional set is exactly a row. The
+3.3), and Corollary 5.1 gets from §3 a lattice whose exceptional set is exactly a row. The
 formalization does not use that theorem. It constructs, for each row, a lattice whose exceptions are
 exactly the row (`exists_testRow3_host`, `Universal.lean`):
 
@@ -135,11 +144,11 @@ exactly the row (`exists_testRow3_host`, `Universal.lean`):
   applies (`ComplP 2 True`).
 
 Consequently the exceptional set of `I₂ ⊥ K*₂` is `{I₃}`, that of `I₅ ⊥ K*₄` is row 6, and so on:
-Corollary 4.1 holds with these lattices.
+Corollary 5.1 holds with these lattices.
 
 ### Map
 
-| Manuscript | Lean |
+| Preprint | Lean |
 | --- | --- |
 | Table 1, the fourteen tests | `testI3`, …, `testG344`, `testRow3_1`, …, `testRow3_6`, `testRowList3` (`Tests.lean`), with the Gram matrices of [`Ternary_criteria_48.csv`](../../python/universality_criteria/expected_output/Ternary_criteria_48.csv); indexed by `tests`, `rowIndex` (`Distinct.lean`) |
 | (1), (2) | `exists_units_split`, `represents_complement_one`, `represents_complement` (`Classification/Units.lean`) |
@@ -160,13 +169,13 @@ Corollary 4.1 holds with these lattices.
 | §4, three unit directions; the claim | `sufficiency_3`; `short_outside`, `into_P4_4`; `a2_pairings`, `a2_chamber`, `a2_extend` for (4) |
 | §4, conclusion | `represents_list3_of_rows`, `universal_of_rows` |
 | Theorem 1.1 | `minimalCriteria3_of` (`Main.lean`), `minimalCriteria3` (`Theorems.lean`) |
-| Corollary 4.1 | `exceptionalSets3_of`, `exceptionalSets3` |
+| Corollary 5.1 | `exceptionalSets3_of`, `exceptionalSets3` |
 
 ### The finite calculation
 
 The certificates are generated by `scripts/universality_criteria/gen_criteria.py` and checked by
 the kernel (`decide +kernel`) on lists of integers; the generator is not trusted. The counts are
-those of Table 2 of the manuscript:
+those of Table 2 of the preprint:
 
 | Host | `t` | Patterns (`c ≥ 8`) | Matrices `c ≤ 7` | Exceptions | Classes |
 | --- | --- | --- | --- | --- | --- |
@@ -189,7 +198,7 @@ vectors (`probes`). The vectors of `W` of norm at most `N` are enumerated in a b
 
 Building `KimKimOh.UniversalityCriteria.CommonExceptions` takes about four minutes.
 
-### Departures from the manuscript
+### Departures from the preprint
 
 * **The finiteness theorem** is replaced by the universal complement (above).
 * **A.3.** A residual matrix of rank at most 1 is given as `m (i, j)ᵀ(i, j)` with `m ≥ t`
@@ -236,9 +245,9 @@ indecomposable, and the minima of the four lattices `Γ`).
 | `Universal.lean` | the universal complement; one lattice for each row |
 | `Sufficiency.lean` | §4: a lattice representing a member of every row contains a rank-6 universal one |
 | `Distinct.lean` | the fourteen classes are distinct |
-| `Main.lean` | Theorem 1.1, Corollary 4.1, Proposition 2.2, from the universality of `Classification.list3` |
+| `Main.lean` | Theorem 1.1, Corollary 5.1, Proposition 2.2, from the universality of `Classification.list3` |
 | `Criterion2.lean` | Lemma 2.1; the 2-universality criterion, from the universality of `Classification.list2` |
-| `Theorems.lean` | the 2-universality criterion, Theorem 1.1, Corollary 4.1 and Proposition 2.2, without hypotheses |
+| `Theorems.lean` | the 2-universality criterion, Theorem 1.1, Corollary 5.1 and Proposition 2.2, without hypotheses |
 
 ## Building and checking
 

@@ -53,8 +53,8 @@ that place each result in its context.
 
 8. **The development describes; the root index cites.** `KimKimOh/Results.lean` restates each
    headline theorem under its paper number (`Completion.theorem_1_2`,
-   `MinimalCriteria.theorem_1_1`, `Kominers2008.theorem_2`). Everything else has a descriptive
-   name.
+   `MinimalCriteria.theorem_1_1`, `Kominers2008.theorem_2`). Existing index names are retained if a result is
+   renumbered in the paper. Everything else has a descriptive name.
 
 9. **Namespaces and modules follow the same rules**: `ClassNumberOne2`, `Form3`, `Lambda117`,
    `OddNormalForm`, `Classification.Sufficiency6`, `Classification/Candidates2`.

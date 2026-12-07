@@ -4,8 +4,7 @@
 
 The formalization proves Theorem 1.2 of the classification manuscript, the classification of
 `n`-universal lattices of minimal rank for `2 ≤ n ≤ 8`, and the universality criteria, all without
-additional hypotheses. `KimKimOh/Results.lean` restates each headline theorem under its number in the paper
-that proves it (`docs/NAMING.md`).
+additional hypotheses. `KimKimOh/Results.lean` restates each headline theorem under its source numbering (`docs/NAMING.md`).
 
 **Theorem 1.2.** The theorem is `KimKimOh.Classification.starredCases` (`KimKimOh/Main.lean`):
 
@@ -64,12 +63,13 @@ Theorem 1.2), `Oh2000.theorem_2_3` and `Oh2000.theorem_2_5` (`E₇ ⊥ I₆` and
 **Universality criteria.** In `KimKimOh/UniversalityCriteria/Theorems.lean`, in the namespace
 `KimKimOh.UniversalityCriteria`, `criterion2 : Criterion2Statement` (the six binary tests of Kim,
 Kim and Oh form the unique minimal 2-criterion set), `minimalCriteria3 : MinimalCriteria3Statement`
-and `exceptionalSets3 : ExceptionalSets3Statement` (Theorem 1.1 and Corollary 4.1 of *Minimal
+and `exceptionalSets3 : ExceptionalSets3Statement` (Theorem 1.1 and Corollary 5.1 of *Minimal
 criteria for 3-universality*), with the statements in
 `KimKimOh/UniversalityCriteria/Statement.lean` (`docs/UNIVERSALITY_CRITERIA.md`). The criteria
 share the isometry classes `IsometryClass n` of the classification and are defined for every `n`.
 `KimKimOh/Results.lean` restates them as `KKO1999.theorem_2`, `Kominers2008.theorem_2`,
 `MinimalCriteria.theorem_1_1` and `MinimalCriteria.corollary_4_1`.
+The latter retains its original Lean name; it formalizes Corollary 5.1 of the preprint.
 
 ## How it is checked
 

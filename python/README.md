@@ -7,7 +7,16 @@ This computational supplement reproduces Certificates 4.1–4.3 of Scott Duke Ko
 | Reproduce the search | `python3 reproduce_ternary_search.py --workers 4` | `expected_output/ternary_search.txt` |
 | Check the supplied certificates | `python3 verify_ternary_certificates.py --workers 4` | `expected_output/certificate_verification.txt` |
 
-The [Python supplement](universality_criteria/README.md) for *Minimal Criteria for* $`3`$*-Universality*
+The [Python supplement](universality_criteria/README.md) for [*Minimal Criteria for* # Ternary universality in the Kim–Kim–Oh classification
+
+This computational supplement reproduces Certificates 4.1–4.3 of Scott Duke Kominers’s [*Completing the Kim–Kim–Oh Classification of Minimal-Rank $n$-Universal Lattices for $2 \le n \le 8$*](https://hexagonmath.org/2611.00952v1). The certificates are used in the proof that $L_6$ and $L_9$ represent every positive-definite integral ternary lattice. The search and the checker use exact integer arithmetic, including exact fractions for the rational bounds. Run the commands below from the directory containing this README with Python 3.10 or later. Both print to standard output. The files in `expected_output/` give the reference transcripts for comparison.
+
+| Task | Command | Expected output |
+| --- | --- | --- |
+| Reproduce the search | `python3 reproduce_ternary_search.py --workers 4` | `expected_output/ternary_search.txt` |
+| Check the supplied certificates | `python3 verify_ternary_certificates.py --workers 4` | `expected_output/certificate_verification.txt` |
+
+The [Python supplement](universality_criteria/README.md) 3`$*-Universality*](https://hexagonmath.org/2612.00625v1)
 gives the separate computation of the $`48`$ minimal $`3`$-criterion sets, with its
 reference transcript and CSV in `universality_criteria/expected_output/`, and explains the Gram
 matrix convention used in its CSV.

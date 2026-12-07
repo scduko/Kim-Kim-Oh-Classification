@@ -5,7 +5,8 @@ This repository was built to accompany two manuscripts by Scott Duke Kominers:
 * **Classification:** *Completing the Kim–Kim–Oh Classification of Minimal-Rank* $`n`$*-Universal Lattices for* $`2 \le n \le 8`$,
   [Hexagon 2611.00952v1](https://hexagonmath.org/2611.00952v1).
   [Search programs and certificates](python/README.md).
-* **$3$-Criterion Sets:** *Minimal Criteria for* $`3`$*-Universality* (manuscript).
+* **$3$-Criterion Sets:** *Minimal Criteria for* $`3`$*-Universality*,
+  [Hexagon 2612.00625v1](https://hexagonmath.org/2612.00625v1).
   [Checker](python/universality_criteria/README.md) and
   [list](python/universality_criteria/expected_output/Ternary_criteria_48.csv) of the $`48`$ minimal $`3`$-criterion sets.
 
@@ -50,7 +51,7 @@ The table uses the paper labels above; theorem numbers belong to the indicated p
 | **Oh (2000)**, Theorems 2.3, 2.5, 3.1 and 3.3 and Corollary 3.2 | The classification for $n=6,7,8$: $E_6 \perp I_7$ and $E_7 \perp I_6$; $E_8 \perp I_7$, $E_7 \perp I_8$ and $E_7\,6[1\tfrac12] \perp I_7$; $E_8 \perp I_8$. | [`Classification.classification_6`, `classification_7`, `classification_8`](lean/KimKimOh/Classification/Main.lean) |
 | **Kim–Kim–Oh (1999)**, Theorem 2; **$2$-Criterion Set Uniqueness**, Theorem 2 | The six binary test lattices of Kim, Kim, and Oh form the unique minimal $2$-criterion set. | [`UniversalityCriteria.criterion2`](lean/KimKimOh/UniversalityCriteria/Theorems.lean) |
 | **$3$-Criterion Sets**, Theorem 1.1 and Table 1 | There are exactly $48$ minimal $3$-criterion sets, each consisting of the three compulsory lattices $I_3$, $\langle1\rangle \perp A_2$, $\langle1,3,3\rangle$ and one choice from each of three sets of sizes $4,3,4$. | [`UniversalityCriteria.minimalCriteria3`](lean/KimKimOh/UniversalityCriteria/Theorems.lean) |
-| **$3$-Criterion Sets**, Corollary 4.1 | The six rows of Table 1 are exactly the inclusion-minimal nonempty ternary exceptional sets. | [`UniversalityCriteria.exceptionalSets3`](lean/KimKimOh/UniversalityCriteria/Theorems.lean) |
+| **$3$-Criterion Sets**, Corollary 5.1 | The six rows of Table 1 are exactly the inclusion-minimal nonempty ternary exceptional sets. | [`UniversalityCriteria.exceptionalSets3`](lean/KimKimOh/UniversalityCriteria/Theorems.lean) |
 
 The declarations are named relative to the root namespace `KimKimOh`: the classification
 declarations belong to `KimKimOh.Classification` (for example
@@ -59,9 +60,10 @@ declarations belong to `KimKimOh.Classification` (for example
 descriptive names, following the [naming conventions](lean/docs/NAMING.md).
 
 **Index by paper number.** [`KimKimOh/Results.lean`](lean/KimKimOh/Results.lean) restates each
-headline result formalized here under its number in the paper that proves it, as a short application
+headline result formalized here under its source numbering, as a short application
 of the theorem that proves it. Where Kim, Kim, and Oh left a case open, the restatement is the one
 completed by Theorem 1.2 of **Classification**, and its docstring says so.
+`MinimalCriteria.corollary_4_1` retains its original Lean name; it formalizes Corollary 5.1 of the preprint.
 
 
 | Paper and result | `KimKimOh/Results.lean` | Proved by |
@@ -69,7 +71,7 @@ completed by Theorem 1.2 of **Classification**, and its docstring says so.
 | **Classification**, Theorem 1.1 | `Completion.theorem_1_1` | `Classification.classification_le_8` |
 | **Classification**, Theorem 1.2 | `Completion.theorem_1_2` | `Classification.starredCases` |
 | **$3$-Criterion Sets**, Theorem 1.1 | `MinimalCriteria.theorem_1_1` | `UniversalityCriteria.minimalCriteria3` |
-| **$3$-Criterion Sets**, Corollary 4.1 | `MinimalCriteria.corollary_4_1` | `UniversalityCriteria.exceptionalSets3` |
+| **$3$-Criterion Sets**, Corollary 5.1 | `MinimalCriteria.corollary_4_1` | `UniversalityCriteria.exceptionalSets3` |
 | **Kim–Kim–Oh (1999)**, Theorem 1 ($n = 2$) | `KKO1999.theorem_1` | `Classification.classification_2` |
 | **Kim–Kim–Oh (1999)**, Theorem 2 | `KKO1999.theorem_2` | `UniversalityCriteria.criterion2_sufficiency` |
 | **Kim–Kim–Oh (1999)**, Proposition 3 ($n = 3, 4, 5$), completed by **Classification**, Theorem 1.2 | `KKO1999.proposition_3_n3`, `proposition_3_n4`, `proposition_3_n5`; together `KKO1999.proposition_3` | `Classification.classification_3`, `classification_4`, `classification_5` |
